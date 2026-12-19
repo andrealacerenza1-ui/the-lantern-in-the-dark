@@ -1822,7 +1822,7 @@ function interact(object) {
       ], "elias");
       break;
     case "corridor_back":
-    case "corridor_forward": room=object.target;player.x=object.id==="corridor_back"?735:70;player.y=455;state="world";notify(object.id==="corridor_back"?"You return to the previous room.":"You continue through the passage.");tone(330,.12);if(object.target===5)beginRoomCutscene(5);break;
+    case "corridor_forward": room=object.target;player.x=object.id==="corridor_back"?735:70;player.y=455;state="world";notify(object.id==="corridor_back"?"You return to the previous room.":"You continue through the passage.");tone(330,.12);if(object.id==="corridor_forward")beginRoomCutscene(object.target);break;
     case "return_passage":
       room=object.target;player.x=735;player.y=455;state="world";
       notify("You return to the previous corridor.");tone(330,.12);break;
