@@ -1319,8 +1319,11 @@ function moveRoom(nextRoom) {
   beginRoomCutscene(room);
 }
 function attemptExit() {
-  if (room >= 0 && room <= 4) moveRoom(8 + room);
-  else if (room === 5) {
+  if (room >= 0 && room <= 4) {
+    const requirement = roomRequirement(room + 1);
+    if (requirement) { notify(requirement); tone(110, 0.2, "square"); return; }
+    moveRoom(8 + room);
+  } else if (room === 5) {
     if (!flags.done_mask) {
       notify("The final door will open only after the Mask has been resolved.");
       return;
