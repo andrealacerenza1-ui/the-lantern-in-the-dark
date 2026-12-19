@@ -2728,10 +2728,19 @@ function speakIntroScene(index) {
   try {
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(scene.lines.join(" "));
-    utterance.lang = "en-GB"; utterance.rate = 0.79; utterance.pitch = 0.84; utterance.volume = 0.92;
+    utterance.lang = "en-GB"; utterance.rate = 0.74; utterance.pitch = 0.52; utterance.volume = 1;
     const voices = window.speechSynthesis.getVoices();
-    const english = voices.find(v => /^en-GB/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang));
+    // Prefer a mature-sounding British male voice when the browser provides one.
+    // SpeechSynthesis has no standard gender/depth metadata, so use common voice-name hints.
+    const maleVoiceHint = /\\b(daniel|george|arthur|oliver|ryan|brian|david|james|thomas|fred|guy|mark|male)\\b/i;
+    const british = voices.filter(v => /^en-GB/i.test(v.lang));
+    const english = voices.find(v => /^en-GB/i.test(v.lang) && maleVoiceHint.test(v.name))
+      || voices.find(v => /^en/i.test(v.lang) && maleVoiceHint.test(v.name))
+      || british[0]
+      || voices.find(v => /^en/i.test(v.lang));
     if (english) utterance.voice = english;
+    // A lower pitch and slower cadence give the narration a deep, calm, storybook gravitas.
+    utterance.rate = 0.74; utterance.pitch = 0.52; utterance.volume = 1;
     narrationSceneIndex = index;
     window.speechSynthesis.speak(utterance);
   } catch(error) { narrationSceneIndex = -1; }
@@ -2876,8 +2885,8 @@ function drawIntro() {
     ctx.fillStyle="#161b29";ctx.fillRect(0,425,W,175);
     glow(400,365,245,"rgba(255,183,91,ALPHA)",.34);
     drawSprite("hero",325,510,90,145,Math.floor(t*1.3)%2,.98);
-    const e=makePixelCharacter("elias",Math.floor(t*1.3)%2);
-    ctx.save();ctx.translate(520,510);ctx.scale(-1,1);ctx.imageSmoothingEnabled=false;ctx.drawImage(e,-45,-255,90,255);ctx.restore();
+    // Keep Elias at the sprite's native 2:3 proportions; no sudden vertical stretch.
+    drawSprite("elias",520,510,145,218,Math.floor(t*1.3)%2,.98);
     // A small lantern between them, the only warm point in the frame.
     ctx.fillStyle="#6b4c37";ctx.fillRect(408,390,20,28);ctx.fillStyle="#ffdf91";ctx.fillRect(413,394,10,18);glow(418,404,95,"rgba(255,207,119,ALPHA)",.65);
   }else{
@@ -2886,7 +2895,7 @@ function drawIntro() {
     ctx.fillStyle="#121a29";ctx.fillRect(0,430,W,170);
     glow(400,390,280,"rgba(255,177,89,ALPHA)",.22);
     drawSprite("hero",360,520,82,132,0,1);
-    drawSprite("elias",465,520,105,190,0,1);
+    drawSprite("elias",465,520,127,190,0,1);
     // Distant lights begin to return, one by one.
     for(let i=0;i<7;i++){const a=(i*137+35)%760+20,y=220+(i*47)%150;ctx.globalAlpha=Math.max(0,(local-.25)*1.3);ctx.fillStyle="#f1ca8a";ctx.fillRect(a,y,3,3);}
     ctx.globalAlpha=1;
