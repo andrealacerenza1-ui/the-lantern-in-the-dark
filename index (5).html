@@ -72,7 +72,12 @@ const rooms = [
   { name: "THE CLOCKWORK CHAPEL", subtitle: "Time has forgotten its purpose" },
   { name: "THE LAST CORRIDOR", subtitle: "There is nowhere left to hide" },
   { name: "THE ROOM BEHIND THE MIRROR", subtitle: "A place that should not exist" },
-  { name: "THE CHAMBER OF FACES", subtitle: "Some truths need their own room" }
+  { name: "THE CHAMBER OF FACES", subtitle: "Some truths need their own room" },
+  { name: "THE SERVICE HALL", subtitle: "The station keeps what travellers leave behind" },
+  { name: "THE DROWNED PASSAGE", subtitle: "Water stains the walls, even above the tide" },
+  { name: "THE PAPER GALLERY", subtitle: "Every drawer contains an unfinished thought" },
+  { name: "THE BACKSTAGE PASSAGE", subtitle: "The walls remember every performance" },
+  { name: "THE CLOCKMAKER'S WALK", subtitle: "Something ticks behind the wallpaper" }
 ];
 
 const player = { x: 100, y: 450, speed: 190, hp: 40, maxHp: 40, level: 1, xp: 0, coins: 0 };
@@ -152,6 +157,41 @@ const roomObjects = {
     { id: "shadow", name: "The Shadow", x: 270, y: 450 },
     { id: "mask", name: "The Mask", x: 520, y: 450 },
     { id: "return_corridor", name: "Back to the Last Corridor", x: 745, y: 455 }
+  ],
+  8: [
+    { id: "corridor_back", name: "Back to the Platform", x: 55, y: 455, target: 0 },
+    { id: "drawer", name: "Old station drawer", x: 260, y: 455, key: "drawer_8", item: "A brass luggage token" },
+    { id: "shelf", name: "Dusty station shelves", x: 475, y: 455 },
+    { id: "window", name: "Rain-streaked station window", x: 625, y: 340 },
+    { id: "corridor_forward", name: "Passage to the Flooded Gallery", x: 750, y: 455, target: 1 }
+  ],
+  9: [
+    { id: "corridor_back", name: "Back to the Gallery", x: 55, y: 455, target: 1 },
+    { id: "drawer", name: "Waterlogged cabinet", x: 245, y: 455, key: "drawer_9", item: "A silver button" },
+    { id: "shelf", name: "Soggy bookcase", x: 455, y: 455 },
+    { id: "window", name: "Blue glass window", x: 625, y: 340 },
+    { id: "corridor_forward", name: "Passage to the Archive", x: 750, y: 455, target: 2 }
+  ],
+  10: [
+    { id: "corridor_back", name: "Back to the Archive", x: 55, y: 455, target: 2 },
+    { id: "drawer", name: "Archivist's drawer", x: 245, y: 455, key: "drawer_10", item: "A folded note" },
+    { id: "shelf", name: "Regret-indexed shelves", x: 455, y: 455 },
+    { id: "window", name: "Dusty reading-room window", x: 625, y: 340 },
+    { id: "corridor_forward", name: "Passage to the Theatre", x: 750, y: 455, target: 3 }
+  ],
+  11: [
+    { id: "corridor_back", name: "Back to the Theatre", x: 55, y: 455, target: 3 },
+    { id: "drawer", name: "Prop cabinet", x: 245, y: 455, key: "drawer_11", item: "A faded ticket stub" },
+    { id: "shelf", name: "Costume shelves", x: 455, y: 455 },
+    { id: "window", name: "Curtained theatre window", x: 625, y: 340 },
+    { id: "corridor_forward", name: "Passage to the Chapel", x: 750, y: 455, target: 4 }
+  ],
+  12: [
+    { id: "corridor_back", name: "Back to the Chapel", x: 55, y: 455, target: 4 },
+    { id: "drawer", name: "Locked-looking wooden drawer", x: 245, y: 455, key: "drawer_12", item: "The Broken Glass Fragment" },
+    { id: "shelf", name: "Clockmaker's shelves", x: 455, y: 455 },
+    { id: "window", name: "Moonlit chapel window", x: 625, y: 340 },
+    { id: "corridor_forward", name: "Passage to the Last Corridor", x: 750, y: 455, target: 5 }
   ]
 };
 
@@ -771,8 +811,28 @@ function drawBackground() {
     case 5: drawLastCorridor(); break;
     case 6: drawMirrorRoom(); break;
     case 7: drawFaceChamber(); break;
+    case 8: drawExplorationCorridor(0); break;
+    case 9: drawExplorationCorridor(1); break;
+    case 10: drawExplorationCorridor(2); break;
+    case 11: drawExplorationCorridor(3); break;
+    case 12: drawExplorationCorridor(4); break;
   }
   drawRoomHeader();
+}
+
+/* Five freely explorable connecting corridors with distinct palettes,
+   windows, shelves and interactive drawers. */
+function drawExplorationCorridor(style) {
+  const p=[["#202a3b","#3a4050","#927c61","#c0a879"],["#172b39","#294553","#567d83","#8bc2c6"],["#2b2235","#49354b","#987b67","#d4b68a"],["#30202d","#553044","#a04c61","#e0b078"],["#272638","#454056","#857253","#d5c28b"]][style];
+  fillBackground(p[0]);
+  const wall=ctx.createLinearGradient(0,75,0,410);wall.addColorStop(0,p[1]);wall.addColorStop(1,p[0]);ctx.fillStyle=wall;ctx.fillRect(0,75,W,335);
+  for(let x=22;x<800;x+=96){ctx.fillStyle="rgba(8,9,17,.22)";ctx.fillRect(x,105,72,270);ctx.strokeStyle="rgba(220,205,170,.15)";ctx.lineWidth=2;ctx.strokeRect(x,105,72,270);}
+  for(const x of [115,650]){ctx.fillStyle="#101725";ctx.fillRect(x-42,125,84,172);ctx.fillStyle=style===1?"#426b7b":style===3?"#47334a":"#34465b";ctx.fillRect(x-35,132,70,158);ctx.fillStyle="rgba(210,226,228,.22)";ctx.fillRect(x-31,139,62,145);ctx.strokeStyle=p[3];ctx.lineWidth=5;ctx.strokeRect(x-42,125,84,172);ctx.fillRect(x-3,128,6,166);ctx.fillRect(x-39,205,78,5);ctx.fillStyle="rgba(240,220,170,.5)";for(let i=0;i<5;i++)ctx.fillRect(x-25+(i*17)%48,145+i*25+Math.sin(worldTime*1.1+i+style)*3,12,2);}
+  ctx.fillStyle="#171720";ctx.fillRect(0,405,800,195);ctx.fillStyle=p[2];ctx.fillRect(0,420,800,12);
+  for(let y=445;y<600;y+=27){ctx.strokeStyle="rgba(220,205,170,.12)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(800,y);ctx.stroke();}
+  ctx.fillStyle="rgba(8,8,15,.55)";ctx.fillRect(0,465,800,105);ctx.fillStyle=p[2];ctx.fillRect(0,470,800,5);ctx.fillRect(0,565,800,5);
+  for(const x of [360,535]){ctx.fillStyle="#211b20";ctx.fillRect(x,300,88,108);ctx.strokeStyle=p[3];ctx.lineWidth=3;ctx.strokeRect(x,300,88,108);for(let r=0;r<3;r++){const y=330+r*32;ctx.fillStyle=p[2];ctx.fillRect(x+4,y+23,80,4);for(let i=0;i<6;i++){ctx.fillStyle=["#8a6a55","#9c8b70","#596d79","#b39a6a"][i%4];ctx.fillRect(x+8+i*12,y+(i%2)*3,7,21+(i%3)*3);}}}
+  ctx.fillStyle="rgba(255,211,137,.12)";ctx.beginPath();ctx.arc(400,190,80,0,Math.PI*2);ctx.fill();ctx.fillStyle=p[3];ctx.fillRect(392,145,16,24);ctx.fillRect(388,141,24,5);
 }
 
 /* --------------------------- WORLD ------------------------- */
@@ -1156,7 +1216,14 @@ function drawCharacter(id, x, y, isPlayer = false) {
 }
 function drawObject(object) {
   const { id, x, y } = object;
-  if (id === "exit" || id === "secret_exit" || id === "annex_gate" || id === "return_corridor") {
+  if (id === "drawer" || id === "shelf" || id === "window") {
+    const opened=id==="drawer"&&!!flags[object.key];
+    if(id==="drawer"){ctx.fillStyle="#211923";ctx.fillRect(x-34,y-55,68,51);ctx.fillStyle="#76563f";ctx.fillRect(x-31,y-51,62,44);ctx.fillStyle="#a17a55";ctx.fillRect(x-28,y-45,56,7);ctx.fillStyle=opened?"#17151d":"#b99a69";ctx.fillRect(x-24,y-31-(opened?8:0),48,opened?23:16);ctx.strokeStyle="#d1b27b";ctx.lineWidth=2;ctx.strokeRect(x-24,y-31-(opened?8:0),48,opened?23:16);ctx.fillStyle="#e9d39b";ctx.fillRect(x-3,y-25-(opened?8:0),6,4);ctx.fillStyle="#3b2b27";ctx.fillRect(x-31,y-4,7,8);ctx.fillRect(x+24,y-4,7,8);}
+    else if(id==="shelf"){ctx.fillStyle="#211923";ctx.fillRect(x-42,y-102,84,99);ctx.strokeStyle="#9c7959";ctx.lineWidth=4;ctx.strokeRect(x-42,y-102,84,99);for(let r=0;r<3;r++){const yy=y-77+r*31;ctx.fillStyle="#a17a55";ctx.fillRect(x-38,yy+23,76,4);for(let i=0;i<6;i++){ctx.fillStyle=["#8a6a55","#9c8b70","#596d79","#b39a6a"][i%4];ctx.fillRect(x-34+i*12,yy+(i%2)*3,8,20+(i%3)*3);}}}
+    else{ctx.fillStyle="#111827";ctx.fillRect(x-38,y-155,76,150);ctx.fillStyle="#526c7c";ctx.fillRect(x-32,y-149,64,138);ctx.fillStyle="rgba(203,225,230,.23)";ctx.fillRect(x-29,y-144,58,128);ctx.strokeStyle="#b49a70";ctx.lineWidth=5;ctx.strokeRect(x-38,y-155,76,150);ctx.fillRect(x-3,y-153,6,146);ctx.fillRect(x-35,y-82,70,5);ctx.fillStyle="rgba(240,223,174,.65)";ctx.fillRect(x+14,y-130+Math.sin(worldTime*1.4)*3,9,3);}
+    return;
+  }
+  if (id === "exit" || id === "secret_exit" || id === "annex_gate" || id === "return_corridor" || id === "corridor_back" || id === "corridor_forward") {
     const isSecretReturn = id === "secret_exit" || id === "return_corridor";
     ctx.fillStyle = isSecretReturn ? "#17243a" : "#11131e";
     ctx.fillRect(x - 23, y - 100, 46, 100);
@@ -1208,7 +1275,7 @@ function nearestObject() {
 function drawWorld() {
   drawBackground();
   for (const object of roomObjects[room] || []) {
-    if (["exit", "secret_exit", "annex_gate", "return_corridor", "mirror", "tide", "archive", "stage", "clock"].includes(object.id)) drawObject(object);
+    if (["exit", "secret_exit", "annex_gate", "return_corridor", "corridor_back", "corridor_forward", "drawer", "shelf", "window", "mirror", "tide", "archive", "stage", "clock"].includes(object.id)) drawObject(object);
     else drawCharacter(object.id, object.x, object.y);
   }
   drawCharacter("hero", player.x, player.y, true);
@@ -1252,7 +1319,7 @@ function moveRoom(nextRoom) {
   beginRoomCutscene(room);
 }
 function attemptExit() {
-  if (room >= 0 && room <= 4) moveRoom(room + 1);
+  if (room >= 0 && room <= 4) moveRoom(8 + room);
   else if (room === 5) {
     if (!flags.done_mask) {
       notify("The final door will open only after the Mask has been resolved.");
@@ -1406,7 +1473,7 @@ function interact(object) {
     case "mirror":
       if (!flags.done_mask) { notify("The mirror is sealed until the Mask has been resolved."); return; }
       if (flags.secret_unlocked) { enterSecretRoom(); return; }
-      if (memories.length >= 7 && spared >= 3) {
+      if (memories.length >= 7 && spared >= 3 && flags.echo_fragment) {
         startDialog([
           "The mirror trembles.",
           "A second version of your reflection appears. It is smiling, but you are not.",
@@ -1415,7 +1482,7 @@ function interact(object) {
         ], "echo", "world", () => { flags.secret_unlocked = true; enterSecretRoom(); });
       } else startDialog([
         "The mirror is cold.",
-        "Seven memories are required. Three souls must be spared.",
+        "Seven memories, three spared souls, and a fragment of broken glass are required.",
         "The glass reflects your face, then looks away."
       ], "echo");
       break;
@@ -1433,6 +1500,17 @@ function interact(object) {
       returnToCorridor();
       break;
 
+    case "drawer":
+      if(flags[object.key]){notify("The drawer is empty.");break;}
+      flags[object.key]=true;
+      if(!inventory.includes(object.item))inventory.push(object.item);
+      if(object.item==="The Broken Glass Fragment"){flags.echo_fragment=true;notify("Hidden secret found: The Broken Glass Fragment!");tone(820,.24,"sine");}
+      else notify("You found: "+object.item);
+      break;
+    case "shelf": startDialog(["The shelves are crowded with forgotten objects.","Most are ordinary. One book has been placed upside down, as if someone wanted it to be noticed."],"hero");break;
+    case "window": startDialog(["You look through the glass.","The world outside does not match the weather in this place. For a moment, you see a light moving between the trees."],"hero");break;
+    case "corridor_back":
+    case "corridor_forward": room=object.target;player.x=object.id==="corridor_back"?735:70;player.y=455;state="world";notify(object.id==="corridor_back"?"You return to the previous room.":"You continue through the passage.");tone(330,.12);if(object.target===5)beginRoomCutscene(5);break;
     case "exit": attemptExit(); break;
     case "secret_exit": returnToCorridor(); break;
   }
@@ -1966,7 +2044,7 @@ function safeToSave() {
 function saveGame() {
   if (!safeToSave()) { notify("You can only save when the world is calm."); return false; }
   const data = {
-    version: 6, room, player: { ...player }, inventory: [...inventory],
+    version: 7, room, player: { ...player }, inventory: [...inventory],
     memories: [...memories], spared, defeated, flags: { ...flags }, musicEnabled
   };
   try {
@@ -1982,7 +2060,7 @@ function loadGame() {
     if (!raw) return false;
     const data = JSON.parse(raw);
     if (!data || typeof data !== "object" || !data.player) return false;
-    room = Math.max(0, Math.min(7, Number.isFinite(Number(data.room)) ? Number(data.room) : 0));
+    room = Math.max(0, Math.min(12, Number.isFinite(Number(data.room)) ? Number(data.room) : 0));
     const sourcePlayer = data.player;
     player.x = Number.isFinite(Number(sourcePlayer.x)) ? Math.max(20, Math.min(780, Number(sourcePlayer.x))) : 100;
     player.y = Number.isFinite(Number(sourcePlayer.y)) ? Math.max(380, Math.min(500, Number(sourcePlayer.y))) : 450;
