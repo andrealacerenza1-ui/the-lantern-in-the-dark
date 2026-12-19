@@ -2414,18 +2414,36 @@ function drawPause() {
 /* -------------------------- SAVE DATA ---------------------- */
 const SAVE_KEY = "lantern_dark_save_v6";
 const LEGACY_SAVE_KEY = "lantern_dark_save_v5";
+let lastSaveInfo = null;
 function safeToSave() {
   return state === "world" || (state === "pause" && previousState === "world");
+}
+function readSaveInfo() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY) || localStorage.getItem(LEGACY_SAVE_KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    if (!data || typeof data !== "object") return null;
+    const savedRoom = Math.max(0, Math.min(12, Number.isFinite(Number(data.room)) ? Number(data.room) : 0));
+    return {
+      room: savedRoom,
+      roomName: rooms[savedRoom]?.name || "UNKNOWN LOCATION",
+      timestamp: typeof data.savedAt === "string" ? data.savedAt : null
+    };
+  } catch (error) { return null; }
 }
 function saveGame() {
   if (!safeToSave()) { notify("You can only save when the world is calm."); return false; }
   const data = {
-    version: 7, room, player: { ...player }, inventory: [...inventory],
+    version: 8, room, roomName: rooms[room]?.name || "UNKNOWN LOCATION",
+    savedAt: new Date().toISOString(),
+    player: { ...player }, inventory: [...inventory],
     memories: [...memories], spared, defeated, flags: { ...flags }, musicEnabled
   };
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify(data));
-    notify("Game saved."); tone(660, 0.12); return true;
+    lastSaveInfo = { room, roomName: data.roomName, timestamp: data.savedAt };
+    notify("Game saved in " + data.roomName + "."); tone(660, 0.12); return true;
   } catch (error) {
     notify("Unable to save. Storage may be unavailable."); return false;
   }
@@ -2446,12 +2464,18 @@ function loadGame() {
     player.level = Number.isFinite(Number(sourcePlayer.level)) ? Math.max(1, Number(sourcePlayer.level)) : 1;
     player.xp = Number.isFinite(Number(sourcePlayer.xp)) ? Math.max(0, Number(sourcePlayer.xp)) : 0;
     player.coins = Number.isFinite(Number(sourcePlayer.coins)) ? Math.max(0, Number(sourcePlayer.coins)) : 0;
+    player.speed = 190;
     inventory = Array.isArray(data.inventory) ? data.inventory.filter(item => typeof item === "string") : ["A cracked ticket"];
     memories = Array.isArray(data.memories) ? [...new Set(data.memories.filter(value => Number.isInteger(value) && value >= 0 && value <= 6))] : [];
     spared = Number.isFinite(Number(data.spared)) ? Math.max(0, Number(data.spared)) : 0;
     defeated = Number.isFinite(Number(data.defeated)) ? Math.max(0, Number(data.defeated)) : 0;
+    resetFlags();
     Object.assign(flags, data.flags && typeof data.flags === "object" ? data.flags : {});
     musicEnabled = data.musicEnabled !== false;
+    lastSaveInfo = {
+      room, roomName: rooms[room]?.name || "UNKNOWN LOCATION",
+      timestamp: typeof data.savedAt === "string" ? data.savedAt : null
+    };
     state = "world"; previousState = "world";
     puzzle = null; battle = null; dialog = null; cutscene = null;
     beginRoomCutscene(room);
@@ -2687,6 +2711,31 @@ function drawTitle() {
   ctx.fillText("M      MUSIC " + (musicEnabled ? "ON" : "OFF"), 83, 425);
   ctx.fillStyle = "#8f8794"; ctx.font = "11px monospace";
   ctx.fillText("Z / ENTER TO START     M TO TOGGLE SOUND", 48, 508);
+
+  // Last save card: location and local date/time, without hiding Elias.
+  const saveInfo = lastSaveInfo || readSaveInfo();
+  ctx.fillStyle = "rgba(10,12,25,.82)";
+  ctx.fillRect(425, 480, 345, 86);
+  ctx.strokeStyle = "rgba(190,158,105,.72)"; ctx.lineWidth = 1;
+  ctx.strokeRect(425, 480, 345, 86);
+  ctx.textAlign = "left"; ctx.fillStyle = "#d5b77c"; ctx.font = "bold 11px monospace";
+  ctx.fillText("LAST MEMORY", 442, 500);
+  if (saveInfo) {
+    ctx.fillStyle = "#f4e8d0"; ctx.font = "12px monospace";
+    ctx.fillText("ROOM: " + saveInfo.roomName, 442, 520, 310);
+    ctx.fillStyle = "#bdb5b2"; ctx.font = "11px monospace";
+    const savedDate = saveInfo.timestamp ? new Date(saveInfo.timestamp) : null;
+    const dateLabel = savedDate && !Number.isNaN(savedDate.getTime())
+      ? savedDate.toLocaleString()
+      : "Date unavailable (older save)";
+    ctx.fillText(dateLabel, 442, 541, 310);
+    ctx.fillStyle = "#d8bd83"; ctx.fillText("PRESS L TO LOAD THIS JOURNEY", 442, 557);
+  } else {
+    ctx.fillStyle = "#c5bdc0"; ctx.font = "12px monospace";
+    ctx.fillText("NO MEMORY FOUND", 442, 527);
+    ctx.fillStyle = "#a9a0a8"; ctx.font = "11px monospace";
+    ctx.fillText("Your first save will appear here.", 442, 546);
+  }
 
   // Foreground fog softens the lower edge without obscuring the controls.
   const mist = ctx.createLinearGradient(0, 490, 0, 600);
