@@ -100,6 +100,9 @@ let musicEnabled = true;
 let audioCtx = null;
 let musicTimer = null;
 let musicStep = 0;
+let audioUnlocked = false;
+let narratorEnabled = true;
+let narrationSceneIndex = -1;
 let worldTime = 0;
 let lastTime = 0;
 let endingType = "";
@@ -273,7 +276,7 @@ const bossMusicThemes = {
 let musicSceneKey = "";
 let musicNextAt = 0;
 function currentMusicTheme() {
-  if (state === "title") return null;
+  if (state === "title") return {key:"menu",theme:{name:"main menu",notes:[146.83,220,261.63,329.63,293.66,261.63,220,196,164.81,220,246.94,293.66],beat:650,wave:"sine"}};
   if (state === "battle" && battle) {
     const theme = bossMusicThemes[battle.id] || bossMusicThemes.shadow;
     return {key:"boss:"+battle.id,theme};
@@ -2681,6 +2684,31 @@ const introScenes = [
   { title:"WHAT MUST BE FOUND", lines:["To reach the heart of the Still Night,","she must recover what was lost, face","the truth, and decide what deserves saving."] },
   { title:"THE LIGHT IS NOT THE ANSWER", lines:["The darkness is not the only danger.","And remembering is not always kind.","Some truths change everything."] }
 ];
+function stopNarration() {
+  try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch(error) {}
+  narrationSceneIndex = -1;
+}
+function speakIntroScene(index) {
+  if (!narratorEnabled || !audioUnlocked || state !== "intro" || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+  const scene = introScenes[index];
+  if (!scene || narrationSceneIndex === index) return;
+  try {
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(scene.lines.join(" "));
+    utterance.lang = "en-GB"; utterance.rate = 0.84; utterance.pitch = 0.88; utterance.volume = 0.9;
+    const voices = window.speechSynthesis.getVoices();
+    const english = voices.find(v => /^en-GB/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang));
+    if (english) utterance.voice = english;
+    narrationSceneIndex = index;
+    window.speechSynthesis.speak(utterance);
+  } catch(error) { narrationSceneIndex = -1; }
+}
+function toggleNarrator() {
+  narratorEnabled = !narratorEnabled;
+  if (!narratorEnabled) stopNarration();
+  else if (state === "intro") speakIntroScene(Math.min(introScenes.length-1,Math.floor(introAge/8)));
+  notify("Narrator " + (narratorEnabled ? "ON" : "OFF"));
+}
 function drawIntro() {
   const t=introAge, scene=Math.min(introScenes.length-1,Math.floor(t/8)), local=(t%8)/8;
   const data=introScenes[scene], fade=Math.min(1,local*3,(1-local)*3);
@@ -2702,7 +2730,8 @@ function drawIntro() {
   ctx.fillStyle="#fff0d0";ctx.font="bold 29px Georgia";ctx.fillText(data.title,400,137);
   ctx.fillStyle="#e2dce0";ctx.font="italic 19px Georgia";data.lines.forEach((line,i)=>ctx.fillText(line,400,452+i*27));
   ctx.globalAlpha=1;ctx.fillStyle="rgba(220,210,190,.18)";ctx.fillRect(240,520,320,2);ctx.fillStyle="#d6b879";ctx.fillRect(240,520,320*Math.min(1,t/72),2);
-  ctx.fillStyle="#a8a0a9";ctx.font="11px monospace";ctx.fillText(t<60?"THE STORY IS UNFOLDING...":"PRESS Z TO CONTINUE",400,565);ctx.textAlign="left";
+  ctx.fillStyle="#a8a0a9";ctx.font="11px monospace";ctx.fillText(t<60?"THE STORY IS UNFOLDING...":"PRESS Z TO CONTINUE",400,565);
+  ctx.fillStyle="#c8b98f";ctx.font="10px monospace";ctx.fillText("V  NARRATOR "+(narratorEnabled?"ON":"OFF")+"     M  MUSIC "+(musicEnabled?"ON":"OFF"),400,585);ctx.textAlign="left";
 }
 
 /* -------------------------- TITLE -------------------------- */
@@ -2889,8 +2918,12 @@ function update(dt) {
     if (loadingAge >= 3.4) { state = "intro"; introAge = 0; loadingAge = 3.4; }
   } else if (state === "intro") {
     introAge += dt;
-    if (introAge >= 72) { state = "title"; introAge = 72; }
-    else if (introAge >= 60 && pressed("z", "enter", " ")) { state = "title"; }
+    const sceneIndex=Math.min(introScenes.length-1,Math.floor(introAge/8));
+    if(sceneIndex!==narrationSceneIndex && narratorEnabled) speakIntroScene(sceneIndex);
+    if (pressed("v")) toggleNarrator();
+    else if (pressed("m")) toggleMusic();
+    if (introAge >= 72) { stopNarration(); state = "title"; introAge = 72; }
+    else if (introAge >= 60 && pressed("z", "enter", " ")) { stopNarration(); state = "title"; }
   }
   else if (state === "world") worldUpdate(dt);
   else if (state === "cutscene") {
@@ -3011,7 +3044,14 @@ requestAnimationFrame(loop);
 
 /* Start music only after a real user gesture. */
 canvas.addEventListener("click", () => {
-  if (state === "title" && musicEnabled) startMusic();
+  audioUnlocked = true;
+  if (musicEnabled && (state === "title" || state === "intro" || state === "loading")) startMusic();
+  if (state === "intro" && narratorEnabled) speakIntroScene(Math.min(introScenes.length-1,Math.floor(introAge/8)));
+});
+window.addEventListener("keydown", () => {
+  audioUnlocked = true;
+  if (musicEnabled && (state === "title" || state === "intro" || state === "loading")) startMusic();
+  if (state === "intro" && narratorEnabled) speakIntroScene(Math.min(introScenes.length-1,Math.floor(introAge/8)));
 });
 </script>
 </body>
