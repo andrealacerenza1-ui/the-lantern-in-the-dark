@@ -3045,34 +3045,50 @@ function drawTitle() {
   ctx.fillStyle = "#c8bfbd"; ctx.font = "italic 16px Georgia";
   ctx.fillText("Some lights remember the way home.", 49, 232);
 
-  // A small ornamental divider and a clean, stacked menu.
+  // Ornamental divider and a properly aligned menu panel.
   ctx.strokeStyle = "#b99560"; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(49, 259); ctx.lineTo(355, 259); ctx.stroke();
-  ctx.fillStyle = "rgba(10,12,25,.72)";
-  ctx.fillRect(42, 282, 350, 190);
-  ctx.strokeStyle = "rgba(190,158,105,.72)"; ctx.lineWidth = 1;
-  ctx.strokeRect(42, 282, 350, 190);
+  ctx.fillStyle = "rgba(8,11,24,.88)";
+  ctx.fillRect(42, 278, 350, 208);
+  ctx.strokeStyle = "rgba(190,158,105,.78)"; ctx.lineWidth = 1;
+  ctx.strokeRect(42, 278, 350, 208);
+  ctx.strokeStyle = "rgba(190,158,105,.22)";
+  ctx.strokeRect(48, 284, 338, 196);
   ctx.textAlign = "left";
   ctx.fillStyle = "#e8d5ae"; ctx.font = "bold 12px monospace";
-  ctx.fillText("CHOOSE YOUR PATH", 62, 309);
+  ctx.fillText("CHOOSE YOUR PATH", 62, 306);
+  ctx.fillStyle = "rgba(211,183,124,.55)"; ctx.fillRect(62, 319, 300, 1);
+  const menuPulse = .65 + .35 * Math.sin(worldTime * 3.2);
+  ctx.globalAlpha = menuPulse;
   ctx.fillStyle = "#f4d18e"; ctx.font = "bold 20px Georgia";
-  ctx.fillText(">  ENTER   BEGIN JOURNEY", 62, 348);
-  ctx.fillStyle = "#ded6c9"; ctx.font = "17px Georgia";
-  ctx.fillText("L      LOAD MEMORY", 83, 389);
-  ctx.fillStyle = "#b8b0b4"; ctx.font = "15px Georgia";
-  ctx.fillText("M      MUSIC " + (musicEnabled ? "ON" : "OFF"), 83, 425);
-  ctx.fillStyle = "#b8b0b4"; ctx.font = "15px Georgia";
-  ctx.fillText("V      NARRATOR " + (narratorEnabled ? "ON" : "OFF"), 83, 451);
-  ctx.fillText("S      EFFECTS " + (soundEffectsEnabled ? "ON" : "OFF"), 83, 475);
-  ctx.fillStyle = "#8f8794"; ctx.font = "11px monospace";
-  ctx.fillText("Z / ENTER TO START     M TO TOGGLE SOUND", 48, 508);
+  ctx.fillText("›", 62, 354);
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = "#fff0cf"; ctx.font = "bold 19px Georgia";
+  ctx.fillText("BEGIN JOURNEY", 84, 354);
+  ctx.fillStyle = "#ded6c9"; ctx.font = "16px Georgia";
+  ctx.fillText("L     LOAD MEMORY", 84, 391);
+  ctx.fillStyle = "#b8b0b4"; ctx.font = "14px monospace";
+  ctx.fillText("M   MUSIC       " + (musicEnabled ? "ON" : "OFF"), 84, 425);
+  ctx.fillText("V   NARRATOR    " + (narratorEnabled ? "ON" : "OFF"), 84, 451);
+  ctx.fillText("S   EFFECTS     " + (soundEffectsEnabled ? "ON" : "OFF"), 84, 475);
+  ctx.fillStyle = "#b8a98f"; ctx.font = "10px monospace";
+  ctx.fillText("Z / ENTER  BEGIN     L  LOAD", 48, 510);
+  ctx.fillText("M  MUSIC     V  VOICE     S  EFFECTS", 48, 526);
 
-  // Last save card: location and local date/time, without hiding Elias.
+  // Low foreground mist stays behind the interface, never washing out the save details.
+  const mist = ctx.createLinearGradient(0, 485, 0, 600);
+  mist.addColorStop(0, "rgba(34,29,47,0)");
+  mist.addColorStop(1, "rgba(13,12,23,.48)");
+  ctx.fillStyle = mist; ctx.fillRect(0, 485, W, 115);
+
+  // Last save card: clear, compact and fully above the foreground mist.
   const saveInfo = lastSaveInfo || readSaveInfo();
-  ctx.fillStyle = "rgba(10,12,25,.82)";
+  ctx.fillStyle = "rgba(8,11,24,.94)";
   ctx.fillRect(425, 480, 345, 86);
-  ctx.strokeStyle = "rgba(190,158,105,.72)"; ctx.lineWidth = 1;
+  ctx.strokeStyle = "rgba(190,158,105,.82)"; ctx.lineWidth = 1;
   ctx.strokeRect(425, 480, 345, 86);
+  ctx.strokeStyle = "rgba(190,158,105,.22)";
+  ctx.strokeRect(431, 486, 333, 74);
   ctx.textAlign = "left"; ctx.fillStyle = "#d5b77c"; ctx.font = "bold 11px monospace";
   ctx.fillText("LAST MEMORY", 442, 500);
   if (saveInfo) {
@@ -3091,12 +3107,6 @@ function drawTitle() {
     ctx.fillStyle = "#a9a0a8"; ctx.font = "11px monospace";
     ctx.fillText("Your first save will appear here.", 442, 546);
   }
-
-  // Foreground fog softens the lower edge without obscuring the controls.
-  const mist = ctx.createLinearGradient(0, 490, 0, 600);
-  mist.addColorStop(0, "rgba(34,29,47,0)");
-  mist.addColorStop(1, "rgba(13,12,23,.72)");
-  ctx.fillStyle = mist; ctx.fillRect(0, 490, W, 110);
 }
 function resetFlags() {
   for (const key of Object.keys(flags)) flags[key] = key === "ending" ? null : false;
@@ -3214,6 +3224,8 @@ function update(dt) {
       if (loadGame()) { notify("Game loaded."); startMusic(); }
       else notify("No saved game found.");
     } else if (pressed("m")) toggleMusic();
+    else if (pressed("v")) toggleNarrator();
+    else if (pressed("s")) toggleSoundEffects();
   }
 }
 
