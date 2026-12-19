@@ -1321,13 +1321,76 @@ function nearestObject() {
   }
   return nearest;
 }
+/* LANTERN ATMOSPHERE: the light breathes with every room. */
+function drawLanternAtmosphere() {
+  const colours = [
+    "255,204,128", "119,222,230", "218,183,255", "255,153,174",
+    "255,218,139", "205,190,224", "139,231,239", "220,91,117",
+    "255,207,139", "132,220,229", "211,174,237", "255,153,174", "255,220,157"
+  ];
+  const colour = colours[room] || colours[0];
+  const pulse = 0.5 + 0.5 * Math.sin(worldTime * 2.15);
+  const radius = (room === 6 || room === 7 ? 112 : 138) * (1 + Math.sin(worldTime * 1.35) * 0.055);
+  ctx.save();
+  ctx.globalCompositeOperation = "screen";
+  const glow = ctx.createRadialGradient(player.x, player.y - 22, 5, player.x, player.y - 22, radius);
+  glow.addColorStop(0, "rgba(" + colour + "," + (0.13 + pulse * 0.045) + ")");
+  glow.addColorStop(0.42, "rgba(" + colour + ",0.055)");
+  glow.addColorStop(1, "rgba(" + colour + ",0)");
+  ctx.fillStyle = glow;
+  ctx.fillRect(player.x - radius, player.y - 22 - radius, radius * 2, radius * 2);
+  ctx.restore();
+  // Slow motes drift through the pool of light, with a different tint in every room.
+  for (let i = 0; i < 30; i++) {
+    const x = (i * 137 + Math.sin(worldTime * 0.22 + i) * 24 + worldTime * (5 + (i % 5) * 2.4)) % 850 - 25;
+    const y = 105 + ((i * 71 + Math.sin(worldTime * 0.48 + i * 1.7) * 22) % 390);
+    ctx.globalAlpha = 0.18 + 0.42 * (0.5 + 0.5 * Math.sin(worldTime * (1.1 + (i % 4) * 0.25) + i));
+    ctx.fillStyle = i % 3 === 0 ? "rgba(" + colour + ",1)" : "rgba(210,220,230,1)";
+    ctx.fillRect(x, y, i % 7 === 0 ? 3 : 2, i % 7 === 0 ? 3 : 2);
+    if (i % 9 === 0) { ctx.fillRect(x - 2, y + 1, 7, 1); ctx.fillRect(x + 1, y - 2, 1, 7); }
+  }
+  ctx.globalAlpha = 1;
+  // Underwater bubbles rise only in the flooded gallery.
+  if (room === 1) {
+    for (let i = 0; i < 12; i++) {
+      const x = (i * 83 + Math.sin(worldTime * 0.7 + i) * 18) % W;
+      const y = 410 - ((worldTime * (12 + (i % 4) * 3) + i * 47) % 330);
+      ctx.strokeStyle = "rgba(165,238,238,.28)"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(x, y, 2 + i % 3, 0, Math.PI * 2); ctx.stroke();
+    }
+  }
+  // A low veil of drifting mist gives the station and connecting halls depth.
+  if ([0,5,8,9,10,11,12].includes(room)) {
+    for (let i = 0; i < 3; i++) {
+      const x = ((worldTime * (7 + i * 3) + i * 310) % 1120) - 160;
+      const y = 365 + i * 39 + Math.sin(worldTime * 0.3 + i) * 7;
+      const mist = ctx.createLinearGradient(x, y, x + 250, y);
+      mist.addColorStop(0, "rgba(190,205,224,0)");
+      mist.addColorStop(0.5, "rgba(190,205,224,0.035)");
+      mist.addColorStop(1, "rgba(190,205,224,0)");
+      ctx.fillStyle = mist; ctx.fillRect(x, y, 250, 22);
+    }
+  }
+}
+
+function drawAtmosphereVignette() {
+  const flicker = 0.018 * (0.5 + 0.5 * Math.sin(worldTime * 7.1));
+  const vignette = ctx.createRadialGradient(400, 310, 170, 400, 310, 570);
+  vignette.addColorStop(0, "rgba(4,5,13,0)");
+  vignette.addColorStop(0.72, "rgba(4,5,13,0.07)");
+  vignette.addColorStop(1, "rgba(4,5,13," + (0.32 + flicker) + ")");
+  ctx.fillStyle = vignette; ctx.fillRect(0, 0, W, H);
+}
+
 function drawWorld() {
   drawBackground();
+  drawLanternAtmosphere();
   for (const object of roomObjects[room] || []) {
     if (["exit", "secret_exit", "annex_gate", "return_corridor", "corridor_back", "corridor_forward", "drawer", "shelf", "window", "mirror", "tide", "archive", "stage", "clock"].includes(object.id)) drawObject(object);
     else drawCharacter(object.id, object.x, object.y);
   }
   drawCharacter("hero", player.x, player.y, true);
+  drawAtmosphereVignette();
 
   ctx.fillStyle = "rgba(0,0,0,.48)"; ctx.fillRect(17, 82, 190, 65);
   ctx.textAlign = "left"; ctx.font = "14px Arial"; ctx.fillStyle = "#fff";
