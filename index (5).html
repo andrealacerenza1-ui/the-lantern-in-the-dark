@@ -641,8 +641,9 @@ function drawBackground() {
 const pixelSpriteCache = Object.create(null);
 const pixelCharacterStyle = {
   hero:       { outline: "#242637", hair: "#292b3d", skin: "#e4cda9", coat: "#6e8298", trim: "#c2d2d7", pants: "#39445d", shoes: "#272b3b" },
-  elias:      { outline: "#252b37", hair: "#bbc0bd", skin: "#d8c6a9", coat: "#687d86", trim: "#d2b981", pants: "#424957", shoes: "#292e39" },
-  mira:       { outline: "#1c303c", hair: "#42a8ad", skin: "#e7c7a8", coat: "#397f8a", trim: "#b8e4d8", pants: "#285363", shoes: "#1d3443" },
+  // Elias is the lantern-headed man, not the fisherman.
+  elias:      { outline: "#30251f", hair: "#9b7041", skin: "#f5d98d", coat: "#76533a", trim: "#ffd879", pants: "#49362e", shoes: "#28211f" },
+  mira:       { outline: "#30202d", hair: "#57283f", skin: "#f0cbb5", coat: "#91445f", trim: "#e6a2b9", pants: "#493044", shoes: "#281e2c" },
   archivist:  { outline: "#292437", hair: "#51405f", skin: "#d9c2a8", coat: "#765c89", trim: "#d5bbdf", pants: "#493b59", shoes: "#282336" },
   actor:      { outline: "#321e31", hair: "#a84062", skin: "#ebc6a4", coat: "#a83f5d", trim: "#f0ca83", pants: "#58334e", shoes: "#2c2333" },
   clockkeeper:{ outline: "#302b24", hair: "#9b8052", skin: "#d8c19d", coat: "#81704a", trim: "#e2c77c", pants: "#504735", shoes: "#2d2924" },
@@ -655,28 +656,7 @@ const pixelCharacterStyle = {
 };
 
 function makePixelCharacter(id, walkFrame = 0) {
-  // NPCs use their own original dialogue artwork as the source for the map sprite.
-  // Downsampling the full-body portrait creates a faithful, crisp pixel-art version.
-  const portrait = sprites[id];
-  if (portrait && portrait.complete && portrait.naturalWidth > 0) {
-    const portraitKey = id + ":portrait";
-    if (!pixelSpriteCache[portraitKey]) {
-      const portraitCanvas = document.createElement("canvas");
-      portraitCanvas.width = 32;
-      portraitCanvas.height = 48;
-      const pctx = portraitCanvas.getContext("2d");
-      pctx.imageSmoothingEnabled = false;
-      const scale = Math.min(32 / portrait.naturalWidth, 48 / portrait.naturalHeight);
-      const drawW = Math.max(1, Math.round(portrait.naturalWidth * scale));
-      const drawH = Math.max(1, Math.round(portrait.naturalHeight * scale));
-      const drawX = Math.floor((32 - drawW) / 2);
-      const drawY = Math.floor((48 - drawH) / 2);
-      pctx.drawImage(portrait, drawX, drawY, drawW, drawH);
-      pixelSpriteCache[portraitKey] = portraitCanvas;
-    }
-    return pixelSpriteCache[portraitKey];
-  }
-
+  // Purpose-built full-body map sprites; close-up dialogue portraits stay separate.
   const cacheKey = id + ":" + walkFrame;
   if (pixelSpriteCache[cacheKey]) return pixelSpriteCache[cacheKey];
 
@@ -757,9 +737,14 @@ function makePixelCharacter(id, walkFrame = 0) {
 
   // Special hats, ornaments and recognizable silhouettes.
   if (id === "elias") {
-    rect(5, 3, 14, 3, outline); rect(7, 1, 10, 3, hair);
-    rect(9, 12, 6, 3, hair); // beard
-    rect(8, 15, 8, 2, trim);
+    // Elias's lantern head: cap, glowing glass, flame and side handles.
+    rect(7, 2, 10, 2, outline); rect(8, 1, 8, 1, trim);
+    rect(6, 4, 12, 10, outline);
+    rect(8, 5, 8, 8, "#d18b3e"); rect(9, 6, 6, 6, "#f5c45f");
+    rect(10, 7, 4, 4, "#fff0a6"); rect(11, 3, 2, 2, "#fff0a6");
+    rect(7, 14, 10, 2, trim); rect(9, 16, 6, 2, outline);
+    rect(10, 17, 4, 1, hair);
+    rect(4, 7, 2, 4, trim); rect(18, 7, 2, 4, trim);
   } else if (id === "mira") {
     rect(5, 8, 3, 12, hair); rect(16, 7, 3, 13, hair);
     rect(8, 16, 8, 2, trim);
@@ -798,7 +783,7 @@ function makePixelCharacter(id, walkFrame = 0) {
   }
 
   // Pixel highlights make each sprite readable at a distance.
-  if (id !== "shadow" && id !== "choir" && id !== "mask") {
+  if (id !== "shadow" && id !== "choir" && id !== "mask" && id !== "elias") {
     rect(9, 10, 2, 2, outline); rect(14, 10, 2, 2, outline);
   }
   rect(8, 20, 2, 2, trim);
@@ -819,10 +804,11 @@ function drawCharacter(id, x, y, isPlayer = false) {
   // Exploration uses crisp, heavily downsampled versions of each character's
   // actual dialogue portrait wherever one exists; bespoke sprites remain for the hero and bosses.
   const moving = isPlayer && held("arrowleft", "arrowright", "arrowup", "arrowdown", "a", "d", "w", "s");
-  const frame = moving ? (Math.floor(worldTime * 9) % 2) : 0;
+  const frame = moving ? (Math.floor(worldTime * 9) % 2) : (Math.floor(worldTime * 1.8 + x * 0.01) % 2);
   const bob = ["whisper", "murmur", "echo", "choir", "shadow"].includes(id)
     ? Math.round(Math.sin(worldTime * 2.2 + x * 0.02) * 3)
-    : (isPlayer || id === "mira" || id === "actor") ? Math.round(Math.sin(worldTime * 3 + x * 0.015) * 1) : 0;
+    : (isPlayer || ["mira", "actor", "elias", "archivist", "clockkeeper"].includes(id))
+      ? Math.round(Math.sin(worldTime * 2.4 + x * 0.015) * 1) : 0;
   const sprite = makePixelCharacter(id, frame);
   // Consistent proportions: the hero is a little taller, NPCs share one scale.
   // Integer multiples keep every pixel sharp at the game's 800x600 resolution.
