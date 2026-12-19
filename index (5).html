@@ -2412,15 +2412,24 @@ function drawPause() {
 }
 
 /* -------------------------- SAVE DATA ---------------------- */
-const SAVE_KEY = "lantern_dark_save_v6";
-const LEGACY_SAVE_KEY = "lantern_dark_save_v5";
+const SAVE_KEY = "lantern_dark_save_v8";
+const LEGACY_SAVE_KEYS = ["lantern_dark_save_v6", "lantern_dark_save_v5"];
 let lastSaveInfo = null;
+function readStoredSave() {
+  const current = localStorage.getItem(SAVE_KEY);
+  if (current) return current;
+  for (const key of LEGACY_SAVE_KEYS) {
+    const legacy = localStorage.getItem(key);
+    if (legacy) return legacy;
+  }
+  return null;
+}
 function safeToSave() {
   return state === "world" || (state === "pause" && previousState === "world");
 }
 function readSaveInfo() {
   try {
-    const raw = localStorage.getItem(SAVE_KEY) || localStorage.getItem(LEGACY_SAVE_KEY);
+    const raw = readStoredSave();
     if (!raw) return null;
     const data = JSON.parse(raw);
     if (!data || typeof data !== "object") return null;
@@ -2450,7 +2459,7 @@ function saveGame() {
 }
 function loadGame() {
   try {
-    const raw = localStorage.getItem(SAVE_KEY) || localStorage.getItem(LEGACY_SAVE_KEY);
+    const raw = readStoredSave();
     if (!raw) return false;
     const data = JSON.parse(raw);
     if (!data || typeof data !== "object" || !data.player) return false;
