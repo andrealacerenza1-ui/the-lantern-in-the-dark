@@ -2877,7 +2877,7 @@ function drawIntro() {
     glow(400,365,245,"rgba(255,183,91,ALPHA)",.34);
     drawSprite("hero",325,510,90,145,Math.floor(t*1.3)%2,.98);
     const e=makePixelCharacter("elias",Math.floor(t*1.3)%2);
-    ctx.save();ctx.translate(520,510);ctx.scale(-1,1);ctx.imageSmoothingEnabled=false;ctx.drawImage(e,-45,510-255,90,255);ctx.restore();
+    ctx.save();ctx.translate(520,510);ctx.scale(-1,1);ctx.imageSmoothingEnabled=false;ctx.drawImage(e,-45,-255,90,255);ctx.restore();
     // A small lantern between them, the only warm point in the frame.
     ctx.fillStyle="#6b4c37";ctx.fillRect(408,390,20,28);ctx.fillStyle="#ffdf91";ctx.fillRect(413,394,10,18);glow(418,404,95,"rgba(255,207,119,ALPHA)",.65);
   }else{
