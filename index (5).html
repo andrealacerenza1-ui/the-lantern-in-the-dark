@@ -2711,15 +2711,15 @@ function drawLoading() {
 
 /* ---------------------- CINEMATIC INTRO ---------------------- */
 const introScenes = [
-  {lines:["Before the clocks forgot how to move,","Vespera was a city that knew how to sing."]},
-  {lines:["Every window held a little life.","Every light meant someone was waiting for someone."]},
-  {lines:["Then, one night, the last clock struck twelve.","And something in the dark answered."]},
-  {lines:["People woke with names missing from their hearts.","Some could remember a face... but not why they loved it."]},
-  {lines:["Elias kept lighting the lamps.","One by one. Even when nobody remembered to thank him."]},
-  {lines:["And then, on an empty platform,","a little girl stepped off a train that was no longer there."]},
-  {lines:["She was small. She was lost.","And she was trying very hard not to look afraid."]},
-  {lines:["Elias had seen the city forget a thousand things.","He had never seen it bring someone back."]},
-  {lines:["The girl took one step toward the last light.","The night held its breath. So did he."]}
+  {lines:["Vespera was a city that never truly slept.","Even its smallest lights had a story to tell."]},
+  {lines:["Behind every window, someone was loved.","And somewhere, someone was always expected home."]},
+  {lines:["Then the great clock reached midnight.","It did not chime. The whole world simply went quiet."]},
+  {lines:["By morning, people had forgotten what mattered.","A mother's face. A brother's laugh. The reason for a name."]},
+  {lines:["Elias lit the lamps anyway.","One by one, against a darkness that knew his name."]},
+  {lines:["Then a train arrived at a station with no timetable.","Its doors opened. No one stepped out... until her."]},
+  {lines:["A little girl. A paper ticket. No memory of the journey.","She held that ticket as if it were the last thing she owned."]},
+  {lines:["Elias knelt so he would not seem so tall.","For the first time in years, he did not know what to say."]},
+  {lines:["He offered his hand. The girl looked at the light, then at him.","And somewhere, deep in Vespera, one forgotten star began to burn."]}
 ];
 function stopNarration() {
   try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch(error) {}
@@ -2810,6 +2810,11 @@ function drawIntro() {
   ][scene];
   sky.addColorStop(0,palettes[0]);sky.addColorStop(.58,palettes[1]);sky.addColorStop(1,palettes[2]);
   ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+  // Slow dolly, subtle tracking and a restrained handheld tremor for the catastrophe.
+  const cameraZoom=1.018+0.035*Math.sin(Math.min(1,local)*Math.PI*.5);
+  const cameraX=scene===2?Math.sin(t*31)*2.8:scene===5?-local*17:scene===7?Math.sin(t*.7)*3:Math.sin(t*.22+scene)*5;
+  const cameraY=scene===2?Math.cos(t*27)*1.8:scene===6?-local*9:Math.sin(t*.18+scene)*2;
+  ctx.save();ctx.translate(W/2+cameraX,H/2+cameraY);ctx.scale(cameraZoom,cameraZoom);ctx.translate(-W/2,-H/2);
   // Distant stars and drifting atmospheric particles.
   for(let i=0;i<88;i++){
     const x=(i*149+Math.sin(t*.12+i)*18+W-(t*(scene<2?1.8:5)+i*13)%W)%W;
@@ -2912,15 +2917,37 @@ function drawIntro() {
     ctx.globalAlpha=1;
     if(local>.52){ctx.globalAlpha=Math.min(1,(local-.52)*3);ctx.textAlign="center";ctx.fillStyle="#f2e5c7";ctx.font="bold 27px Georgia";ctx.fillText("THE LANTERN IN THE DARK",400,150);ctx.fillStyle="#cbb98e";ctx.font="11px monospace";ctx.fillText("A STORY OF WHAT WE CARRY",400,176);ctx.globalAlpha=1;}
   }
+  // End the moving shot before applying screen-space film effects.
+  ctx.restore();
+  // Every shot fades through true black, not just its subtitles.
+  ctx.globalAlpha=1-fade;ctx.fillStyle="#02040a";ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;
+  // Fine rain and drifting ash make the abandoned city feel alive.
+  if(scene===3||scene===5||scene===6){
+    ctx.save();ctx.strokeStyle=scene===3?"rgba(150,174,205,.18)":"rgba(190,205,220,.25)";ctx.lineWidth=1;
+    for(let i=0;i<64;i++){const x=(i*83+t*(scene===3?10:24))%W,y=(i*47+t*(scene===3?58:86))%H;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-4,y+12);ctx.stroke();}
+    ctx.restore();
+  }
+  // An anamorphic lantern flare: the only warmth left in the frame.
+  if(scene===4||scene===7||scene===8){
+    const lx=scene===4?548:scene===7?418:405,ly=scene===4?330:scene===7?404:390;
+    const flare=ctx.createLinearGradient(lx-250,ly,lx+250,ly);
+    flare.addColorStop(0,"rgba(255,214,145,0)");flare.addColorStop(.5,"rgba(255,214,145,.13)");flare.addColorStop(1,"rgba(255,214,145,0)");
+    ctx.fillStyle=flare;ctx.fillRect(lx-250,ly-2,500,4);
+  }
   // Letterbox, subtle film grain, lens vignette and slow camera drift.
   vignette();
   ctx.fillStyle="#03050a";ctx.fillRect(0,0,W,35);ctx.fillRect(0,H-35,W,35);
   ctx.globalAlpha=.08;for(let i=0;i<55;i++){const x=(i*137+t*9)%W,y=(i*71+t*17)%H;ctx.fillStyle="#f4e7ce";ctx.fillRect(x,y,1,1);}ctx.globalAlpha=1;
   // Subtitles are restrained and sit inside the lower cinematic bar.
-  ctx.globalAlpha=fade;ctx.fillStyle="rgba(3,5,10,.78)";ctx.fillRect(75,485,650,74);
-  ctx.textAlign="center";ctx.fillStyle="#f0e7d5";ctx.font="italic 17px Georgia";
+  ctx.globalAlpha=fade;
+  const subtitleWash=ctx.createLinearGradient(0,480,0,565);
+  subtitleWash.addColorStop(0,"rgba(3,5,10,0)");subtitleWash.addColorStop(.22,"rgba(3,5,10,.72)");subtitleWash.addColorStop(1,"rgba(3,5,10,.88)");
+  ctx.fillStyle=subtitleWash;ctx.fillRect(35,475,730,90);
+  ctx.textAlign="center";ctx.fillStyle="#f4ead8";ctx.font="italic 17px Georgia";
+  ctx.shadowColor="rgba(0,0,0,.9)";ctx.shadowBlur=8;
   ctx.fillText(introScenes[scene].lines[0],400,515);
   if(introScenes[scene].lines[1])ctx.fillText(introScenes[scene].lines[1],400,540);
+  ctx.shadowBlur=0;
   ctx.globalAlpha=1;
   if(t>59){ctx.textAlign="right";ctx.fillStyle="rgba(218,207,184,.7)";ctx.font="10px monospace";ctx.fillText("PRESS Z TO SKIP",755,579);ctx.textAlign="left";}
   ctx.fillStyle="#c8b98f";ctx.font="10px monospace";ctx.fillText("V  NARRATOR "+(narratorEnabled?"ON":"OFF")+"   M  MUSIC "+(musicEnabled?"ON":"OFF"),18,579);
