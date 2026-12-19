@@ -50,7 +50,6 @@ function pressed(...names) { return names.some(name => justPressed.has(name)); }
 function held(...names) { return names.some(name => keys[name]); }
 
 const sprites = Object.create(null); // High-resolution portraits: dialogue only.
-const worldSprites = Object.create(null); // Actual user-designed pixel sprites: world only.
 function loadEmbeddedImage(target, id, source) {
   const image = new Image();
   image.onload = () => { target[id] = image; };
@@ -805,7 +804,7 @@ function drawCharacter(id, x, y, isPlayer = false) {
   const sprite = makePixelCharacter(id, frame);
   // Consistent proportions: the hero is a little taller, NPCs share one scale.
   // Integer multiples keep every pixel sharp at the game's 800x600 resolution.
-  const height = isPlayer ? 144 : 120;
+  const height = isPlayer ? 160 : 136;
   const width = height * (24 / 36);
   ctx.fillStyle = "rgba(0,0,0,.32)";
   ctx.fillRect(Math.round(x - width * .23), Math.round(y - 3), Math.round(width * .46), 3);
@@ -1298,7 +1297,7 @@ function finishBattle(spare) {
 }
 function spawnBullet(x, y, vx, vy, size = 10) { battle.bullets.push({ x, y, vx, vy, size }); }
 const attackPatterns = [
-  { name: "SWEeping WALL", fire: () => {
+  { name: "SWEEPING WALL", fire: () => {
     for (let i = 0; i < 9; i++) spawnBullet(i % 2 ? 0 : 800, 365 + i * 21, i % 2 ? 185 : -185, 0, 9);
   }},
   { name: "RADIAL CONVERGENCE", fire: () => {
