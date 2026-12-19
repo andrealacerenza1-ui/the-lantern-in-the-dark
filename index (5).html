@@ -805,6 +805,18 @@ function makePixelCharacter(id, walkFrame = 0) {
     rect(8, 4, 8, 3, hair);
     rect(6, 6, 3, 5, hair);
     rect(15, 6, 3, 4, hair);
+    if (id === "hero") {
+      // The heroine has medium-length brown hair: soft side locks reach just
+      // below the shoulders, without turning into long hair.
+      rect(6, 10, 2, 6, outline);
+      rect(7, 10, 2, 6, hair);
+      rect(16, 10, 2, 6, outline);
+      rect(15, 10, 2, 6, hair);
+      rect(7, 15, 2, 2, hair);
+      rect(15, 15, 2, 2, hair);
+      rect(8, 15, 1, 2, "#8b5a3d");
+      rect(15, 15, 1, 2, "#8b5a3d");
+    }
   }
 
   // Special hats, ornaments and recognizable silhouettes.
