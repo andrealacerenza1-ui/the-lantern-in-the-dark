@@ -2556,85 +2556,60 @@ function loadGame() {
 
 /* ------------------------- LOADING SCREEN ------------------------- */
 function drawLoading() {
-  const t = loadingAge;
-  const progress = Math.min(1, t / 3.4);
-  const sky = ctx.createLinearGradient(0, 0, 0, H);
-  sky.addColorStop(0, "#090d1d");
-  sky.addColorStop(.58, "#20243b");
-  sky.addColorStop(1, "#090b15");
-  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+  const t=loadingAge, progress=Math.min(1,t/3.4);
+  // A close-up of the abandoned ticket hall: deliberately unlike the title menu.
+  const bg=ctx.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,"#101a1b");bg.addColorStop(.52,"#26302b");bg.addColorStop(1,"#111617");
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
 
-  // Distant stars and a quiet, forgotten railway.
-  for (let i = 0; i < 58; i++) {
-    const x = (i * 137 + 29) % W;
-    const y = (i * 71 + 17) % 310;
-    const blink = .22 + .48 * (.5 + .5 * Math.sin(t * 2.1 + i * 1.7));
-    ctx.globalAlpha = blink;
-    ctx.fillStyle = i % 6 === 0 ? "#f8d99a" : "#b9c5dc";
-    ctx.fillRect(x, y, i % 9 === 0 ? 3 : 2, i % 9 === 0 ? 3 : 2);
-  }
-  ctx.globalAlpha = 1;
+  // Tall tiled walls and old brass architecture.
+  ctx.fillStyle="#182321";ctx.fillRect(0,0,W,405);
+  for(let x=0;x<W;x+=48){ctx.strokeStyle="rgba(174,167,126,.10)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,405);ctx.stroke();}
+  for(let y=42;y<405;y+=42){ctx.strokeStyle="rgba(174,167,126,.09)";ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  ctx.fillStyle="#394039";ctx.fillRect(0,398,W,13);ctx.fillStyle="#77694b";ctx.fillRect(0,411,W,4);
 
-  ctx.fillStyle = "#111729";
-  for (let i = 0; i < 14; i++) {
-    const x = i * 62 - 8, h = 42 + (i * 31 % 88);
-    ctx.fillRect(x, 365 - h, 48, h + 100);
-    ctx.fillStyle = "#a77d55";
-    for (let wy = 0; wy < 3; wy++) if ((i + wy) % 3 === 0) ctx.fillRect(x + 13, 385 - h + wy * 20, 4, 6);
-    ctx.fillStyle = "#111729";
-  }
-  ctx.fillStyle = "#24263a"; ctx.fillRect(0, 390, W, 210);
-  ctx.strokeStyle = "#65586a"; ctx.lineWidth = 4;
-  ctx.beginPath(); ctx.moveTo(0, 475); ctx.lineTo(W, 475); ctx.stroke();
-  ctx.strokeStyle = "#817181"; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(0, 548); ctx.lineTo(W, 548); ctx.moveTo(0, 587); ctx.lineTo(W, 587); ctx.stroke();
-  for (let i = 0; i < 12; i++) {
-    const y = 482 + i * i * .72;
-    ctx.strokeStyle = "rgba(190,164,139,.24)"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(260 - i * 23, y); ctx.lineTo(540 + i * 23, y); ctx.stroke();
-  }
+  // Huge station clock, with hands that have almost stopped.
+  ctx.fillStyle="#0a1112";ctx.beginPath();ctx.arc(400,190,126,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle="#8d805e";ctx.lineWidth=8;ctx.beginPath();ctx.arc(400,190,116,0,Math.PI*2);ctx.stroke();
+  ctx.strokeStyle="rgba(218,201,155,.55)";ctx.lineWidth=2;ctx.beginPath();ctx.arc(400,190,104,0,Math.PI*2);ctx.stroke();
+  for(let i=0;i<12;i++){const a=i*Math.PI/6-Math.PI/2,x=400+Math.cos(a)*96,y=190+Math.sin(a)*96;ctx.fillStyle="#d7c79a";ctx.fillRect(Math.round(x-2),Math.round(y-3),4,7);}
+  ctx.save();ctx.translate(400,190);ctx.rotate(.12+Math.sin(t*.35)*.018);
+  ctx.strokeStyle="#d9c99d";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,8);ctx.lineTo(0,-69);ctx.stroke();
+  ctx.rotate(-.8+Math.sin(t*.18)*.025);ctx.strokeStyle="#b18b5c";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,7);ctx.lineTo(54,0);ctx.stroke();
+  ctx.fillStyle="#e0c58b";ctx.beginPath();ctx.arc(0,0,6,0,Math.PI*2);ctx.fill();ctx.restore();
 
-  // Elias waits beneath the station clock, surrounded by his own warm light.
-  const pulse = .13 + .08 * Math.sin(t * 3.2);
-  const glow = ctx.createRadialGradient(590, 330, 4, 590, 330, 215);
-  glow.addColorStop(0, "rgba(255,190,91," + pulse + ")");
-  glow.addColorStop(1, "rgba(255,170,70,0)");
-  ctx.fillStyle = glow; ctx.fillRect(365, 110, 435, 440);
-  const elias = makePixelCharacter("elias", Math.floor(t * 2.2) % 2);
-  ctx.save(); ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(elias, 505, 195 + Math.sin(t * 2) * 2, 190, 285);
+  // A distant train passes behind frosted glass; only its windows are visible.
+  const trainX=((t*125)%1080)-280;
+  ctx.fillStyle="#0b1214";ctx.fillRect(0,335,W,68);
+  ctx.fillStyle="#34403b";ctx.fillRect(trainX,347,280,42);
+  for(let i=0;i<5;i++){ctx.fillStyle="rgba(231,197,126,"+(.28+.35*Math.abs(Math.sin(t*2+i)))+")";ctx.fillRect(trainX+18+i*51,355,29,18);}
+  ctx.fillStyle="rgba(205,190,147,.12)";ctx.fillRect(0,335,W,3);ctx.fillRect(0,402,W,2);
+
+  // Foreground ticket counter and a single ticket slowly sliding into view.
+  ctx.fillStyle="#292a23";ctx.fillRect(0,450,W,150);
+  ctx.fillStyle="#746548";ctx.fillRect(0,449,W,7);
+  ctx.fillStyle="#111716";ctx.fillRect(78,465,644,96);
+  ctx.strokeStyle="#8d805e";ctx.lineWidth=2;ctx.strokeRect(78,465,644,96);
+  ctx.save();const ticketY=485+Math.sin(t*1.6)*3;ctx.translate(400,ticketY);ctx.rotate(-.045+Math.sin(t*.7)*.012);
+  ctx.fillStyle="#d7c69a";ctx.fillRect(-104,-28,208,56);
+  ctx.fillStyle="#b6a57b";ctx.fillRect(-95,-21,190,2);ctx.fillRect(-95,19,190,2);
+  ctx.fillStyle="#4a493b";ctx.font="bold 12px monospace";ctx.textAlign="center";ctx.fillText("VESPERA  /  ONE WAY",0,-5);
+  ctx.font="10px monospace";ctx.fillText("NO RETURN DATE",0,12);
+  ctx.strokeStyle="#8c3f37";ctx.lineWidth=3;ctx.beginPath();ctx.arc(77,0,15,0,Math.PI*2);ctx.stroke();
+  ctx.fillStyle="#8c3f37";ctx.font="bold 8px monospace";ctx.fillText("VOID",77,3);
   ctx.restore();
 
-  // A slow stream of drifting embers.
-  for (let i = 0; i < 22; i++) {
-    const x = 455 + ((i * 47 + t * (13 + i % 5) * 2.2) % 325);
-    const y = 205 + ((i * 59 - t * 24) % 300 + 300) % 300;
-    ctx.globalAlpha = .25 + .55 * (.5 + .5 * Math.sin(t * 2.4 + i));
-    ctx.fillStyle = i % 3 ? "#f1c778" : "#fff0c4";
-    ctx.fillRect(x, y, 2, 3);
-  }
-  ctx.globalAlpha = 1;
+  // Dust catches the weak ceiling light.
+  for(let i=0;i<34;i++){const x=(i*83+Math.sin(t*.8+i)*17+800-(t*(7+i%4)*2)%800)%800,y=35+(i*61+t*(9+i%3)*3)%400;ctx.globalAlpha=.12+.34*(.5+.5*Math.sin(t*1.9+i));ctx.fillStyle=i%4===0?"#e2c78e":"#c3c4a8";ctx.fillRect(x,y,2,2);}
+  ctx.globalAlpha=1;
 
-  ctx.textAlign = "center";
-  ctx.shadowColor = "rgba(0,0,0,.7)"; ctx.shadowBlur = 12;
-  ctx.fillStyle = "#d9bd83"; ctx.font = "bold 13px monospace";
-  ctx.fillText("VESPERA RAILWAY", 400, 115);
-  ctx.fillStyle = "#fff0cf"; ctx.font = "bold 34px Georgia";
-  ctx.fillText("THE LAST LIGHT IS WAKING", 400, 160);
-  ctx.shadowBlur = 0;
-  ctx.fillStyle = "#c9c1c5"; ctx.font = "italic 16px Georgia";
-  ctx.fillText("Somewhere, a memory is finding its way home.", 400, 190);
-
-  ctx.fillStyle = "rgba(5,8,18,.78)"; ctx.fillRect(245, 505, 310, 54);
-  ctx.strokeStyle = "rgba(190,158,105,.65)"; ctx.lineWidth = 1; ctx.strokeRect(245, 505, 310, 54);
-  ctx.fillStyle = "#d8c49c"; ctx.font = "11px monospace";
-  const messages = ["WAKING THE STATION...", "GATHERING LOST MEMORIES...", "LIGHTING THE LANTERN..."];
-  ctx.fillText(messages[Math.min(2, Math.floor(progress * 3))], 400, 524);
-  ctx.fillStyle = "#282b3c"; ctx.fillRect(275, 535, 250, 7);
-  ctx.fillStyle = "#e3b86e"; ctx.fillRect(275, 535, 250 * progress, 7);
-  ctx.fillStyle = "#aaa4ad"; ctx.font = "10px monospace";
-  ctx.fillText("PLEASE WAIT", 400, 575);
-  ctx.textAlign = "left";
+  // A restrained loading indicator, integrated into the ticket-counter panel.
+  ctx.textAlign="center";ctx.fillStyle="#c7b98e";ctx.font="bold 12px monospace";
+  const messages=["CHECKING THE DEPARTURE BOARD","LOOKING FOR A VALID TICKET","THE LAST TRAIN IS APPROACHING"];
+  ctx.fillText(messages[Math.min(2,Math.floor(progress*3))],400,579);
+  ctx.fillStyle="#111817";ctx.fillRect(270,588,260,5);
+  ctx.fillStyle="#c3a36a";ctx.fillRect(270,588,260*progress,5);
+  ctx.textAlign="left";
 }
 
 /* ---------------------- CINEMATIC INTRO ---------------------- */
