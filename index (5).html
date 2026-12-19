@@ -1497,6 +1497,8 @@ function interact(object) {
           "ELIAS: You have no light. That is a problem. In Vespera, darkness is not an absence. It is a rather ambitious tenant. It moves in, rearranges the furniture, and starts answering questions nobody asked.",
           "ELIAS: Here. Take my lantern. Its flame is small, but it remembers every person who has trusted it.",
           "ELIAS: No, I am not giving it away because I have another one. I am giving it away because it has been waiting for you longer than I have.",
+          "HERO: You say that as if you were expecting me.",
+          "ELIAS: I was expecting someone. The station is not particular about the details. That is what worries me.",
           "ELIAS: The doors ahead will open when their rooms are ready to let you go. Solve what they ask. Listen to the people you meet. And please—do not mistake silence for safety.",
           "ELIAS: One final rule. If you hear your own voice calling from somewhere you cannot see... let it finish talking to itself."
         ], "elias", "world", () => {
@@ -1526,6 +1528,8 @@ function interact(object) {
         "MIRA: I'm Mira. I came looking for my brother. He was standing by that railing when the water changed.",
         "MIRA: First his reflection stayed behind after he moved. Then it started doing things he hadn't done. It waved at me. He didn't.",
         "MIRA: I know how that sounds. I have rehearsed the story a hundred times, and it still sounds like a lie.",
+        "HERO: I believe you.",
+        "MIRA: ...Don't do that. It's much harder to argue with someone who believes you.",
         "MIRA: The Tide Dial controls the floodgate. The currents follow a pattern—five rises, five chances to get it right. I can show you the mechanism, but I cannot make the water behave.",
         "MIRA: If you find a silver button, don't press it. I found one yesterday. It made a noise like a tiny man falling down a staircase.",
         "MIRA: ...I laughed. Then I felt awful for laughing. That's been happening a lot lately."
@@ -1553,6 +1557,8 @@ function interact(object) {
       if (!flags.met_archivist) startDialog([
         "ARCHIVIST: Stop. That shelf is organised by regret. You are standing in the section for people who touched things without asking.",
         "ARCHIVIST: I am the Archivist. I preserve unfinished business: unsent letters, unasked questions, apologies that arrived after the person who needed them had gone.",
+        "HERO: Do you remember everything?",
+        "ARCHIVIST: No. I remember where I put everything. It is an entirely different and considerably less useful talent.",
         "ARCHIVIST: No, I do not alphabetise them. Alphabetical order is an excellent way to make a tragedy look tidy.",
         "ARCHIVIST: You have several loose memories about you. They make a dreadful noise. Like cutlery in a drawer being carried down a staircase.",
         "ARCHIVIST: The Index will ask you to restore a sequence. Do not arrange the records by the dates printed on them. Dates are merely numbers wearing respectable clothes.",
@@ -1581,6 +1587,8 @@ function interact(object) {
         "ACTOR: Places! Places, you beautiful collection of unfinished disasters!",
         "ACTOR: Ah. A visitor. And not even wearing a costume. How refreshingly literal.",
         "ACTOR: I am the Actor. I have played a king, a fool, a thunderstorm, and a very convincing ornamental vase. The vase received the best reviews.",
+        "HERO: Do you ever stop performing?",
+        "ACTOR: Only when I'm asleep. And even then, the reviews are dreadful.",
         "ACTOR: This theatre has no audience, which is unfortunate. I have prepared three bows and everything.",
         "ACTOR: The Stage Mechanism is our final act. Ten movements, no improvisation. The rhythm is simple; the terror of being watched is the difficult part.",
         "ACTOR: You feel those eyes, don't you? The seats are empty. They have been empty for years. And yet, whenever I make a mistake, someone applauds.",
@@ -1609,6 +1617,8 @@ function interact(object) {
         "CLOCKKEEPER: I am the Clockkeeper. I once repaired watches for people who believed punctuality could save a marriage.",
         "CLOCKKEEPER: It cannot. I have tried. Repeatedly. With diagrams.",
         "CLOCKKEEPER: The chapel clock is broken. Its hands disagree about what happened, what is happening, and what ought to happen next.",
+        "HERO: Does time really work like that here?",
+        "CLOCKKEEPER: It works like that everywhere. Here, it has simply stopped pretending otherwise.",
         "CLOCKKEEPER: Restore the sequence and do not rush. The mechanism is precise, but it is not patient.",
         "CLOCKKEEPER: One tick for a promise. One tock for the moment it is broken. There used to be a third sound for forgiveness. I cannot remember what it was.",
         "CLOCKKEEPER: If you hear the clock strike thirteen, do not count the next one."
@@ -1636,6 +1646,8 @@ function interact(object) {
         "WHISPER: I had forgotten they could be carried. I thought they only happened at the end of stories.",
         "WHISPER: There was a blue door. Behind it, someone sang while they worked. I remember the rhythm, but not the words.",
         "WHISPER: I tried to follow the song once. The corridor grew longer every time I took a step.",
+        "HERO: Maybe it wanted you to stay.",
+        "WHISPER: Or perhaps I wanted it to. It is difficult to tell the difference when you are lonely.",
         "WHISPER: You have gathered memories from the rooms. Do you ever wonder whether they belong to the people who gave them to you... or to the person who is listening?",
         "WHISPER: I am not asking you to answer. I am asking you to keep the question warm."
       ], "whisper", "world", () => { flags.met_whisper = true; addMemory(6); });
@@ -1652,6 +1664,8 @@ function interact(object) {
         "MURMUR: I remember the end. A blue door. A song that stopped halfway through a note. Someone standing on the wrong side of it.",
         "MURMUR: You call it courage when someone stays. You call it cowardice when someone leaves. Convenient words. They make grief sound like a verdict.",
         "MURMUR: I do not know who stayed. I only know the door was closed when I arrived.",
+        "HERO: What if I don't want the memory?",
+        "MURMUR: Then it will wait. Memories are patient. They have nowhere else to go.",
         "MURMUR: Take the memory. It is heavy, but not because it is mine."
       ], "murmur", "world", () => { flags.met_murmur = true; addMemory(6); });
       else startDialog([
