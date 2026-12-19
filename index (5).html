@@ -102,8 +102,12 @@ const flags = {
   done_stage: false, done_clock: false, done_choir: false,
   done_shadow: false, done_mask: false, done_echo: false,
   met_whisper: false, met_murmur: false, secret_unlocked: false,
-  echo_spared: false, ending: null
+  echo_spared: false, ending: null,
+  seen_cutscene_0: false, seen_cutscene_1: false, seen_cutscene_2: false,
+  seen_cutscene_3: false, seen_cutscene_4: false, seen_cutscene_5: false,
+  seen_cutscene_6: false
 };
+let cutscene = null;
 
 /* The normal exit in room 5 is separate from the optional mirror. */
 const roomObjects = {
@@ -237,6 +241,164 @@ function paginateText(text, maxWidth = 550, maxLines = 4) {
   }
   return pages.length ? pages : [[""]];
 }
+/* ------------------------ CINEMATICS ------------------------ */
+const roomCutscenes = {
+  0: [
+    { speaker: "NARRATOR", portrait: "hero", text: "The last train left years ago. Still, every night, the platform hears its whistle.", fx: "train" },
+    { speaker: "ELIAS", portrait: "elias", text: "You came back. No... forgive me. I have mistaken you for someone else before.", fx: "lantern" },
+    { speaker: "ELIAS", portrait: "elias", text: "Take the light. If the station remembers you, the things beneath it will remember you too.", fx: "lantern" }
+  ],
+  1: [
+    { speaker: "MIRA", portrait: "mira", text: "Look at the water. It is showing a sky that is not above us.", fx: "water" },
+    { speaker: "MIRA", portrait: "mira", text: "My brother stood right there. His reflection waved after he had already turned away.", fx: "water" },
+    { speaker: "NARRATOR", portrait: "hero", text: "Beneath the surface, a second lantern flickers... then vanishes.", fx: "water" }
+  ],
+  2: [
+    { speaker: "THE ARCHIVIST", portrait: "archivist", text: "Every shelf contains a moment someone tried to forget. Some moments have begun to read themselves.", fx: "pages" },
+    { speaker: "THE ARCHIVIST", portrait: "archivist", text: "Do not trust the dates. Grief rearranges time more easily than any clock.", fx: "pages" },
+    { speaker: "NARRATOR", portrait: "hero", text: "A loose page drifts into your hand. Your own handwriting is on it.", fx: "pages" }
+  ],
+  3: [
+    { speaker: "THE ACTOR", portrait: "actor", text: "Places, everyone! Tonight we perform the scene that was cut from the world.", fx: "spotlight" },
+    { speaker: "THE ACTOR", portrait: "actor", text: "The audience has no faces. That is how you know it remembers every performance.", fx: "spotlight" },
+    { speaker: "NARRATOR", portrait: "hero", text: "One empty seat bears your name. The curtain trembles as if something has just sat down.", fx: "spotlight" }
+  ],
+  4: [
+    { speaker: "THE CLOCKKEEPER", portrait: "clockkeeper", text: "Listen closely. The chapel is not keeping time. It is keeping count.", fx: "gears" },
+    { speaker: "THE CLOCKKEEPER", portrait: "clockkeeper", text: "One tick for every promise. One tock for every promise that was broken.", fx: "gears" },
+    { speaker: "NARRATOR", portrait: "hero", text: "All the clocks stop at once. Somewhere behind the walls, a child laughs.", fx: "gears" }
+  ],
+  5: [
+    { speaker: "WHISPER", portrait: "whisper", text: "You have crossed the rooms and gathered their memories. But you have not asked who they belonged to.", fx: "shadow" },
+    { speaker: "MURMUR", portrait: "murmur", text: "We were not born in this corridor. We were left here. There is a difference.", fx: "shadow" },
+    { speaker: "WHISPER", portrait: "whisper", text: "At the end waits a face that knows yours. Decide what you will do when it speaks.", fx: "shadow" }
+  ],
+  6: [
+    { speaker: "ECHO", portrait: "echo", text: "You found the room behind the glass. I wondered how long it would take you.", fx: "mirror" },
+    { speaker: "ECHO", portrait: "echo", text: "Every reflection here is a choice you almost made. Every shard is a life that might have been.", fx: "mirror" },
+    { speaker: "NARRATOR", portrait: "hero", text: "The mirror does not reflect your face. It reflects the place where your shadow should be.", fx: "mirror" }
+  ]
+};
+function beginRoomCutscene(roomIndex) {
+  const key = "seen_cutscene_" + roomIndex;
+  const scene = roomCutscenes[roomIndex];
+  if (!scene || flags[key]) { cutscene = null; state = "world"; return false; }
+  cutscene = { room: roomIndex, index: 0, age: 0 };
+  state = "cutscene";
+  return true;
+}
+function finishCutscene() {
+  if (!cutscene) { state = "world"; return; }
+  flags["seen_cutscene_" + cutscene.room] = true;
+  cutscene = null;
+  state = "world";
+  tone(520, 0.08);
+}
+function advanceCutscene() {
+  if (!cutscene) return;
+  if (cutscene.index < roomCutscenes[cutscene.room].length - 1) {
+    cutscene.index++;
+    cutscene.age = 0;
+    tone(420, 0.045);
+  } else finishCutscene();
+}
+function drawCutsceneEffect(kind, age) {
+  ctx.save();
+  if (kind === "train") {
+    const x = 800 - ((age * 115) % 1120);
+    ctx.fillStyle = "rgba(8,13,24,.82)";
+    ctx.fillRect(x, 245, 245, 68);
+    ctx.fillStyle = "rgba(190,221,226,.5)";
+    for (let i = 0; i < 4; i++) ctx.fillRect(x + 22 + i * 53, 260, 30, 18);
+    ctx.fillStyle = "rgba(230,235,220,.45)";
+    ctx.fillRect(x + 210, 282, 20, 3);
+  } else if (kind === "lantern") {
+    const glow = .12 + .08 * Math.sin(age * 4);
+    const g = ctx.createRadialGradient(420, 320, 3, 420, 320, 180);
+    g.addColorStop(0, "rgba(255,195,91," + glow + ")");
+    g.addColorStop(1, "rgba(255,195,91,0)");
+    ctx.fillStyle = g; ctx.fillRect(220, 120, 400, 390);
+    for (let i = 0; i < 18; i++) {
+      const x = 330 + ((i * 43 + age * 27) % 210);
+      const y = 190 + ((i * 61 - age * 19) % 260 + 260) % 260;
+      ctx.fillStyle = "rgba(255,220,150," + (.25 + .5 * Math.abs(Math.sin(age + i))) + ")";
+      ctx.fillRect(x, y, 2, 3);
+    }
+  } else if (kind === "water") {
+    ctx.strokeStyle = "rgba(158,220,231,.42)";
+    for (let i = 0; i < 7; i++) {
+      ctx.beginPath();
+      ctx.ellipse(380 + Math.sin(age + i) * 55, 390 + i * 13, 65 + i * 20 + (age * 14 % 18), 5 + i, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  } else if (kind === "pages") {
+    for (let i = 0; i < 13; i++) {
+      const x = (i * 83 + age * (18 + i % 4) * 2) % 800;
+      const y = 100 + ((i * 47 + Math.sin(age + i) * 35) % 310);
+      ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(age + i) * .35);
+      ctx.fillStyle = "rgba(235,220,177,.78)"; ctx.fillRect(-5, -8, 11, 16);
+      ctx.strokeStyle = "rgba(104,79,63,.7)"; ctx.strokeRect(-5, -8, 11, 16);
+      ctx.restore();
+    }
+  } else if (kind === "spotlight") {
+    const x = 390 + Math.sin(age * .8) * 90;
+    const beam = ctx.createLinearGradient(x, 80, x - 100, 430);
+    beam.addColorStop(0, "rgba(255,240,197,.24)");
+    beam.addColorStop(1, "rgba(255,240,197,0)");
+    ctx.fillStyle = beam;
+    polygon([[x - 18, 75], [x + 18, 75], [x + 170, 430], [x - 170, 430]], "rgba(255,239,190,.07)");
+  } else if (kind === "gears") {
+    drawGear(620, 220, 75, 12, age * .45, "rgba(198,166,111,.35)");
+    drawGear(700, 320, 43, 10, -age * .65, "rgba(160,139,112,.3)");
+    drawGear(535, 330, 32, 9, age * .8, "rgba(218,190,135,.28)");
+  } else if (kind === "shadow") {
+    const pulse = .12 + .08 * Math.sin(age * 2);
+    ctx.fillStyle = "rgba(5,5,15," + pulse + ")";
+    ctx.beginPath(); ctx.ellipse(620, 320, 105 + Math.sin(age) * 12, 180, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "rgba(235,218,170,.65)";
+    ctx.fillRect(590, 270, 7, 3); ctx.fillRect(620, 270, 7, 3);
+  } else if (kind === "mirror") {
+    for (let i = 0; i < 9; i++) {
+      const a = age * .4 + i * Math.PI * 2 / 9;
+      const x = 400 + Math.cos(a) * (120 + i % 3 * 28);
+      const y = 265 + Math.sin(a) * (75 + i % 2 * 24);
+      ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+      polygon([[0,-16],[9,0],[0,18],[-8,2]], "rgba(174,222,239,.58)");
+      ctx.restore();
+    }
+  }
+  ctx.restore();
+}
+function drawCutscene() {
+  if (!cutscene) { drawWorld(); return; }
+  drawWorld();
+  const entry = roomCutscenes[cutscene.room][cutscene.index];
+  ctx.fillStyle = "rgba(3,5,13,.38)"; ctx.fillRect(0, 70, W, 520);
+  drawCutsceneEffect(entry.fx, cutscene.age);
+  // Cinematic letterbox.
+  ctx.fillStyle = "rgba(3,4,10,.94)";
+  ctx.fillRect(0, 0, W, 48);
+  ctx.fillRect(0, 424, W, 176);
+  ctx.fillStyle = "#bba77d"; ctx.font = "12px monospace"; ctx.textAlign = "left";
+  ctx.fillText("CHAPTER " + (cutscene.room + 1) + "  /  MEMORY " + (cutscene.index + 1), 34, 29);
+  ctx.textAlign = "right"; ctx.fillStyle = "#8f8b96";
+  ctx.fillText("Z / ENTER  NEXT     ESC  SKIP", 766, 29);
+  // Speaker portrait and dialogue panel.
+  ctx.fillStyle = "rgba(21,22,36,.96)";
+  ctx.fillRect(28, 444, 132, 132);
+  ctx.strokeStyle = "#9c855f"; ctx.lineWidth = 2; ctx.strokeRect(28, 444, 132, 132);
+  drawPortrait(entry.portrait, 35, 448, 118, 122);
+  ctx.textAlign = "left"; ctx.fillStyle = "#dcb979";
+  ctx.font = "bold 14px monospace"; ctx.fillText(entry.speaker, 184, 472);
+  ctx.fillStyle = "#f2eee4"; ctx.font = "19px Georgia";
+  const lines = wrapTextFixed(entry.text, 570, "19px Georgia");
+  lines.slice(0, 3).forEach((line, i) => ctx.fillText(line, 184, 508 + i * 25));
+  ctx.fillStyle = "#8e8995"; ctx.font = "11px monospace";
+  ctx.fillText("A MOMENT THE DARKNESS COULD NOT ERASE", 184, 565);
+  ctx.textAlign = "right"; ctx.fillStyle = "#d1bd91";
+  ctx.fillText((cutscene.index + 1) + " / " + roomCutscenes[cutscene.room].length, 766, 565);
+}
+
 function startDialog(lines, portrait = "elias", returnState = "world", onEnd = null) {
   const lineArray = Array.isArray(lines) ? lines : [lines];
   dialog = {
@@ -1121,13 +1283,7 @@ function moveRoom(nextRoom) {
   player.y = 455;
   state = "world";
   tone(330, 0.15);
-  if (room === 5) {
-    startDialog([
-      "The corridor is longer than it appeared from the chapel.",
-      "At its far end, something is waiting. It does not move, but you feel watched.",
-      "A voice slips through the silence: 'You have carried so many memories here. Are you certain they belong to you?'"
-    ], "whisper");
-  }
+  beginRoomCutscene(room);
 }
 function attemptExit() {
   if (room >= 0 && room <= 4) moveRoom(room + 1);
@@ -1310,6 +1466,7 @@ function interact(object) {
 function enterSecretRoom() {
   room = 6; player.x = 75; player.y = 455; state = "world";
   notify("The secret room has opened.");
+  beginRoomCutscene(6);
 }
 
 /* ------------------------- PUZZLES ------------------------- */
@@ -1806,7 +1963,8 @@ function openPause() {
 }
 function resumePause() { state = previousState; }
 function drawUnderlyingState(baseState) {
-  if (baseState === "battle" && battle) drawBattle();
+  if (baseState === "cutscene") drawCutscene();
+  else if (baseState === "battle" && battle) drawBattle();
   else if (baseState === "puzzle" && puzzle) drawPuzzle();
   else if (baseState === "dialog" && dialog) drawDialog();
   else if (baseState === "inventory") drawInventory();
@@ -1871,7 +2029,8 @@ function loadGame() {
     Object.assign(flags, data.flags && typeof data.flags === "object" ? data.flags : {});
     musicEnabled = data.musicEnabled !== false;
     state = "world"; previousState = "world";
-    puzzle = null; battle = null; dialog = null;
+    puzzle = null; battle = null; dialog = null; cutscene = null;
+    beginRoomCutscene(room);
     return true;
   } catch (error) { return false; }
 }
@@ -1999,9 +2158,10 @@ function newGame() {
   room = 0;
   Object.assign(player, { x: 100, y: 450, speed: 190, hp: 40, maxHp: 40, level: 1, xp: 0, coins: 0 });
   inventory = ["A cracked ticket"]; memories = []; spared = 0; defeated = 0;
-  resetFlags(); puzzle = null; battle = null; dialog = null;
+  resetFlags(); puzzle = null; battle = null; dialog = null; cutscene = null;
   previousState = "world"; state = "world";
   notify("Your journey begins."); startMusic();
+  beginRoomCutscene(0);
 }
 
 /* --------------------------- UPDATE ------------------------ */
@@ -2030,7 +2190,11 @@ function worldUpdate(dt) {
 function update(dt) {
   if (state !== "pause") worldTime += dt;
   if (state === "world") worldUpdate(dt);
-  else if (state === "dialog") {
+  else if (state === "cutscene") {
+    if (cutscene) cutscene.age += dt;
+    if (pressed("escape")) finishCutscene();
+    else if (pressed("z", "enter", " ")) advanceCutscene();
+  } else if (state === "dialog") {
     if (toastTimer > 0) toastTimer = Math.max(0, toastTimer - dt);
     if (pressed("escape")) openPause();
     else if (pressed("z", "enter")) advanceDialog();
@@ -2090,6 +2254,7 @@ function drawGameOver() {
 function render() {
   if (state === "title") drawTitle();
   else if (state === "world") drawWorld();
+  else if (state === "cutscene") drawCutscene();
   else if (state === "dialog") drawDialog();
   else if (state === "puzzle") drawPuzzle();
   else if (state === "battle") drawBattle();
