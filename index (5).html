@@ -85,6 +85,10 @@ let room = 0;
 let state = "loading";
 let loadingAge = 0;
 let introAge = 0;
+let introSceneIndex = 0;
+let introSceneElapsed = 0;
+let introSceneExitElapsed = -1;
+let introNarrationDone = true;
 let previousState = "world";
 let dialogReturnState = "world";
 let dialog = null;
@@ -2742,20 +2746,27 @@ function speakIntroScene(index) {
     // A lower pitch and slower cadence give the narration a deep, calm, storybook gravitas.
     utterance.rate = 0.74; utterance.pitch = 0.52; utterance.volume = 1;
     narrationSceneIndex = index;
+    introNarrationDone = false;
+    utterance.onend = () => {
+      if (state === "intro" && introSceneIndex === index) introNarrationDone = true;
+    };
+    utterance.onerror = () => {
+      if (state === "intro" && introSceneIndex === index) introNarrationDone = true;
+    };
     window.speechSynthesis.speak(utterance);
-  } catch(error) { narrationSceneIndex = -1; }
+  } catch(error) { narrationSceneIndex = -1; introNarrationDone = true; }
 }
 function toggleNarrator() {
   narratorEnabled = !narratorEnabled;
-  if (!narratorEnabled) stopNarration();
-  else if (state === "intro") speakIntroScene(Math.min(introScenes.length-1,Math.floor(introAge/8)));
+  if (!narratorEnabled) { stopNarration(); introNarrationDone = true; }
+  else if (state === "intro") speakIntroScene(introSceneIndex);
   notify("Narrator " + (narratorEnabled ? "ON" : "OFF"));
 }
 function drawIntro() {
-  const t=introAge, scene=Math.min(8,Math.floor(t/8)), local=(t%8)/8;
+  const t=introAge, scene=introSceneIndex, local=Math.min(1,introSceneElapsed/8);
   const ease=v=>v*v*(3-2*v);
   const fadeIn=ease(Math.min(1,local*3.2));
-  const fadeOut=ease(Math.min(1,(1-local)*3.2));
+  const fadeOut=introSceneExitElapsed>=0 ? 1-ease(Math.min(1,introSceneExitElapsed/0.85)) : 1;
   const fade=fadeIn*fadeOut;
   const drawSprite=(id,x,y,w,h,frame=0,alpha=1)=>{
     const sprite=makePixelCharacter(id,frame);
@@ -3101,15 +3112,30 @@ function update(dt) {
   if (state !== "pause") worldTime += dt;
   if (state === "loading") {
     loadingAge += dt;
-    if (loadingAge >= 3.4) { state = "intro"; introAge = 0; loadingAge = 3.4; }
+    if (loadingAge >= 3.4) {
+      state = "intro"; introAge = 0; introSceneIndex = 0; introSceneElapsed = 0;
+      introSceneExitElapsed = -1; introNarrationDone = true; narrationSceneIndex = -1; loadingAge = 3.4;
+    }
   } else if (state === "intro") {
     introAge += dt;
-    const sceneIndex=Math.min(introScenes.length-1,Math.floor(introAge/8));
-    if(sceneIndex!==narrationSceneIndex && narratorEnabled) speakIntroScene(sceneIndex);
+    introSceneElapsed += dt;
     if (pressed("v")) toggleNarrator();
     else if (pressed("m")) toggleMusic();
-    if (introAge >= 72) { stopNarration(); state = "title"; introAge = 72; }
-    else if (introAge >= 60 && pressed("z", "enter", " ")) { stopNarration(); state = "title"; }
+    if (narratorEnabled && audioUnlocked && narrationSceneIndex !== introSceneIndex) speakIntroScene(introSceneIndex);
+    const waitingForNarration = narratorEnabled && audioUnlocked && narrationSceneIndex === introSceneIndex && !introNarrationDone;
+    if (introSceneElapsed >= 8 && !waitingForNarration) {
+      if (introSceneExitElapsed < 0) introSceneExitElapsed = 0;
+      else introSceneExitElapsed += dt;
+    } else introSceneExitElapsed = -1;
+    if (introSceneExitElapsed >= 0.85) {
+      if (introSceneIndex >= introScenes.length - 1) {
+        stopNarration(); state = "title";
+      } else {
+        introSceneIndex++; introSceneElapsed = 0; introSceneExitElapsed = -1;
+        introNarrationDone = true; narrationSceneIndex = -1;
+      }
+    }
+    if (introAge >= 60 && pressed("z", "enter", " ")) { stopNarration(); state = "title"; }
   }
   else if (state === "world") worldUpdate(dt);
   else if (state === "cutscene") {
@@ -3242,12 +3268,12 @@ requestAnimationFrame(loop);
 canvas.addEventListener("click", () => {
   audioUnlocked = true;
   if (musicEnabled && (state === "title" || state === "intro" || state === "loading")) startMusic();
-  if (state === "intro" && narratorEnabled) speakIntroScene(Math.min(introScenes.length-1,Math.floor(introAge/8)));
+  if (state === "intro" && narratorEnabled) speakIntroScene(introSceneIndex);
 });
 window.addEventListener("keydown", () => {
   audioUnlocked = true;
   if (musicEnabled && (state === "title" || state === "intro" || state === "loading")) startMusic();
-  if (state === "intro" && narratorEnabled) speakIntroScene(Math.min(introScenes.length-1,Math.floor(introAge/8)));
+  if (state === "intro" && narratorEnabled) speakIntroScene(introSceneIndex);
 });
 </script>
 </body>
