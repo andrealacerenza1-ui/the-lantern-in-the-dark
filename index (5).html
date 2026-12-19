@@ -265,9 +265,9 @@ function advanceDialog() {
   } else finishDialog();
 }
 function drawPortrait(id, x, y, width, height) {
-  // Elias is the lantern-headed keeper. Never use the obsolete fisherman portrait.
-  if (id === "elias") {
-    const sprite = makePixelCharacter("elias", 0);
+  // The hero and Elias use their actual pixel sprites, never the generic bald fallback.
+  if (id === "hero" || id === "elias") {
+    const sprite = makePixelCharacter(id, 0);
     const scale = Math.min(width / sprite.width, height / sprite.height);
     const drawWidth = sprite.width * scale;
     const drawHeight = sprite.height * scale;
@@ -683,6 +683,66 @@ function makePixelCharacter(id, walkFrame = 0) {
     pixel.fillRect(x, y, w, h);
   };
   const { outline, hair, skin, coat, trim, pants, shoes } = style;
+
+  // The Shadow is a floating, ragged silhouette with unmistakable glowing yellow eyes.
+  // It is not a humanoid with a normal face or clothes.
+  if (id === "shadow") {
+    rect(10, 1, 4, 3, "#292536");
+    rect(7, 4, 10, 3, "#201d2b");
+    rect(4, 7, 16, 11, "#171520");
+    rect(6, 8, 12, 9, "#302a3d");
+    rect(3, 12, 4, 10, "#201d2b");
+    rect(17, 11, 4, 12, "#201d2b");
+    rect(5, 17, 4, 8, "#171520");
+    rect(15, 17, 4, 9, "#171520");
+    rect(8, 9, 3, 3, "#ffe36a");
+    rect(14, 9, 3, 3, "#ffe36a");
+    rect(9, 10, 1, 2, "#fff8c4");
+    rect(15, 10, 1, 2, "#fff8c4");
+    rect(11, 14, 2, 3, "#08080e");
+    rect(2, 21, 3, 7, "#292536");
+    rect(19, 22, 3, 7, "#292536");
+    rect(7, 25, 3, 7, "#171520");
+    rect(14, 25, 3, 7, "#171520");
+    rect(4, 31, 4, 3, "#302a3d");
+    rect(16, 31, 4, 3, "#302a3d");
+    rect(9, 4, 2, 3, "#51445f");
+    rect(14, 5, 2, 2, "#51445f");
+    pixelSpriteCache[cacheKey] = canvasSprite;
+    return canvasSprite;
+  }
+
+  // The Mask is a floating theatrical mask framed by long crimson hair.
+  // The mask itself is the whole character silhouette, not a human head on a body.
+  if (id === "mask") {
+    rect(10, 0, 4, 3, "#6b2638");
+    rect(7, 2, 3, 5, "#a33b50");
+    rect(14, 2, 3, 5, "#a33b50");
+    rect(4, 6, 4, 15, "#7e293f");
+    rect(16, 6, 4, 15, "#7e293f");
+    rect(6, 8, 12, 17, "#30212b");
+    rect(7, 9, 10, 14, "#e8d4ae");
+    rect(8, 10, 8, 11, "#f3e5c5");
+    rect(5, 13, 2, 8, "#b94b5d");
+    rect(17, 13, 2, 8, "#b94b5d");
+    rect(8, 13, 3, 3, "#30212b");
+    rect(13, 13, 3, 3, "#30212b");
+    rect(9, 14, 1, 1, "#f6d67e");
+    rect(14, 14, 1, 1, "#f6d67e");
+    rect(10, 17, 4, 2, "#9d4c50");
+    rect(11, 20, 2, 2, "#6d3540");
+    rect(3, 5, 3, 4, "#a33b50");
+    rect(18, 5, 3, 4, "#a33b50");
+    rect(5, 23, 3, 7, "#6b2638");
+    rect(16, 23, 3, 7, "#6b2638");
+    rect(7, 29, 2, 4, "#a33b50");
+    rect(15, 29, 2, 4, "#a33b50");
+    rect(9, 5, 2, 2, "#d46a70");
+    rect(14, 5, 2, 2, "#d46a70");
+    pixelSpriteCache[cacheKey] = canvasSprite;
+    return canvasSprite;
+  }
+
   const isSpirit = ["whisper", "murmur", "echo"].includes(id);
   const isDark = ["choir", "shadow"].includes(id);
   const legOffset = walkFrame ? 1 : 0;
@@ -776,15 +836,6 @@ function makePixelCharacter(id, walkFrame = 0) {
     rect(7, 3, 10, 7, outline); rect(8, 4, 8, 4, hair);
     rect(7, 10, 3, 2, trim); rect(11, 10, 3, 2, trim); rect(15, 10, 3, 2, trim);
     rect(8, 14, 8, 2, outline);
-  } else if (id === "shadow") {
-    rect(6, 3, 12, 10, outline); rect(8, 5, 8, 7, hair);
-    rect(8, 10, 3, 2, "#d1b5df"); rect(14, 10, 3, 2, "#d1b5df");
-    rect(5, 18, 3, 8, hair); rect(16, 18, 3, 8, hair);
-  } else if (id === "mask") {
-    rect(8, 7, 8, 7, "#e4c985");
-    rect(9, 9, 2, 2, outline); rect(13, 9, 2, 2, outline);
-    rect(10, 12, 4, 1, "#8c5c43");
-    rect(6, 4, 3, 7, hair); rect(15, 4, 3, 7, hair);
   } else if (id === "whisper" || id === "echo") {
     rect(4, 17, 3, 8, trim); rect(17, 17, 3, 8, trim);
     rect(8, 11, 2, 2, outline); rect(14, 11, 2, 2, outline);
@@ -824,8 +875,7 @@ function makePixelCharacter(id, walkFrame = 0) {
 }
 
 function drawCharacter(id, x, y, isPlayer = false) {
-  // Exploration uses crisp, heavily downsampled versions of each character's
-  // actual dialogue portrait wherever one exists; bespoke sprites remain for the hero and bosses.
+  // Exploration always uses the bespoke full-body pixel sprites.
   const moving = isPlayer && held("arrowleft", "arrowright", "arrowup", "arrowdown", "a", "d", "w", "s");
   const frame = moving ? (Math.floor(worldTime * 9) % 2) : (Math.floor(worldTime * 1.8 + x * 0.01) % 2);
   const bob = ["whisper", "murmur", "echo", "choir", "shadow"].includes(id)
