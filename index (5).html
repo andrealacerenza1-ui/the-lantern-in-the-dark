@@ -109,6 +109,7 @@ const flags = {
   done_shadow: false, done_mask: false, done_echo: false,
   met_whisper: false, met_murmur: false, secret_unlocked: false,
   echo_spared: false, ending: null,
+  elias_asked_joke: false, elias_asked_personal: false, elias_asked_melancholy: false,
   seen_cutscene_0: false, seen_cutscene_1: false, seen_cutscene_2: false,
   seen_cutscene_3: false, seen_cutscene_4: false, seen_cutscene_5: false,
   seen_cutscene_6: false, seen_cutscene_7: false
@@ -1504,17 +1505,37 @@ function interact(object) {
         ], "elias", "world", () => {
           flags.lantern = true; inventory.push("Elias's Lantern"); addMemory(0); notify("You received Elias's Lantern.");
         });
+      } else if (flags.done_mask && !flags.elias_asked_melancholy) {
+        flags.elias_asked_melancholy = true;
+        startDialog([
+          "ELIAS: May I ask you something? If you could hear one familiar voice again, just for a minute... whose would it be?",
+          "ELIAS: You needn't tell me. Some answers are easier to carry when they remain your own.",
+          "ELIAS: I used to think remembering was the same as keeping someone. I am no longer certain."
+        ], "elias");
       } else if (flags.done_mask) startDialog([
         "ELIAS: You faced the Mask. I wondered whether you would recognise what it was hiding.",
         "ELIAS: Don't ask me what was beneath it. I have spent a very long time refusing to look.",
         "ELIAS: There are things I should have told you at the beginning. I keep arranging the words. They never seem to fit."
       ], "elias");
-      else if (memories.length >= 4) startDialog([
+      else if (memories.length >= 4 && !flags.elias_asked_personal) {
+        flags.elias_asked_personal = true;
+        startDialog([
+          "ELIAS: A small question, if you don't mind. When a difficult day is over, what helps you feel like yourself again?",
+          "ELIAS: A familiar song? Something warm to drink? An extremely unreasonable amount of cake?",
+          "ELIAS: I ask because everyone deserves at least one small light that belongs only to them."
+        ], "elias");
+      } else if (memories.length >= 4) startDialog([
         "ELIAS: Four memories already. The lantern is growing warmer.",
         "ELIAS: It used to do that when the station was full. People arguing over seats, children losing mittens, someone always arriving at the last possible second.",
         "ELIAS: I used to complain about the noise. Funny, isn't it? You spend years wishing for quiet, and then the quiet arrives."
       ], "elias");
-      else startDialog([
+      else if (!flags.elias_asked_joke) {
+        flags.elias_asked_joke = true;
+        startDialog([
+          "ELIAS: One question before you go. Are you the sort of person who reads every sign, or the sort who walks into a wall and blames the architecture?",
+          "ELIAS: No judgement. I have personally blamed several walls. Most of them deserved it."
+        ], "elias");
+      } else startDialog([
         "ELIAS: Still burning. Good. I was afraid it might have developed my talent for giving up.",
         "ELIAS: If you meet someone who remembers a detail that seems unimportant, listen anyway. Vespera has lost whole lives because somebody decided a little thing did not matter.",
         "ELIAS: And if you find a memory that feels familiar... don't force it. Some doors open more easily when you stop pushing."
