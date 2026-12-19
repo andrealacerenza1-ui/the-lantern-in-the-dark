@@ -1217,21 +1217,70 @@ function drawCharacter(id, x, y, isPlayer = false) {
 function drawObject(object) {
   const { id, x, y } = object;
   if (id === "drawer" || id === "shelf" || id === "window") {
-    const opened=id==="drawer"&&!!flags[object.key];
-    if(id==="drawer"){ctx.fillStyle="#211923";ctx.fillRect(x-34,y-55,68,51);ctx.fillStyle="#76563f";ctx.fillRect(x-31,y-51,62,44);ctx.fillStyle="#a17a55";ctx.fillRect(x-28,y-45,56,7);ctx.fillStyle=opened?"#17151d":"#b99a69";ctx.fillRect(x-24,y-31-(opened?8:0),48,opened?23:16);ctx.strokeStyle="#d1b27b";ctx.lineWidth=2;ctx.strokeRect(x-24,y-31-(opened?8:0),48,opened?23:16);ctx.fillStyle="#e9d39b";ctx.fillRect(x-3,y-25-(opened?8:0),6,4);ctx.fillStyle="#3b2b27";ctx.fillRect(x-31,y-4,7,8);ctx.fillRect(x+24,y-4,7,8);}
-    else if(id==="shelf"){ctx.fillStyle="#211923";ctx.fillRect(x-42,y-102,84,99);ctx.strokeStyle="#9c7959";ctx.lineWidth=4;ctx.strokeRect(x-42,y-102,84,99);for(let r=0;r<3;r++){const yy=y-77+r*31;ctx.fillStyle="#a17a55";ctx.fillRect(x-38,yy+23,76,4);for(let i=0;i<6;i++){ctx.fillStyle=["#8a6a55","#9c8b70","#596d79","#b39a6a"][i%4];ctx.fillRect(x-34+i*12,yy+(i%2)*3,8,20+(i%3)*3);}}}
-    else{ctx.fillStyle="#111827";ctx.fillRect(x-38,y-155,76,150);ctx.fillStyle="#526c7c";ctx.fillRect(x-32,y-149,64,138);ctx.fillStyle="rgba(203,225,230,.23)";ctx.fillRect(x-29,y-144,58,128);ctx.strokeStyle="#b49a70";ctx.lineWidth=5;ctx.strokeRect(x-38,y-155,76,150);ctx.fillRect(x-3,y-153,6,146);ctx.fillRect(x-35,y-82,70,5);ctx.fillStyle="rgba(240,223,174,.65)";ctx.fillRect(x+14,y-130+Math.sin(worldTime*1.4)*3,9,3);}
+    const opened = id === "drawer" && !!flags[object.key];
+    const roomPalette = [["#684b3b","#b18b5f","#e7c98a"],["#31566a","#6595a0","#b4dce0"],["#55405a","#9b795f","#e0c49a"],["#6d3548","#b85f70","#f0c58a"],["#4a465d","#9b895f","#e5d39e"]][Math.max(0,Math.min(4,room-8))] || ["#684b3b","#b18b5f","#e7c98a"];
+    if (id === "drawer") {
+      const [wood, trim, glow] = roomPalette;
+      ctx.fillStyle="#17141d"; ctx.fillRect(x-39,y-62,78,59);
+      ctx.fillStyle=wood; ctx.fillRect(x-35,y-58,70,51);
+      ctx.fillStyle=trim; ctx.fillRect(x-32,y-54,64,6);
+      ctx.fillStyle="#3a2927"; ctx.fillRect(x-31,y-45,62,4);
+      ctx.fillStyle=opened?"#17151d":"#8e6849";
+      ctx.fillRect(x-27,y-35-(opened?9:0),54,opened?25:18);
+      ctx.strokeStyle=trim; ctx.lineWidth=2; ctx.strokeRect(x-27,y-35-(opened?9:0),54,opened?25:18);
+      if(opened){ctx.fillStyle="rgba(10,12,20,.8)";ctx.fillRect(x-23,y-31,46,12);}
+      else {ctx.fillStyle=glow;ctx.fillRect(x-3,y-29,6,5);}
+      ctx.fillStyle="#d4b98b";ctx.fillRect(x-32,y-3,8,8);ctx.fillRect(x+24,y-3,8,8);
+      ctx.fillStyle="#211a20";ctx.fillRect(x-42,y-67,84,5);
+    } else if (id === "shelf") {
+      ctx.fillStyle="#17141d";ctx.fillRect(x-47,y-110,94,108);
+      ctx.fillStyle=roomPalette[0];ctx.fillRect(x-42,y-105,84,100);
+      ctx.strokeStyle=roomPalette[1];ctx.lineWidth=4;ctx.strokeRect(x-44,y-107,88,104);
+      for(let r=0;r<3;r++){
+        const yy=y-83+r*32;ctx.fillStyle=roomPalette[1];ctx.fillRect(x-39,yy+22,78,5);
+        for(let i=0;i<6;i++){
+          const book=["#8a6a55","#9c8b70","#596d79","#b39a6a","#7b5267","#71836e"][(i+r+room)%6];
+          ctx.fillStyle="#211923";ctx.fillRect(x-35+i*12,yy+(i%2)*2,9,22+(i%3)*3);
+          ctx.fillStyle=book;ctx.fillRect(x-34+i*12,yy+(i%2)*2,7,20+(i%3)*3);
+          ctx.fillStyle="rgba(255,235,190,.28)";ctx.fillRect(x-33+i*12,yy+5,1,10);
+        }
+      }
+      if(room===12){ctx.save();ctx.translate(x+27,y-78);ctx.rotate(-0.2);ctx.fillStyle="#d9e8e4";ctx.fillRect(-5,-8,10,16);ctx.fillStyle="#8cc6d0";ctx.fillRect(-2,-5,4,10);ctx.restore();}
+    } else {
+      const sky=room===9?"#4c91a6":room===11?"#71384c":room===12?"#77708c":"#526c7c";
+      ctx.fillStyle="#11131e";ctx.fillRect(x-43,y-160,86,155);
+      ctx.fillStyle=sky;ctx.fillRect(x-36,y-153,72,141);
+      ctx.fillStyle="rgba(213,231,236,.18)";ctx.fillRect(x-32,y-149,64,133);
+      ctx.strokeStyle=roomPalette[1];ctx.lineWidth=6;ctx.strokeRect(x-43,y-160,86,155);
+      ctx.fillStyle=roomPalette[2];ctx.fillRect(x-4,y-157,8,149);ctx.fillRect(x-40,y-84,80,6);
+      for(let i=0;i<5;i++){ctx.fillStyle="rgba(220,235,240,.42)";ctx.fillRect(x-27+i*13,y-140+(i*19)%105,2,18);}
+      ctx.fillStyle="rgba(255,229,169,.75)";ctx.fillRect(x+16,y-132+Math.sin(worldTime*1.4+room)*4,9,3);
+      if(room===12){ctx.strokeStyle="rgba(225,235,245,.75)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-15,y-130);ctx.lineTo(x-3,y-98);ctx.lineTo(x-12,y-75);ctx.stroke();}
+    }
     return;
   }
   if (id === "exit" || id === "secret_exit" || id === "annex_gate" || id === "return_corridor" || id === "corridor_back" || id === "corridor_forward") {
-    const isSecretReturn = id === "secret_exit" || id === "return_corridor";
-    ctx.fillStyle = isSecretReturn ? "#17243a" : "#11131e";
-    ctx.fillRect(x - 23, y - 100, 46, 100);
-    ctx.fillStyle = isSecretReturn ? "rgba(142,207,225,.22)" : "rgba(222,190,127,.10)";
-    ctx.fillRect(x - 17, y - 92, 34, 88);
-    ctx.strokeStyle = isSecretReturn ? "#9bc7d7" : "#c7b17e"; ctx.lineWidth = 3;
-    ctx.strokeRect(x - 23, y - 100, 46, 100);
-    ctx.fillStyle = "#dfc98e"; ctx.fillRect(x + 11, y - 49, 4, 4);
+    const isSecretReturn = id === "secret_exit" || id === "return_corridor" || id === "corridor_back";
+    const isCorridor = id === "corridor_back" || id === "corridor_forward";
+    const frame = isSecretReturn ? "#9bc7d7" : "#c7b17e";
+    const glow = isSecretReturn ? "rgba(142,207,225,.24)" : "rgba(222,190,127,.15)";
+    // Deep stone arch makes passages read as walkable doorways, not flat panels.
+    ctx.fillStyle="#11101a";ctx.fillRect(x-38,y-119,76,122);
+    ctx.fillStyle=isSecretReturn?"#17243a":"#302638";
+    ctx.fillRect(x-31,y-112,62,115);
+    ctx.fillStyle=glow;ctx.fillRect(x-23,y-103,46,94);
+    ctx.fillStyle="#171521";ctx.fillRect(x-18,y-97,36,89);
+    ctx.fillStyle=glow;ctx.fillRect(x-14,y-91,28,82);
+    ctx.strokeStyle=frame;ctx.lineWidth=5;ctx.strokeRect(x-34,y-115,68,116);
+    ctx.fillStyle=frame;ctx.fillRect(x-40,y-119,80,7);ctx.fillRect(x-40,y-7,80,7);
+    ctx.fillStyle="#dfc98e";ctx.fillRect(x+15,y-53,5,5);
+    if(isCorridor){
+      ctx.fillStyle="rgba(225,210,174,.32)";ctx.fillRect(x-11,y-3,22,3);
+      ctx.fillStyle="rgba(255,226,164,.55)";ctx.fillRect(x-2,y-87+Math.sin(worldTime*2)*3,4,10);
+      ctx.fillStyle="rgba(0,0,0,.35)";ctx.fillRect(x-29,y-22,58,16);
+      ctx.fillStyle="#e6d5aa";ctx.font="8px monospace";ctx.textAlign="center";
+      ctx.fillText(id==="corridor_back"?"BACK":"NEXT",x,y-11);
+    }
     return;
   }
   if (id === "mirror") {
@@ -1293,9 +1342,14 @@ function drawWorld() {
   }
   const nearby = nearestObject();
   if (nearby) {
-    ctx.fillStyle = "rgba(0,0,0,.75)"; ctx.fillRect(255, 542, 290, 34);
-    ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.font = "14px Arial";
-    ctx.fillText("Z / ENTER  —  " + nearby.name, 400, 564);
+    const action = nearby.id === "drawer" ? "OPEN DRAWER" : nearby.id === "shelf" ? "SEARCH SHELVES" : nearby.id === "window" ? "LOOK OUT" : nearby.id === "corridor_back" || nearby.id === "corridor_forward" ? "ENTER PASSAGE" : "INTERACT";
+    const prompt = "Z / ENTER  —  " + action + " · " + nearby.name;
+    ctx.font = "bold 12px Arial";
+    const promptWidth = Math.min(510, Math.max(290, ctx.measureText(prompt).width + 34));
+    ctx.fillStyle = "rgba(0,0,0,.82)"; ctx.fillRect(400-promptWidth/2, 539, promptWidth, 39);
+    ctx.strokeStyle = "rgba(220,199,151,.65)";ctx.lineWidth=1;ctx.strokeRect(400-promptWidth/2,539,promptWidth,39);
+    ctx.fillStyle = "#f4e3b8"; ctx.textAlign = "center";
+    ctx.fillText(prompt, 400, 563);
   }
 }
 
@@ -1510,8 +1564,19 @@ function interact(object) {
       if(object.item==="The Broken Glass Fragment"){flags.echo_fragment=true;notify("Hidden secret found: The Broken Glass Fragment!");tone(820,.24,"sine");}
       else notify("You found: "+object.item);
       break;
-    case "shelf": startDialog(["The shelves are crowded with forgotten objects.","Most are ordinary. One book has been placed upside down, as if someone wanted it to be noticed."],"hero");break;
-    case "window": startDialog(["You look through the glass.","The world outside does not match the weather in this place. For a moment, you see a light moving between the trees."],"hero");break;
+    case "shelf":
+      if(room===12) startDialog(["The clockmaker's shelves are covered in dust, except for one narrow space.","A book lies upside down. Behind it, a tiny reflection flashes like a piece of broken glass.","The light seems to point toward the drawer. Someone hid something here."],"hero");
+      else if(room===10) startDialog(["The shelves are indexed by regret, not by title.","One book has been turned upside down. Its spine is marked with a small silver line."],"hero");
+      else if(room===11) startDialog(["Costumes, props and old scripts are packed tightly together.","A little paper star has been pinned to the back board. It looks newer than everything else."],"hero");
+      else if(room===9) startDialog(["The books have swollen from the damp.","A few pages cling together, and something metallic glints between them."],"hero");
+      else startDialog(["The shelves are crowded with forgotten objects.","Most are ordinary. One book has been placed upside down, as if someone wanted it to be noticed."],"hero");
+      break;
+    case "window":
+      if(room===12) startDialog(["Beyond the chapel glass, the moon looks fractured.","For one second, a thin line of light crosses the floor and ends at the old drawer."],"hero");
+      else if(room===9) startDialog(["Rain crawls upward across the blue glass.","The water outside seems to be falling toward the sky."],"hero");
+      else if(room===11) startDialog(["The curtain barely moves, though the window is closed.","Somewhere beyond it, an audience applauds a performance you cannot hear."],"hero");
+      else startDialog(["You look through the glass.","The world outside does not match the weather in this place. For a moment, you see a light moving between the trees."],"hero");
+      break;
     case "corridor_back":
     case "corridor_forward": room=object.target;player.x=object.id==="corridor_back"?735:70;player.y=455;state="world";notify(object.id==="corridor_back"?"You return to the previous room.":"You continue through the passage.");tone(330,.12);if(object.target===5)beginRoomCutscene(5);break;
     case "exit": attemptExit(); break;
