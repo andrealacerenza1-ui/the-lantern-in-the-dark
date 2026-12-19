@@ -249,23 +249,80 @@ function tone(frequency, duration = 0.12, type = "sine", volume = 0.035) {
     oscillator.stop(audioCtx.currentTime + duration);
   } catch (error) { /* Audio is optional; gameplay must continue. */ }
 }
+const musicThemes = [
+  {name:"platform",notes:[196,246.94,293.66,246.94,174.61,220,261.63,220,164.81,196,246.94,196],beat:430,wave:"sine"},
+  {name:"flooded",notes:[146.83,174.61,220,261.63,220,174.61,164.81,196,246.94,220,174.61,146.83],beat:510,wave:"triangle"},
+  {name:"archive",notes:[220,261.63,329.63,392,329.63,293.66,261.63,196,220,293.66,349.23,329.63],beat:390,wave:"sine"},
+  {name:"theatre",notes:[164.81,246.94,329.63,293.66,220,329.63,392,329.63,196,293.66,349.23,246.94],beat:350,wave:"triangle"},
+  {name:"chapel",notes:[130.81,164.81,196,233.08,196,164.81,146.83,174.61,220,196,164.81,130.81],beat:560,wave:"sine"},
+  {name:"last corridor",notes:[174.61,207.65,246.94,311.13,246.94,207.65,185,220,277.18,246.94,207.65,174.61],beat:470,wave:"triangle"},
+  {name:"mirror room",notes:[233.08,277.18,349.23,415.3,369.99,311.13,277.18,246.94,311.13,369.99,415.3,349.23],beat:420,wave:"sine"},
+  {name:"faces",notes:[155.56,196,233.08,293.66,261.63,233.08,196,174.61,220,261.63,293.66,233.08],beat:440,wave:"triangle"},
+  {name:"service hall",notes:[196,220,261.63,293.66,261.63,220,185,220,246.94,293.66,246.94,196],beat:490,wave:"sine"},
+  {name:"drowned passage",notes:[138.59,164.81,207.65,246.94,207.65,185,164.81,146.83,174.61,220,207.65,164.81],beat:530,wave:"triangle"},
+  {name:"paper gallery",notes:[207.65,246.94,311.13,369.99,311.13,277.18,246.94,220,261.63,311.13,349.23,277.18],beat:380,wave:"sine"},
+  {name:"backstage",notes:[185,220,277.18,329.63,293.66,246.94,220,196,246.94,293.66,369.99,329.63],beat:360,wave:"triangle"},
+  {name:"clockmaker walk",notes:[123.47,155.56,185,220,185,155.56,138.59,164.81,196,233.08,196,164.81],beat:500,wave:"sine"}
+];
+const bossMusicThemes = {
+  choir:{notes:[293.66,349.23,415.3,493.88,440,415.3,349.23,311.13,369.99,440,493.88,415.3],beat:245,wave:"sawtooth"},
+  shadow:{notes:[110,164.81,146.83,220,130.81,196,123.47,185,146.83,220,164.81,246.94],beat:275,wave:"sawtooth"},
+  mask:{notes:[233.08,277.18,369.99,311.13,415.3,369.99,277.18,246.94,311.13,415.3,369.99,277.18],beat:225,wave:"triangle"},
+  echo:{notes:[261.63,311.13,392,466.16,415.3,349.23,311.13,277.18,349.23,415.3,466.16,392],beat:205,wave:"sawtooth"}
+};
+let musicSceneKey = "";
+let musicNextAt = 0;
+function currentMusicTheme() {
+  if (state === "title") return null;
+  if (state === "battle" && battle) {
+    const theme = bossMusicThemes[battle.id] || bossMusicThemes.shadow;
+    return {key:"boss:"+battle.id,theme};
+  }
+  const base = musicThemes[Math.max(0,Math.min(musicThemes.length-1,room))] || musicThemes[0];
+  if (state === "puzzle") {
+    return {key:"puzzle:"+room,theme:{...base,beat:Math.max(190,base.beat*.72),wave:"triangle",notes:base.notes.map((n,i)=>n*(i%2?1.5:1.25))}};
+  }
+  if (state === "ending" || state === "gameover") {
+    return {key:"ending:"+endingType,theme:{name:"ending",notes:[196,233.08,277.18,329.63,293.66,261.63,233.08,196,174.61,220,261.63,233.08],beat:620,wave:"sine"}};
+  }
+  if (state === "intro" || state === "loading") {
+    return {key:"prologue",theme:{name:"prologue",notes:[130.81,196,261.63,233.08,174.61,220,196,146.83,164.81,220,261.63,196],beat:590,wave:"sine"}};
+  }
+  return {key:"room:"+room,theme:base};
+}
+function playMusicBeat(theme, step) {
+  const note=theme.notes[step%theme.notes.length];
+  const duration=theme.beat/1000*.92;
+  tone(note,duration,theme.wave,theme.wave==="sawtooth"?.006:.009);
+  if(step%4===0){
+    const bass=theme.notes[(step+4)%theme.notes.length]/2;
+    tone(bass,duration*1.7,"triangle",.012);
+  }
+  if(step%4===2) tone(note*1.25,duration*.55,"sine",.0035);
+}
 function startMusic() {
-  if (musicTimer || !musicEnabled) return;
-  if (!audioReady()) return;
-  const notes = [196, 246.94, 293.66, 246.94, 174.61, 220, 261.63, 220, 164.81, 196, 246.94, 196];
-  musicTimer = setInterval(() => {
-    if (!musicEnabled || state === "title") return;
-    tone(notes[musicStep % notes.length], 0.42, "sine", 0.012);
-    musicStep++;
-  }, 470);
+  if (musicTimer || !musicEnabled || !audioReady()) return;
+  musicNextAt=0;
+  musicTimer=setInterval(()=>{
+    if(!musicEnabled||!audioReady())return;
+    const active=currentMusicTheme();
+    if(!active)return;
+    if(active.key!==musicSceneKey){musicSceneKey=active.key;musicStep=0;musicNextAt=0;}
+    const now=audioCtx.currentTime;
+    if(now>=musicNextAt){
+      playMusicBeat(active.theme,musicStep++);
+      musicNextAt=now+active.theme.beat/1000;
+    }
+  },50);
 }
 function stopMusic() {
-  if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+  if(musicTimer){clearInterval(musicTimer);musicTimer=null;}
+  musicSceneKey="";musicStep=0;musicNextAt=0;
 }
 function toggleMusic() {
-  musicEnabled = !musicEnabled;
-  if (musicEnabled) startMusic(); else stopMusic();
-  notify("Music " + (musicEnabled ? "ON" : "OFF"));
+  musicEnabled=!musicEnabled;
+  if(musicEnabled)startMusic();else stopMusic();
+  notify("Music "+(musicEnabled?"ON":"OFF"));
 }
 
 /* ------------------------- DIALOGUES ----------------------- */
