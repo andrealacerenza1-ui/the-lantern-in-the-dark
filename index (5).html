@@ -1839,39 +1839,60 @@ function enterSecretRoom() {
 /* ------------------------- PUZZLES ------------------------- */
 const puzzleData = {
   tide: {
-    title: "THE TIDE DIAL",
-    type: "timing",
+    title: "THE TIDE DIAL", type: "timing",
     clue: "Catch five rising moon-tides. Press Z when the moving pearl enters the gold current.",
-    targets: [0.22, 0.72, 0.40, 0.84, 0.55],
     time: 42
   },
   archive: {
-    title: "THE ARCHIVE INDEX",
-    type: "sorting",
+    title: "THE ARCHIVE INDEX", type: "sorting",
     clue: "Restore the five records: Ash came before Key; Key before Bell; Bell before Echo; Crown was last.",
-    tiles: ["BELL", "CROWN", "KEY", "ASH", "ECHO"],
     solution: ["ASH", "KEY", "BELL", "ECHO", "CROWN"],
     time: 55
   },
-  stage: {
-    title: "THE HOLLOW PERFORMANCE",
-    clue: "The actor's rhythm: LEFT, LEFT, RIGHT, UP, DOWN, RIGHT, UP, UP, LEFT, DOWN.",
-    sequence: ["left", "left", "right", "up", "down", "right", "up", "up", "left", "down"], time: 35
-  },
-  clock: {
-    title: "THE CLOCKWORK CHAPEL",
-    clue: "The hands move against the hour: RIGHT, DOWN, LEFT, UP, LEFT, DOWN, RIGHT, UP, DOWN, RIGHT, LEFT, UP, DOWN, LEFT, UP, RIGHT.",
-    sequence: ["right", "down", "left", "up", "left", "down", "right", "up", "down", "right", "left", "up", "down", "left", "up", "right"], time: 22
-  }
+  stage: { title: "THE HOLLOW PERFORMANCE", type: "sequence", time: 35 },
+  clock: { title: "THE CLOCKWORK CHAPEL", type: "sequence", time: 22 }
 };
+function shufflePuzzleItems(items) {
+  const shuffled = [...items];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+}
+function makeArrowSequence(length) {
+  const directions = ["up", "down", "left", "right"];
+  const sequence = [];
+  while (sequence.length < length) {
+    const options = shufflePuzzleItems(directions).filter(direction =>
+      !(sequence.length >= 2 && sequence[sequence.length - 1] === direction && sequence[sequence.length - 2] === direction)
+    );
+    sequence.push(options[0]);
+  }
+  return sequence;
+}
+function arrowSequenceClue(sequence, intro) {
+  return intro + sequence.map(direction => direction.toUpperCase()).join(", ") + ".";
+}
 function startPuzzle(id) {
   const data = puzzleData[id];
+  if (!data) return;
+  const sequence = id === "stage" ? makeArrowSequence(10) :
+    id === "clock" ? makeArrowSequence(16) : [];
+  const targets = id === "tide"
+    ? Array.from({length:5}, () => 0.16 + Math.random() * 0.68)
+    : [];
+  let tiles = id === "archive" ? shufflePuzzleItems(data.solution) : [];
+  if (id === "archive" && tiles.every((tile, index) => tile === data.solution[index])) {
+    tiles = [...tiles].reverse();
+  }
+  let clue = data.clue || "";
+  if (id === "stage") clue = arrowSequenceClue(sequence, "The actor's rhythm: ");
+  if (id === "clock") clue = arrowSequenceClue(sequence, "The hands move against the hour: ");
   puzzle = {
-    id, type: data.type || "sequence", title: data.title, clue: data.clue,
-    sequence: data.sequence ? [...data.sequence] : [],
-    index: 0, time: data.time, maxTime: data.time, flash: 0,
-    phase: 0, targets: data.targets ? [...data.targets] : [],
-    tiles: data.tiles ? [...data.tiles] : [],
+    id, type: data.type || "sequence", title: data.title, clue,
+    sequence, index: 0, time: data.time, maxTime: data.time, flash: 0,
+    phase: 0, targets, tiles,
     solution: data.solution ? [...data.solution] : [],
     cursor: 0, selected: null
   };
