@@ -743,6 +743,45 @@ function makePixelCharacter(id, walkFrame = 0) {
     return canvasSprite;
   }
 
+  // Murmur is an ancient, floating bell-spirit: no moth wings, hair or human silhouette.
+  if (id === "murmur") {
+    rect(8, 1, 8, 3, "#4a3b59");
+    rect(5, 5, 14, 4, outline);
+    rect(3, 9, 18, 12, outline);
+    rect(5, 8, 14, 12, "#77628a");
+    rect(7, 10, 10, 8, "#bba8c4");
+    rect(9, 12, 2, 2, "#292033"); rect(14, 12, 2, 2, "#292033");
+    rect(10, 16, 4, 1, "#eee0f0");
+    rect(6, 20, 12, 4, outline);
+    rect(8, 21, 8, 3, "#8c76a0");
+    rect(10, 24, 4, 3, "#c8b3d2");
+    rect(11, 27, 2, 3, "#8c76a0");
+    rect(2, 12, 2, 5, "#b99ac9"); rect(20, 12, 2, 5, "#b99ac9");
+    rect(8, 31, 2, 2, "#d8c6df"); rect(14, 31, 2, 2, "#d8c6df");
+    pixelSpriteCache[cacheKey] = canvasSprite;
+    return canvasSprite;
+  }
+
+  // The Choir is a cluster of three overlapping, faceless masks wrapped in a dark robe.
+  if (id === "choir") {
+    rect(5, 15, 14, 18, outline);
+    rect(7, 17, 10, 13, "#4e4b68");
+    rect(9, 27, 6, 6, "#343247");
+    rect(2, 19, 5, 9, outline); rect(17, 19, 5, 9, outline);
+    rect(3, 20, 3, 7, "#5e5878"); rect(18, 20, 3, 7, "#5e5878");
+    rect(6, 2, 12, 9, outline); rect(7, 3, 10, 7, "#aaa5bd");
+    rect(9, 6, 2, 2, "#282638"); rect(14, 6, 2, 2, "#282638");
+    rect(3, 9, 8, 7, outline); rect(4, 10, 6, 5, "#8f8aa5");
+    rect(6, 12, 1, 1, "#282638"); rect(9, 12, 1, 1, "#282638");
+    rect(13, 9, 8, 7, outline); rect(14, 10, 6, 5, "#8f8aa5");
+    rect(16, 12, 1, 1, "#282638"); rect(19, 12, 1, 1, "#282638");
+    rect(9, 17, 6, 2, "#c4bfd5");
+    rect(10, 21, 4, 2, "#a7a4c7");
+    rect(8, 30, 8, 2, "#a7a4c7");
+    pixelSpriteCache[cacheKey] = canvasSprite;
+    return canvasSprite;
+  }
+
   const isSpirit = ["whisper", "murmur", "echo"].includes(id);
   const isDark = ["choir", "shadow"].includes(id);
   const legOffset = walkFrame ? 1 : 0;
@@ -1322,7 +1361,7 @@ function chooseBattle() {
   if (!battle) return;
   const choice = ["FIGHT", "ACT", "MERCY"][battle.choice];
   if (choice === "FIGHT") {
-    const damage = 8 + player.level * 2;
+    const damage = 16 + player.level * 4;
     battle.hp = Math.max(0, battle.hp - damage);
     tone(180, 0.18, "sawtooth"); battleMessage("You strike. " + damage + " damage.");
     if (battle.hp <= 0) { finishBattle(false); return; }
@@ -1458,10 +1497,10 @@ function battleUpdate(dt) {
         player.hp = Math.max(0, player.hp - 2);
         current.heart.invuln = 0.8; tone(90, 0.12, "square");
         if (player.hp <= 0) {
-          player.hp = Math.max(1, Math.ceil(player.maxHp * 0.35));
+          player.hp = 0;
           current.bullets = [];
-          battleMessage("Your lantern pulls you back from the edge.");
-          current.timer = current.attackDuration;
+          battle = null;
+          state = "gameover";
           break;
         }
       }
@@ -1484,6 +1523,8 @@ function drawBattle() {
   ctx.fillStyle = "#fff"; ctx.font = "13px Arial";
   ctx.fillText("HP " + battle.hp + " / " + battle.maxHp, 400, 249);
   ctx.fillText("MERCY " + battle.mercy + " / " + battle.mercyNeeded, 400, 269);
+  ctx.fillStyle = "#d8c99e"; ctx.font = "12px Arial";
+  ctx.fillText("FIGHT deals " + (16 + player.level * 4) + " damage", 400, 292);
   ctx.strokeStyle = "#ddd"; ctx.lineWidth = 2; ctx.strokeRect(260, 340, 280, 210);
   if (battle.action === "enemy") {
     for (const bullet of battle.bullets) {
@@ -1734,6 +1775,8 @@ function update(dt) {
     }
   } else if (state === "inventory" || state === "status") {
     if (pressed("x", "c", "escape", "enter")) state = "world";
+  } else if (state === "gameover") {
+    if (pressed("enter", "z")) { state = "title"; battle = null; puzzle = null; dialog = null; }
   } else if (state === "ending") {
     if (pressed("enter", "z")) { state = "title"; flags.ending = null; }
   } else if (state === "title") {
@@ -1761,6 +1804,18 @@ function drawDialog() {
     ctx.textAlign = "right"; ctx.fillText("PAGE " + (dialog.page + 1) + " / " + pages.length, 750, 558); ctx.textAlign = "left";
   }
 }
+function drawGameOver() {
+  drawBackground();
+  ctx.fillStyle = "rgba(5, 4, 12, .88)"; ctx.fillRect(0, 0, W, H);
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#d86b78"; ctx.font = "bold 46px Georgia";
+  ctx.fillText("THE LIGHT HAS FADED", 400, 245);
+  ctx.fillStyle = "#e8dfc9"; ctx.font = "19px Georgia";
+  ctx.fillText("Your lantern could not hold the darkness back.", 400, 300);
+  ctx.fillStyle = "#d7c58f"; ctx.font = "17px Arial";
+  ctx.fillText("PRESS ENTER TO RETURN TO THE TITLE", 400, 390);
+}
+
 function render() {
   if (state === "title") drawTitle();
   else if (state === "world") drawWorld();
@@ -1771,6 +1826,7 @@ function render() {
   else if (state === "inventory") drawInventory();
   else if (state === "status") drawStatus();
   else if (state === "ending") drawEnding();
+  else if (state === "gameover") drawGameOver();
 }
 function loop(timestamp) {
   const dt = Math.min(0.04, (timestamp - lastTime) / 1000 || 0);
