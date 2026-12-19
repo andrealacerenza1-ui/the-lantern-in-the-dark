@@ -1878,90 +1878,119 @@ function loadGame() {
 
 /* -------------------------- TITLE -------------------------- */
 function drawTitle() {
-  // A moody title screen built entirely from crisp canvas shapes and the real Elias sprite.
+  // A new illustrated title screen: a forgotten railway at blue hour.
   const sky = ctx.createLinearGradient(0, 0, 0, H);
-  sky.addColorStop(0, "#080b18"); sky.addColorStop(0.58, "#17172a"); sky.addColorStop(1, "#080910");
-  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+  sky.addColorStop(0, "#11152d");
+  sky.addColorStop(0.52, "#34304b");
+  sky.addColorStop(1, "#100f1b");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, W, H);
 
-  // Distant moon and drifting stars.
-  ctx.fillStyle = "rgba(224, 218, 198, .09)";
-  ctx.beginPath(); ctx.arc(590, 150, 94, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = "#d9d4c4"; ctx.beginPath(); ctx.arc(590, 150, 55, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = "#aaa8b5"; ctx.beginPath(); ctx.arc(570, 132, 8, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.arc(610, 166, 12, 0, Math.PI * 2); ctx.fill();
-  for (let i = 0; i < 70; i++) {
-    const x = (i * 173 + 31) % W, y = (i * 97 + 17) % 330;
-    const alpha = 0.2 + 0.55 * (0.5 + 0.5 * Math.sin(worldTime * 1.4 + i));
-    ctx.fillStyle = `rgba(230,225,220,${alpha})`;
-    ctx.fillRect(x, y, i % 8 === 0 ? 3 : 2, i % 8 === 0 ? 3 : 2);
+  // Huge pale moon, distant rooftops and tiny windows.
+  ctx.fillStyle = "rgba(224, 213, 190, .08)";
+  ctx.beginPath(); ctx.arc(590, 150, 112, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#d9d2bc";
+  ctx.beginPath(); ctx.arc(590, 150, 72, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#b5b0a7";
+  ctx.beginPath(); ctx.arc(565, 125, 10, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(615, 174, 13, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#191a2d";
+  ctx.beginPath(); ctx.arc(620, 132, 66, 0, Math.PI * 2); ctx.fill();
+
+  for (let i = 0; i < 64; i++) {
+    const x = (i * 149 + 23) % W;
+    const y = (i * 83 + 11) % 310;
+    const a = 0.25 + 0.45 * (0.5 + 0.5 * Math.sin(worldTime * 1.8 + i));
+    ctx.fillStyle = "rgba(245,226,190," + a + ")";
+    ctx.fillRect(x, y, i % 7 === 0 ? 3 : 2, i % 7 === 0 ? 3 : 2);
   }
 
-  // Broken station arches frame the scene.
-  ctx.fillStyle = "#111322";
-  ctx.fillRect(0, 330, 800, 270);
-  ctx.fillStyle = "#242438";
-  ctx.fillRect(18, 285, 22, 185); ctx.fillRect(760, 270, 22, 200);
-  ctx.fillRect(0, 455, 800, 14);
-  ctx.fillStyle = "#34334a";
-  ctx.fillRect(30, 310, 8, 145); ctx.fillRect(762, 295, 8, 160);
-  for (let i = 0; i < 12; i++) {
-    ctx.fillStyle = i % 2 ? "#242438" : "#1d1e31";
-    ctx.fillRect(i * 72, 470 + (i % 2) * 5, 48, 130);
+  // Far city and the silhouette of the abandoned station.
+  ctx.fillStyle = "#17182b";
+  for (let i = 0; i < 15; i++) {
+    const x = i * 58 - 8;
+    const h = 45 + (i * 37 % 82);
+    ctx.fillRect(x, 390 - h, 43, h + 95);
+    ctx.fillStyle = "#d49b5c";
+    for (let wy = 0; wy < 3; wy++) {
+      if ((i + wy) % 3 !== 0) ctx.fillRect(x + 10, 405 - h + wy * 19, 4, 6);
+    }
+    ctx.fillStyle = "#17182b";
   }
-  ctx.fillStyle = "#5b5362"; ctx.fillRect(0, 468, 800, 3);
+  ctx.fillStyle = "#25243a";
+  ctx.fillRect(0, 390, W, 210);
+  // Platform edge and rails recede toward the horizon.
+  ctx.strokeStyle = "#62566a"; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(0, 472); ctx.lineTo(800, 472); ctx.stroke();
+  ctx.strokeStyle = "#82717a"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(0, 545); ctx.lineTo(800, 545); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, 585); ctx.lineTo(800, 585); ctx.stroke();
+  ctx.strokeStyle = "rgba(190,164,139,.28)"; ctx.lineWidth = 2;
+  for (let i = 0; i < 13; i++) {
+    const y = 480 + i * i * 0.72;
+    ctx.beginPath(); ctx.moveTo(250 - i * 22, y); ctx.lineTo(550 + i * 22, y); ctx.stroke();
+  }
 
-  // Elias's lantern glow breathes behind him.
-  const pulse = 0.12 + 0.06 * Math.sin(worldTime * 2.2);
-  const glow = ctx.createRadialGradient(170, 315, 8, 170, 315, 190);
-  glow.addColorStop(0, `rgba(255, 196, 91,${pulse + 0.18})`);
-  glow.addColorStop(1, "rgba(255, 176, 65, 0)");
-  ctx.fillStyle = glow; ctx.fillRect(0, 120, 420, 400);
-
-  // Elias, the lantern-headed man, displayed as a large pixel-art character.
+  // Elias stands on the right, lit by his own lantern.
+  const pulse = 0.16 + 0.07 * Math.sin(worldTime * 2.4);
+  const halo = ctx.createRadialGradient(610, 340, 5, 610, 340, 205);
+  halo.addColorStop(0, "rgba(255,190,91," + pulse + ")");
+  halo.addColorStop(1, "rgba(255,170,70,0)");
+  ctx.fillStyle = halo; ctx.fillRect(390, 125, 410, 430);
   const elias = makePixelCharacter("elias", Math.floor(worldTime * 2) % 2);
-  const bob = Math.sin(worldTime * 2.1) * 3;
-  ctx.save(); ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(elias, 105, 190 + bob, 144, 216);
+  const bob = Math.sin(worldTime * 2) * 2.5;
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(elias, 520, 195 + bob, 190, 285);
   ctx.restore();
 
-  // Hanging lamp rays and a few floating embers.
-  ctx.strokeStyle = "rgba(255, 213, 132, .48)"; ctx.lineWidth = 2;
-  for (let i = 0; i < 5; i++) {
-    const yy = 285 + i * 18;
-    ctx.beginPath(); ctx.moveTo(238, yy); ctx.lineTo(286 + i * 7, yy - 10); ctx.stroke();
-  }
-  for (let i = 0; i < 13; i++) {
-    const x = 70 + ((i * 47 + worldTime * (8 + i % 3) * 4) % 270);
-    const y = 230 + ((i * 61 - worldTime * 18) % 210 + 210) % 210;
-    ctx.fillStyle = i % 2 ? "#f6c979" : "#ffe7ad";
+  // Floating lantern sparks.
+  for (let i = 0; i < 18; i++) {
+    const x = 485 + ((i * 43 + worldTime * (12 + i % 4) * 3) % 285);
+    const y = 220 + ((i * 67 - worldTime * 22) % 260 + 260) % 260;
+    ctx.globalAlpha = 0.45 + 0.45 * Math.sin(worldTime * 2 + i);
+    ctx.fillStyle = i % 2 ? "#f5c978" : "#fff0bd";
     ctx.fillRect(x, y, 2, 3);
   }
+  ctx.globalAlpha = 1;
 
-  // Ornamental title panel and bold, layered lettering.
-  ctx.fillStyle = "rgba(7, 8, 17, .72)"; ctx.fillRect(300, 112, 465, 300);
-  ctx.strokeStyle = "#6f604b"; ctx.lineWidth = 2; ctx.strokeRect(309, 121, 447, 282);
-  ctx.strokeStyle = "#b79b68"; ctx.lineWidth = 1; ctx.strokeRect(316, 128, 433, 268);
-  ctx.textAlign = "center";
-  ctx.shadowColor = "rgba(255, 190, 94, .55)"; ctx.shadowBlur = 18;
-  ctx.fillStyle = "#f3dfb2"; ctx.font = "bold 43px Georgia";
-  ctx.fillText("THE LANTERN", 532, 213);
-  ctx.fillStyle = "#d7a85f"; ctx.font = "bold 48px Georgia";
-  ctx.fillText("IN THE DARK", 532, 270);
+  // Left-side title: bold, readable, and deliberately different from the old framed plaque.
+  ctx.textAlign = "left";
+  ctx.shadowColor = "rgba(0,0,0,.7)"; ctx.shadowBlur = 12;
+  ctx.fillStyle = "#d5b77c"; ctx.font = "bold 13px monospace";
+  ctx.fillText("AN ORIGINAL PIXEL RPG", 48, 82);
+  ctx.fillStyle = "#fff0cf"; ctx.font = "bold 47px Georgia";
+  ctx.fillText("THE LANTERN", 43, 145);
+  ctx.fillStyle = "#e3ad61"; ctx.font = "bold 55px Georgia";
+  ctx.fillText("IN THE DARK", 43, 202);
   ctx.shadowBlur = 0;
-  ctx.fillStyle = "#b9b0a5"; ctx.font = "italic 15px Georgia";
-  ctx.fillText("A TALE OF FORGOTTEN LIGHT", 532, 304);
-  ctx.strokeStyle = "#75664e"; ctx.beginPath(); ctx.moveTo(385, 325); ctx.lineTo(679, 325); ctx.stroke();
+  ctx.fillStyle = "#c8bfbd"; ctx.font = "italic 16px Georgia";
+  ctx.fillText("Some lights remember the way home.", 49, 232);
 
-  // Menu controls remain keyboard-friendly and legible.
-  ctx.fillStyle = "#f0d39a"; ctx.font = "bold 20px Georgia";
-  ctx.fillText("ENTER  —  BEGIN JOURNEY", 532, 357);
-  ctx.fillStyle = "#d0c8bb"; ctx.font = "16px Georgia";
-  ctx.fillText("L  —  LOAD MEMORY", 532, 383);
-  ctx.fillStyle = "#a9a4a8"; ctx.font = "14px Georgia";
-  ctx.fillText("MUSIC  " + (musicEnabled ? "ON" : "OFF") + "  (M)", 532, 428);
+  // A small ornamental divider and a clean, stacked menu.
+  ctx.strokeStyle = "#b99560"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(49, 259); ctx.lineTo(355, 259); ctx.stroke();
+  ctx.fillStyle = "rgba(10,12,25,.72)";
+  ctx.fillRect(42, 282, 350, 190);
+  ctx.strokeStyle = "rgba(190,158,105,.72)"; ctx.lineWidth = 1;
+  ctx.strokeRect(42, 282, 350, 190);
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#e8d5ae"; ctx.font = "bold 12px monospace";
+  ctx.fillText("CHOOSE YOUR PATH", 62, 309);
+  ctx.fillStyle = "#f4d18e"; ctx.font = "bold 20px Georgia";
+  ctx.fillText(">  ENTER   BEGIN JOURNEY", 62, 348);
+  ctx.fillStyle = "#ded6c9"; ctx.font = "17px Georgia";
+  ctx.fillText("L      LOAD MEMORY", 83, 389);
+  ctx.fillStyle = "#b8b0b4"; ctx.font = "15px Georgia";
+  ctx.fillText("M      MUSIC " + (musicEnabled ? "ON" : "OFF"), 83, 425);
+  ctx.fillStyle = "#8f8794"; ctx.font = "11px monospace";
+  ctx.fillText("Z / ENTER TO START     M TO TOGGLE SOUND", 48, 508);
 
-  ctx.textAlign = "center"; ctx.fillStyle = "#777080"; ctx.font = "12px Arial";
-  ctx.fillText("A PIXEL RPG", 400, 565);
+  // Foreground fog softens the lower edge without obscuring the controls.
+  const mist = ctx.createLinearGradient(0, 490, 0, 600);
+  mist.addColorStop(0, "rgba(34,29,47,0)");
+  mist.addColorStop(1, "rgba(13,12,23,.72)");
+  ctx.fillStyle = mist; ctx.fillRect(0, 490, W, 110);
 }
 function resetFlags() {
   for (const key of Object.keys(flags)) flags[key] = key === "ending" ? null : false;
@@ -1999,7 +2028,7 @@ function worldUpdate(dt) {
   if (pressed("z", "enter")) interact(nearestObject());
 }
 function update(dt) {
-  if (state !== "pause" && state !== "title") worldTime += dt;
+  if (state !== "pause") worldTime += dt;
   if (state === "world") worldUpdate(dt);
   else if (state === "dialog") {
     if (toastTimer > 0) toastTimer = Math.max(0, toastTimer - dt);
