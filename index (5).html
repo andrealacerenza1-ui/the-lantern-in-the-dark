@@ -99,6 +99,8 @@ let defeated = 0;
 let musicEnabled = true;
 let audioCtx = null;
 let musicTimer = null;
+let soundEffectsEnabled = true;
+let dialogueSoundCursor = 0;
 let musicStep = 0;
 let audioUnlocked = false;
 let narratorEnabled = true;
@@ -252,6 +254,26 @@ function tone(frequency, duration = 0.12, type = "sine", volume = 0.035) {
     oscillator.stop(audioCtx.currentTime + duration);
   } catch (error) { /* Audio is optional; gameplay must continue. */ }
 }
+function soundEffect(kind, speaker = "") {
+  if (!soundEffectsEnabled || !audioReady()) return;
+  const voices={HERO:520,ELIAS:390,MIRA:610,ARCHIVIST:330,"THE ARCHIVIST":330,ACTOR:470,"THE ACTOR":470,CLOCKKEEPER:350,WHISPER:720,MURMUR:280,NARRATOR:440};
+  const sounds={
+    dialogue:[voices[speaker]||440,.027,"square",.007],
+    advance:[660,.055,"sine",.016],select:[510,.045,"triangle",.014],
+    confirm:[790,.09,"sine",.022],cancel:[260,.10,"triangle",.016],
+    pickup:[880,.12,"sine",.024],puzzle:[740,.16,"triangle",.021],
+    fail:[145,.20,"sawtooth",.018],hit:[105,.13,"square",.023],
+    enemy:[speaker==="boss"?115:220,.16,"sawtooth",.012],
+    save:[590,.12,"sine",.018],page:[920,.035,"sine",.009]
+  };
+  const p=sounds[kind]||sounds.select;
+  tone(p[0],p[1],p[2],p[3]);
+  if(["pickup","confirm","puzzle"].includes(kind)) tone(p[0]*1.5,p[1]*.55,"sine",p[3]*.32);
+}
+function playDialogueBlip(speaker) {
+  dialogueSoundCursor++;
+  if(dialogueSoundCursor%3!==0) soundEffect("dialogue",speaker);
+}
 const musicThemes = [
   {name:"platform",notes:[196,246.94,293.66,246.94,174.61,220,261.63,220,164.81,196,246.94,196],beat:430,wave:"sine"},
   {name:"flooded",notes:[146.83,174.61,220,261.63,220,174.61,164.81,196,246.94,220,174.61,146.83],beat:510,wave:"triangle"},
@@ -326,6 +348,10 @@ function toggleMusic() {
   musicEnabled=!musicEnabled;
   if(musicEnabled)startMusic();else stopMusic();
   notify("Music "+(musicEnabled?"ON":"OFF"));
+}
+function toggleSoundEffects() {
+  soundEffectsEnabled=!soundEffectsEnabled;
+  notify("Sound effects "+(soundEffectsEnabled?"ON":"OFF"));
 }
 
 /* ------------------------- DIALOGUES ----------------------- */
@@ -432,8 +458,8 @@ function currentCutscenePositions(){
 function finishCutscene(){if(!cutscene){state="world";return;}flags["seen_cutscene_"+cutscene.room]=true;cutscene=null;state="world";tone(520,.08);}
 function advanceCutscene(){
  if(!cutscene)return;const scene=roomCutscenes[cutscene.room];
- if(cutscene.index<scene.beats.length-1){cutscene.from=currentCutscenePositions();cutscene.index++;cutscene.to=JSON.parse(JSON.stringify(scene.beats[cutscene.index].positions));cutscene.age=0;tone(420,.045);}
- else finishCutscene();
+ if(cutscene.index<scene.beats.length-1){cutscene.from=currentCutscenePositions();cutscene.index++;cutscene.to=JSON.parse(JSON.stringify(scene.beats[cutscene.index].positions));cutscene.age=0;soundEffect("advance");}
+ else {soundEffect("confirm");finishCutscene();}
 }
 function drawCutsceneEffect(kind,age){
  ctx.save();
@@ -469,6 +495,10 @@ function drawCutscene(){
  if(shown>=entry.text.length&&Math.floor(worldTime*2.5)%2===0){ctx.fillStyle="#f2d89b";ctx.fillText("▼",744,538);}
 }
 
+function fullTextForSound(activeDialog, characterIndex) {
+  const pages=activeDialog.pagesByLine[activeDialog.index]||[[""]];
+  return (pages[activeDialog.page]||[""]).join("\n").charAt(characterIndex);
+}
 function startDialog(lines, portrait = "elias", returnState = "world", onEnd = null) {
   const rawLines = Array.isArray(lines) ? lines : [lines];
   const parsed = rawLines.map(value => {
@@ -482,6 +512,8 @@ function startDialog(lines, portrait = "elias", returnState = "world", onEnd = n
     index: 0, page: 0, reveal: 0, portrait, onEnd
   };
   dialogReturnState = returnState;
+  dialogueSoundCursor = 0;
+  soundEffect("advance");
   state = "dialog";
 }
 function finishDialog() {
@@ -496,10 +528,10 @@ function advanceDialog() {
   const pages = dialog.pagesByLine[dialog.index] || [[""]];
   const currentPage = pages[dialog.page] || [""];
   const pageLength = currentPage.join("\n").length;
-  if (dialog.reveal < pageLength) { dialog.reveal = pageLength; return; }
-  if (dialog.page < pages.length - 1) { dialog.page++; dialog.reveal = 0; }
-  else if (dialog.index < dialog.lines.length - 1) { dialog.index++; dialog.page = 0; dialog.reveal = 0; }
-  else finishDialog();
+  if (dialog.reveal < pageLength) { dialog.reveal = pageLength; soundEffect("advance"); return; }
+  if (dialog.page < pages.length - 1) { dialog.page++; dialog.reveal = 0; soundEffect("page"); }
+  else if (dialog.index < dialog.lines.length - 1) { dialog.index++; dialog.page = 0; dialog.reveal = 0; dialogueSoundCursor=0; soundEffect("advance"); }
+  else { soundEffect("confirm"); finishDialog(); }
 }
 function drawPortrait(id, x, y, width, height) {
   // The hero and Elias use their actual pixel sprites, never the generic bald fallback.
@@ -2352,14 +2384,14 @@ function battleUpdate(dt) {
   if (current.messageTimer > 0) current.messageTimer -= dt;
   current.heart.invuln = Math.max(0, current.heart.invuln - dt);
   if (current.action === "menu") {
-    if (pressed("arrowleft", "a")) current.choice = (current.choice + 2) % 3;
-    if (pressed("arrowright", "d")) current.choice = (current.choice + 1) % 3;
-    if (pressed("enter", "z")) chooseBattle();
+    if (pressed("arrowleft", "a")) { current.choice = (current.choice + 2) % 3; soundEffect("select"); }
+    if (pressed("arrowright", "d")) { current.choice = (current.choice + 1) % 3; soundEffect("select"); }
+    if (pressed("enter", "z")) { soundEffect("confirm"); chooseBattle(); }
     return;
   }
   if (current.action === "enemy") {
     current.timer += dt;
-    if (!current.attackSpawned) { spawnAttack(); current.attackSpawned = true; }
+    if (!current.attackSpawned) { spawnAttack(); current.attackSpawned = true; soundEffect("enemy","boss"); }
     if (held("arrowleft", "a")) current.heart.x -= 230 * dt;
     if (held("arrowright", "d")) current.heart.x += 230 * dt;
     if (held("arrowup", "w")) current.heart.y -= 230 * dt;
@@ -2370,7 +2402,7 @@ function battleUpdate(dt) {
       bullet.x += bullet.vx * dt; bullet.y += bullet.vy * dt;
       if (current.heart.invuln <= 0 && Math.hypot(bullet.x - current.heart.x, bullet.y - current.heart.y) < bullet.size + 9) {
         player.hp = Math.max(0, player.hp - 2);
-        current.heart.invuln = 0.8; tone(90, 0.12, "square");
+        current.heart.invuln = 0.8; soundEffect("hit");
         if (player.hp <= 0) {
           player.hp = 0;
           current.bullets = [];
@@ -2564,6 +2596,7 @@ function readSaveInfo() {
   } catch (error) { return null; }
 }
 function saveGame() {
+  soundEffect("save");
   if (!safeToSave()) { notify("You can only save when the world is calm."); return false; }
   const data = {
     version: 8, room, roomName: rooms[room]?.name || "UNKNOWN LOCATION",
@@ -2841,6 +2874,9 @@ function drawTitle() {
   ctx.fillText("L      LOAD MEMORY", 83, 389);
   ctx.fillStyle = "#b8b0b4"; ctx.font = "15px Georgia";
   ctx.fillText("M      MUSIC " + (musicEnabled ? "ON" : "OFF"), 83, 425);
+  ctx.fillStyle = "#b8b0b4"; ctx.font = "15px Georgia";
+  ctx.fillText("V      NARRATOR " + (narratorEnabled ? "ON" : "OFF"), 83, 451);
+  ctx.fillText("S      EFFECTS " + (soundEffectsEnabled ? "ON" : "OFF"), 83, 475);
   ctx.fillStyle = "#8f8794"; ctx.font = "11px monospace";
   ctx.fillText("Z / ENTER TO START     M TO TOGGLE SOUND", 48, 508);
 
@@ -2896,6 +2932,7 @@ function worldUpdate(dt) {
   if (pressed("c")) { state = "status"; return; }
   if (pressed("p")) { saveGame(); return; }
   if (pressed("m")) { toggleMusic(); return; }
+  if (pressed("s")) { toggleSoundEffects(); return; }
 
   let dx = 0, dy = 0;
   if (held("arrowleft", "a")) dx--;
@@ -2939,7 +2976,16 @@ function update(dt) {
     if (dialog) {
       const pages = dialog.pagesByLine[dialog.index] || [[""]];
       const pageLength = (pages[dialog.page] || [""]).join("\n").length;
+      const oldVisible=Math.floor(dialog.reveal);
       dialog.reveal = Math.min(pageLength, dialog.reveal + dt * 54);
+      const newVisible=Math.floor(dialog.reveal);
+      if(newVisible>oldVisible){
+        const speaker=dialog.speakers[dialog.index]||"NARRATOR";
+        for(let i=oldVisible;i<newVisible;i++){
+          const ch=fullTextForSound(dialog,i);
+          if(/[A-Za-z0-9]/.test(ch)) playDialogueBlip(speaker);
+        }
+      }
     }
     if (pressed("escape")) openPause();
     else if (pressed("z", "enter")) advanceDialog();
@@ -2949,6 +2995,7 @@ function update(dt) {
     if (pressed("enter", "escape")) resumePause();
     else if (pressed("p")) saveGame();
     else if (pressed("m")) toggleMusic();
+    else if (pressed("s")) toggleSoundEffects();
     else if (pressed("t")) {
       state = "title"; previousState = "world";
       battle = null; puzzle = null; dialog = null;
