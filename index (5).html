@@ -71,7 +71,8 @@ const rooms = [
   { name: "THE HOLLOW THEATRE", subtitle: "The audience is always watching" },
   { name: "THE CLOCKWORK CHAPEL", subtitle: "Time has forgotten its purpose" },
   { name: "THE LAST CORRIDOR", subtitle: "There is nowhere left to hide" },
-  { name: "THE ROOM BEHIND THE MIRROR", subtitle: "A place that should not exist" }
+  { name: "THE ROOM BEHIND THE MIRROR", subtitle: "A place that should not exist" },
+  { name: "THE CHAMBER OF FACES", subtitle: "Some truths need their own room" }
 ];
 
 const player = { x: 100, y: 450, speed: 190, hp: 40, maxHp: 40, level: 1, xp: 0, coins: 0 };
@@ -105,7 +106,7 @@ const flags = {
   echo_spared: false, ending: null,
   seen_cutscene_0: false, seen_cutscene_1: false, seen_cutscene_2: false,
   seen_cutscene_3: false, seen_cutscene_4: false, seen_cutscene_5: false,
-  seen_cutscene_6: false
+  seen_cutscene_6: false, seen_cutscene_7: false
 };
 let cutscene = null;
 
@@ -136,17 +137,21 @@ const roomObjects = {
     { id: "exit", name: "The Chapel Door", x: 765, y: 455 }
   ],
   5: [
-    { id: "whisper", name: "Whisper", x: 100, y: 450 },
-    { id: "murmur", name: "Murmur", x: 215, y: 450 },
-    { id: "choir", name: "The Choir", x: 330, y: 450 },
-    { id: "shadow", name: "The Shadow", x: 445, y: 450 },
-    { id: "mask", name: "The Mask", x: 560, y: 450 },
-    { id: "mirror", name: "The Mirror", x: 675, y: 340 },
+    { id: "whisper", name: "Whisper", x: 155, y: 450 },
+    { id: "murmur", name: "Murmur", x: 350, y: 450 },
+    { id: "choir", name: "The Choir", x: 535, y: 450 },
+    { id: "mirror", name: "The Mirror", x: 650, y: 335 },
+    { id: "annex_gate", name: "The Chamber Door", x: 650, y: 455 },
     { id: "exit", name: "The Final Door", x: 765, y: 455 }
   ],
   6: [
     { id: "echo", name: "Echo", x: 390, y: 450 },
     { id: "secret_exit", name: "The Return Mirror", x: 735, y: 455 }
+  ],
+  7: [
+    { id: "shadow", name: "The Shadow", x: 270, y: 450 },
+    { id: "mask", name: "The Mask", x: 520, y: 450 },
+    { id: "return_corridor", name: "Back to the Last Corridor", x: 745, y: 455 }
   ]
 };
 
@@ -263,14 +268,18 @@ const roomCutscenes = {
 {speaker:"THE CLOCKKEEPER",text:"Listen closely. The chapel is not keeping time. It is keeping count.",fx:"gears",positions:{hero:[225,455],clockkeeper:[535,455]}},
 {speaker:"THE CLOCKKEEPER",text:"One tick for every promise. One tock for every promise that was broken.",fx:"gears",positions:{hero:[300,455],clockkeeper:[430,455]}},
 {speaker:"NARRATOR",text:"All the clocks stop at once. Somewhere behind the walls, a child laughs.",fx:"gears",positions:{hero:[300,455],clockkeeper:[430,455]}}]},
-5:{start:{hero:[-80,455],whisper:[170,455],murmur:[650,455],shadow:[820,455],choir:[900,455],mask:[1000,455]},beats:[
-{speaker:"WHISPER",text:"You have crossed the rooms and gathered their memories. But you have not asked who they belonged to.",fx:"shadow",positions:{hero:[250,455],whisper:[150,455],murmur:[650,455],shadow:[820,455],choir:[900,455],mask:[1000,455]}},
-{speaker:"MURMUR",text:"We were not born in this corridor. We were left here. There is a difference.",fx:"shadow",positions:{hero:[300,455],whisper:[150,455],murmur:[520,455],shadow:[700,455],choir:[820,455],mask:[920,455]}},
-{speaker:"WHISPER",text:"At the end waits a face that knows yours. Decide what you will do when it speaks.",fx:"shadow",positions:{hero:[360,455],whisper:[205,455],murmur:[470,455],shadow:[630,455],choir:[780,455],mask:[900,455]}}]},
+5:{start:{hero:[-80,455],whisper:[170,455],murmur:[650,455],choir:[900,455]},beats:[
+{speaker:"WHISPER",text:"You have crossed the rooms and gathered their memories. But you have not asked who they belonged to.",fx:"shadow",positions:{hero:[250,455],whisper:[150,455],murmur:[650,455],choir:[900,455]}},
+{speaker:"MURMUR",text:"We were not born in this corridor. We were left here. There is a difference.",fx:"shadow",positions:{hero:[300,455],whisper:[150,455],murmur:[520,455],choir:[760,455]}},
+{speaker:"WHISPER",text:"The others have withdrawn beyond that door. They are waiting where the walls cannot overhear them.",fx:"shadow",positions:{hero:[360,455],whisper:[205,455],murmur:[470,455],choir:[650,455]}}]},
 6:{start:{hero:[-80,455],echo:[620,455]},beats:[
 {speaker:"ECHO",text:"You found the room behind the glass. I wondered how long it would take you.",fx:"mirror",positions:{hero:[240,455],echo:[560,455]}},
 {speaker:"ECHO",text:"Every reflection here is a choice you almost made. Every shard is a life that might have been.",fx:"mirror",positions:{hero:[320,455],echo:[445,455]}},
-{speaker:"NARRATOR",text:"The mirror does not reflect your face. It reflects the place where your shadow should be.",fx:"mirror",positions:{hero:[365,455],echo:[405,455],shadow:[405,455]}}]}
+{speaker:"NARRATOR",text:"The mirror does not reflect your face. It reflects the place where your shadow should be.",fx:"mirror",positions:{hero:[365,455],echo:[405,455],shadow:[405,455]}}]},
+7:{start:{hero:[-80,455],shadow:[720,455],mask:[920,455]},beats:[
+{speaker:"THE SHADOW",text:"So the corridor sent you here. It always sends someone when it can no longer bear to look at itself.",fx:"shadow",positions:{hero:[250,455],shadow:[620,455],mask:[920,455]}},
+{speaker:"THE MASK",text:"Do not mistake distance for safety. We were not separated because we are harmless.",fx:"shadow",positions:{hero:[330,455],shadow:[520,455],mask:[760,455]}},
+{speaker:"THE SHADOW",text:"The Choir has spoken. Now you must decide what to do with the things that learned to hide behind it.",fx:"shadow",positions:{hero:[380,455],shadow:[470,455],mask:[650,455]}}]}
 };
 function beginRoomCutscene(roomIndex){
  const key="seen_cutscene_"+roomIndex, scene=roomCutscenes[roomIndex];
@@ -683,6 +692,38 @@ function drawLastCorridor() {
 }
 
 /* Room 6: impossible mirror room, drifting shards and a reflective floor. */
+function drawFaceChamber() {
+  fillBackground("#17111e");
+  const glow = ctx.createRadialGradient(400, 280, 20, 400, 280, 390);
+  glow.addColorStop(0, "rgba(151,91,117,.25)");
+  glow.addColorStop(1, "rgba(12,9,18,0)");
+  ctx.fillStyle = glow; ctx.fillRect(0, 70, W, 500);
+  /* Tall, empty portrait frames make the room feel like a private gallery. */
+  for (let i = 0; i < 5; i++) {
+    const x = 95 + i * 150;
+    const pulse = .12 + .07 * Math.sin(worldTime * 1.4 + i);
+    ctx.fillStyle = "rgba(185,139,160," + pulse + ")";
+    ctx.fillRect(x - 34, 145, 68, 210);
+    ctx.strokeStyle = "rgba(208,177,190,.48)";
+    ctx.lineWidth = 3; ctx.strokeRect(x - 34, 145, 68, 210);
+    ctx.fillStyle = "rgba(8,7,14,.82)";
+    ctx.fillRect(x - 25, 154, 50, 192);
+    ctx.fillStyle = "rgba(194,157,174,.22)";
+    ctx.fillRect(x - 2, 170 + Math.sin(worldTime + i) * 8, 4, 150);
+  }
+  ctx.strokeStyle = "rgba(186,151,177,.2)"; ctx.lineWidth = 2;
+  for (let y = 480; y < 600; y += 28) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+  for (let i = 0; i < 18; i++) {
+    const x = (i * 97 + worldTime * (8 + i % 4)) % W;
+    const y = 100 + (i * 61) % 360;
+    ctx.fillStyle = "rgba(231,190,202," + (.12 + .12 * Math.sin(worldTime + i) ** 2) + ")";
+    ctx.fillRect(x, y, 2, 3);
+  }
+}
+
+/* Room 6: impossible mirror room, drifting shards and a reflective floor. */
 function drawMirrorRoom() {
   fillBackground("#0d1426");
   const halo = ctx.createRadialGradient(400, 280, 15, 400, 280, 380);
@@ -729,6 +770,7 @@ function drawBackground() {
     case 4: drawChapel(); break;
     case 5: drawLastCorridor(); break;
     case 6: drawMirrorRoom(); break;
+    case 7: drawFaceChamber(); break;
   }
   drawRoomHeader();
 }
@@ -1114,8 +1156,8 @@ function drawCharacter(id, x, y, isPlayer = false) {
 }
 function drawObject(object) {
   const { id, x, y } = object;
-  if (id === "exit" || id === "secret_exit") {
-    const isSecretReturn = id === "secret_exit";
+  if (id === "exit" || id === "secret_exit" || id === "annex_gate" || id === "return_corridor") {
+    const isSecretReturn = id === "secret_exit" || id === "return_corridor";
     ctx.fillStyle = isSecretReturn ? "#17243a" : "#11131e";
     ctx.fillRect(x - 23, y - 100, 46, 100);
     ctx.fillStyle = isSecretReturn ? "rgba(142,207,225,.22)" : "rgba(222,190,127,.10)";
@@ -1166,7 +1208,7 @@ function nearestObject() {
 function drawWorld() {
   drawBackground();
   for (const object of roomObjects[room] || []) {
-    if (["exit", "secret_exit", "mirror", "tide", "archive", "stage", "clock"].includes(object.id)) drawObject(object);
+    if (["exit", "secret_exit", "annex_gate", "return_corridor", "mirror", "tide", "archive", "stage", "clock"].includes(object.id)) drawObject(object);
     else drawCharacter(object.id, object.x, object.y);
   }
   drawCharacter("hero", player.x, player.y, true);
@@ -1217,7 +1259,7 @@ function attemptExit() {
       return;
     }
     beginEnding();
-  } else if (room === 6) returnToCorridor();
+  } else if (room === 6 || room === 7) returnToCorridor();
 }
 function returnToCorridor() {
   room = 5; player.x = 720; player.y = 455; state = "world";
@@ -1381,6 +1423,14 @@ function interact(object) {
     case "echo":
       if (!flags.done_echo) startBattle("echo");
       else startDialog(["Echo has become part of the silence."], "echo");
+      break;
+
+    case "annex_gate":
+      moveRoom(7);
+      break;
+
+    case "return_corridor":
+      returnToCorridor();
       break;
 
     case "exit": attemptExit(); break;
@@ -1932,7 +1982,7 @@ function loadGame() {
     if (!raw) return false;
     const data = JSON.parse(raw);
     if (!data || typeof data !== "object" || !data.player) return false;
-    room = Math.max(0, Math.min(6, Number.isFinite(Number(data.room)) ? Number(data.room) : 0));
+    room = Math.max(0, Math.min(7, Number.isFinite(Number(data.room)) ? Number(data.room) : 0));
     const sourcePlayer = data.player;
     player.x = Number.isFinite(Number(sourcePlayer.x)) ? Math.max(20, Math.min(780, Number(sourcePlayer.x))) : 100;
     player.y = Number.isFinite(Number(sourcePlayer.y)) ? Math.max(380, Math.min(500, Number(sourcePlayer.y))) : 450;
