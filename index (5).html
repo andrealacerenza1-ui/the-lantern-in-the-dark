@@ -655,6 +655,28 @@ const pixelCharacterStyle = {
 };
 
 function makePixelCharacter(id, walkFrame = 0) {
+  // NPCs use their own original dialogue artwork as the source for the map sprite.
+  // Downsampling the full-body portrait creates a faithful, crisp pixel-art version.
+  const portrait = sprites[id];
+  if (portrait && portrait.complete && portrait.naturalWidth > 0) {
+    const portraitKey = id + ":portrait";
+    if (!pixelSpriteCache[portraitKey]) {
+      const portraitCanvas = document.createElement("canvas");
+      portraitCanvas.width = 32;
+      portraitCanvas.height = 48;
+      const pctx = portraitCanvas.getContext("2d");
+      pctx.imageSmoothingEnabled = false;
+      const scale = Math.min(32 / portrait.naturalWidth, 48 / portrait.naturalHeight);
+      const drawW = Math.max(1, Math.round(portrait.naturalWidth * scale));
+      const drawH = Math.max(1, Math.round(portrait.naturalHeight * scale));
+      const drawX = Math.floor((32 - drawW) / 2);
+      const drawY = Math.floor((48 - drawH) / 2);
+      pctx.drawImage(portrait, drawX, drawY, drawW, drawH);
+      pixelSpriteCache[portraitKey] = portraitCanvas;
+    }
+    return pixelSpriteCache[portraitKey];
+  }
+
   const cacheKey = id + ":" + walkFrame;
   if (pixelSpriteCache[cacheKey]) return pixelSpriteCache[cacheKey];
 
@@ -794,8 +816,8 @@ function makePixelCharacter(id, walkFrame = 0) {
 }
 
 function drawCharacter(id, x, y, isPlayer = false) {
-  // Exploration always uses crisp, hand-built pixel sprites.
-  // High-resolution artwork is reserved for dialogue portraits only.
+  // Exploration uses crisp, heavily downsampled versions of each character's
+  // actual dialogue portrait wherever one exists; bespoke sprites remain for the hero and bosses.
   const moving = isPlayer && held("arrowleft", "arrowright", "arrowup", "arrowdown", "a", "d", "w", "s");
   const frame = moving ? (Math.floor(worldTime * 9) % 2) : 0;
   const bob = ["whisper", "murmur", "echo", "choir", "shadow"].includes(id)
@@ -805,7 +827,7 @@ function drawCharacter(id, x, y, isPlayer = false) {
   // Consistent proportions: the hero is a little taller, NPCs share one scale.
   // Integer multiples keep every pixel sharp at the game's 800x600 resolution.
   const height = isPlayer ? 160 : 136;
-  const width = height * (24 / 36);
+  const width = height * (sprite.width / sprite.height);
   ctx.fillStyle = "rgba(0,0,0,.32)";
   ctx.fillRect(Math.round(x - width * .23), Math.round(y - 3), Math.round(width * .46), 3);
   ctx.imageSmoothingEnabled = false;
