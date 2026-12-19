@@ -84,6 +84,7 @@ const player = { x: 100, y: 450, speed: 190, hp: 40, maxHp: 40, level: 1, xp: 0,
 let room = 0;
 let state = "loading";
 let loadingAge = 0;
+let introAge = 0;
 let previousState = "world";
 let dialogReturnState = "world";
 let dialog = null;
@@ -2512,6 +2513,42 @@ function drawLoading() {
   ctx.textAlign = "left";
 }
 
+/* ---------------------- CINEMATIC INTRO ---------------------- */
+const introScenes = [
+  { title:"BEFORE THE SILENCE", lines:["There was a city called Vespera,","where every light held a story.","And every story belonged to someone."] },
+  { title:"A WORLD MADE OF MEMORIES", lines:["Memories were more than the past.","They were the things that made people real:","a name, a promise, a voice, a home."] },
+  { title:"THEN CAME THE STILL NIGHT", lines:["One night, the clocks stopped.","The stars grew dim. And memories began","to vanish from the people who carried them."] },
+  { title:"THE EMPTYING CITY", lines:["Some forgot the faces they loved.","Others forgot why they were afraid.","Soon, even Vespera forgot its own name."] },
+  { title:"THE KEEPER OF THE LAST LIGHT", lines:["Elias, the lamplighter, still remembers.","He has guarded the city's fading memories","longer than anyone should have to."] },
+  { title:"A GIRL OUT OF PLACE", lines:["Then a stranger arrived: a girl with","a cracked ticket, unanswered questions,","and a past that may not be what it seems."] },
+  { title:"FRAGMENTS IN THE DARK", lines:["Across Vespera, lost memories have taken","strange shapes. Some will test her. Some","may help her. None should be trusted blindly."] },
+  { title:"WHAT MUST BE FOUND", lines:["To reach the heart of the Still Night,","she must recover what was lost, face","the truth, and decide what deserves saving."] },
+  { title:"THE LIGHT IS NOT THE ANSWER", lines:["The darkness is not the only danger.","And remembering is not always kind.","Some truths change everything."] }
+];
+function drawIntro() {
+  const t=introAge, scene=Math.min(introScenes.length-1,Math.floor(t/8)), local=(t%8)/8;
+  const data=introScenes[scene], fade=Math.min(1,local*3,(1-local)*3);
+  const sky=ctx.createLinearGradient(0,0,0,H);
+  sky.addColorStop(0,scene<3?"#10172b":scene<6?"#211b32":"#090b18");sky.addColorStop(1,"#080a13");
+  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+  for(let i=0;i<76;i++){const x=(i*149+Math.sin(t*.12+i)*18+W-(t*5+i*13)%W)%W,y=(i*83+19)%365;ctx.globalAlpha=.18+.5*(.5+.5*Math.sin(t*1.3+i));ctx.fillStyle=i%7===0?"#f2c77f":"#b9c9e8";ctx.fillRect(x,y,i%9===0?3:2,i%9===0?3:2);}
+  ctx.globalAlpha=1;ctx.fillStyle="#15182a";
+  for(let i=0;i<16;i++){const x=i*55-10,h=45+(i*29%95);ctx.fillRect(x,390-h,44,h+100);ctx.fillStyle=scene<3?"#c59a62":"#705d70";if((i+scene)%3===0)ctx.fillRect(x+12,365-h,5,8);ctx.fillStyle="#15182a";}
+  ctx.fillStyle="#242337";ctx.fillRect(0,405,W,195);ctx.strokeStyle="#63576a";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(0,486);ctx.lineTo(W,486);ctx.moveTo(0,555);ctx.lineTo(W,555);ctx.stroke();
+  for(let i=0;i<13;i++){const y=492+i*i*.62;ctx.strokeStyle="rgba(190,164,139,.22)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(270-i*23,y);ctx.lineTo(530+i*23,y);ctx.stroke();}
+  if(scene===0||scene===1){ctx.fillStyle="rgba(255,199,112,.12)";ctx.beginPath();ctx.arc(400,270,115+Math.sin(t)*5,0,Math.PI*2);ctx.fill();for(let i=0;i<5;i++){ctx.fillStyle="#e9c987";ctx.fillRect(300+i*48,245+(i%2)*18,18,24);ctx.fillStyle="#fff0bd";ctx.fillRect(306+i*48,251+(i%2)*18,6,6);}}
+  else if(scene===2||scene===3||scene===8){ctx.strokeStyle="#a5a0ad";ctx.lineWidth=8;ctx.beginPath();ctx.arc(400,260,92,0,Math.PI*2);ctx.stroke();ctx.strokeStyle="#e0c58f";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(400,260);ctx.lineTo(400,195);ctx.moveTo(400,260);ctx.lineTo(350,285);ctx.stroke();ctx.fillStyle="#d7c6a0";ctx.font="bold 17px monospace";ctx.textAlign="center";ctx.fillText("12 : 00",400,390);if(scene===3||scene===8){ctx.globalAlpha=.18;ctx.fillStyle="#05050a";ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;}}
+  else if(scene===4){const glow=ctx.createRadialGradient(590,310,4,590,310,190);glow.addColorStop(0,"rgba(255,188,91,.34)");glow.addColorStop(1,"rgba(255,188,91,0)");ctx.fillStyle=glow;ctx.fillRect(390,110,410,400);const elias=makePixelCharacter("elias",Math.floor(t*2)%2);ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(elias,510,190+Math.sin(t*2)*2,175,265);ctx.restore();}
+  else if(scene===5||scene===7){ctx.fillStyle="#30243a";ctx.fillRect(315,300,58,112);ctx.fillRect(323,270,42,38);ctx.fillStyle="#704b47";ctx.fillRect(319,266,48,30);ctx.fillRect(310,278,12,31);ctx.fillRect(362,278,12,31);ctx.fillStyle="#b58a78";ctx.fillRect(327,276,34,25);ctx.fillStyle="#6e3c70";ctx.fillRect(315,310,58,75);ctx.fillStyle="#292033";ctx.fillRect(321,382,18,48);ctx.fillRect(350,382,18,48);ctx.fillStyle="#c6a6d7";ctx.fillRect(338,318,7,9);}
+  else {for(let i=0;i<7;i++){const x=130+i*86,y=270+Math.sin(t*1.4+i)*35;ctx.globalAlpha=.3+.5*Math.abs(Math.sin(t+i));ctx.fillStyle=i%2?"#a9b5d5":"#e7c78c";ctx.fillRect(x,y,18,18);ctx.fillRect(x+5,y-7,8,7);}ctx.globalAlpha=1;}
+  ctx.fillStyle="#05060c";ctx.fillRect(0,0,W,58);ctx.fillRect(0,542,W,58);ctx.textAlign="center";ctx.globalAlpha=fade;
+  ctx.fillStyle="#d8bd87";ctx.font="bold 13px monospace";ctx.fillText("THE LANTERN IN THE DARK  ·  VESPERA",400,91);
+  ctx.fillStyle="#fff0d0";ctx.font="bold 29px Georgia";ctx.fillText(data.title,400,137);
+  ctx.fillStyle="#e2dce0";ctx.font="italic 19px Georgia";data.lines.forEach((line,i)=>ctx.fillText(line,400,452+i*27));
+  ctx.globalAlpha=1;ctx.fillStyle="rgba(220,210,190,.18)";ctx.fillRect(240,520,320,2);ctx.fillStyle="#d6b879";ctx.fillRect(240,520,320*Math.min(1,t/72),2);
+  ctx.fillStyle="#a8a0a9";ctx.font="11px monospace";ctx.fillText(t<60?"THE STORY IS UNFOLDING...":"PRESS Z TO CONTINUE",400,565);ctx.textAlign="left";
+}
+
 /* -------------------------- TITLE -------------------------- */
 function drawTitle() {
   // A new illustrated title screen: a forgotten railway at blue hour.
@@ -2668,7 +2705,11 @@ function update(dt) {
   if (state !== "pause") worldTime += dt;
   if (state === "loading") {
     loadingAge += dt;
-    if (loadingAge >= 3.4) { state = "title"; loadingAge = 3.4; }
+    if (loadingAge >= 3.4) { state = "intro"; introAge = 0; loadingAge = 3.4; }
+  } else if (state === "intro") {
+    introAge += dt;
+    if (introAge >= 72) { state = "title"; introAge = 72; }
+    else if (introAge >= 60 && pressed("z", "enter", " ")) { state = "title"; }
   }
   else if (state === "world") worldUpdate(dt);
   else if (state === "cutscene") {
@@ -2764,6 +2805,7 @@ function drawGameOver() {
 
 function render() {
   if (state === "loading") drawLoading();
+  else if (state === "intro") drawIntro();
   else if (state === "title") drawTitle();
   else if (state === "world") drawWorld();
   else if (state === "cutscene") drawCutscene();
