@@ -3363,17 +3363,26 @@ function loop(timestamp) {
 }
 requestAnimationFrame(loop);
 
-/* Start music only after a real user gesture. */
-canvas.addEventListener("click", () => {
+/* Unlock audio on the first ordinary interaction: no need to press M. */
+function unlockGameAudio() {
   audioUnlocked = true;
-  if (musicEnabled && (state === "title" || state === "intro" || state === "loading")) startMusic();
+  // Resume the browser audio context directly inside the user's gesture.
+  audioReady();
+  if (musicEnabled && (state === "title" || state === "intro" || state === "loading")) {
+    startMusic();
+    // Some browsers finish resuming AudioContext asynchronously.
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().then(() => {
+        if (musicEnabled && (state === "title" || state === "intro" || state === "loading")) startMusic();
+      }).catch(() => {});
+    }
+  }
+  // If the gesture happens during the loading screen, update() starts
+  // the narrator automatically as soon as the cinematic intro begins.
   if (state === "intro" && narratorEnabled) speakIntroScene(introSceneIndex);
-});
-window.addEventListener("keydown", () => {
-  audioUnlocked = true;
-  if (musicEnabled && (state === "title" || state === "intro" || state === "loading")) startMusic();
-  if (state === "intro" && narratorEnabled) speakIntroScene(introSceneIndex);
-});
+}
+window.addEventListener("pointerdown", unlockGameAudio, {passive:true});
+window.addEventListener("keydown", unlockGameAudio);
 </script>
 </body>
 </html>
