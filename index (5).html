@@ -125,26 +125,31 @@ const roomObjects = {
     { id: "exit", name: "The Station Gate", x: 765, y: 455 }
   ],
   1: [
+    { id: "return_passage", name: "Back to the Station Corridor", x: 55, y: 455, target: 8 },
     { id: "mira", name: "Mira", x: 270, y: 450 },
     { id: "tide", name: "Tide Dial", x: 510, y: 455 },
     { id: "exit", name: "The Floodgate", x: 765, y: 455 }
   ],
   2: [
+    { id: "return_passage", name: "Back to the Flooded Gallery", x: 55, y: 455, target: 9 },
     { id: "archivist", name: "The Archivist", x: 260, y: 450 },
     { id: "archive", name: "The Index", x: 510, y: 455 },
     { id: "exit", name: "The Archive Door", x: 765, y: 455 }
   ],
   3: [
+    { id: "return_passage", name: "Back to the Archive Corridor", x: 55, y: 455, target: 10 },
     { id: "actor", name: "The Actor", x: 260, y: 450 },
     { id: "stage", name: "The Stage Mechanism", x: 510, y: 455 },
     { id: "exit", name: "The Fire Exit", x: 765, y: 455 }
   ],
   4: [
+    { id: "return_passage", name: "Back to the Theatre Corridor", x: 55, y: 455, target: 11 },
     { id: "clockkeeper", name: "The Clockkeeper", x: 260, y: 450 },
     { id: "clock", name: "The Clockwork Device", x: 510, y: 455 },
     { id: "exit", name: "The Chapel Door", x: 765, y: 455 }
   ],
   5: [
+    { id: "return_passage", name: "Back to the Chapel Corridor", x: 55, y: 455, target: 12 },
     { id: "whisper", name: "Whisper", x: 155, y: 450 },
     { id: "murmur", name: "Murmur", x: 350, y: 450 },
     { id: "choir", name: "The Choir", x: 535, y: 450 },
@@ -860,7 +865,7 @@ function drawExplorationCorridor(style) {
   fillBackground(p[0]);
   const wall=ctx.createLinearGradient(0,75,0,410);wall.addColorStop(0,p[1]);wall.addColorStop(1,p[0]);ctx.fillStyle=wall;ctx.fillRect(0,75,W,335);
   for(let x=22;x<800;x+=96){ctx.fillStyle="rgba(8,9,17,.22)";ctx.fillRect(x,105,72,270);ctx.strokeStyle="rgba(220,205,170,.15)";ctx.lineWidth=2;ctx.strokeRect(x,105,72,270);}
-  for(const x of [115,650]){ctx.fillStyle="#101725";ctx.fillRect(x-42,125,84,172);ctx.fillStyle=style===1?"#426b7b":style===3?"#47334a":"#34465b";ctx.fillRect(x-35,132,70,158);ctx.fillStyle="rgba(210,226,228,.22)";ctx.fillRect(x-31,139,62,145);ctx.strokeStyle=p[3];ctx.lineWidth=5;ctx.strokeRect(x-42,125,84,172);ctx.fillRect(x-3,128,6,166);ctx.fillRect(x-39,205,78,5);ctx.fillStyle="rgba(240,220,170,.5)";for(let i=0;i<5;i++)ctx.fillRect(x-25+(i*17)%48,145+i*25+Math.sin(worldTime*1.1+i+style)*3,12,2);}
+  for(const x of [115]){ctx.fillStyle="#101725";ctx.fillRect(x-42,125,84,172);ctx.fillStyle=style===1?"#426b7b":style===3?"#47334a":"#34465b";ctx.fillRect(x-35,132,70,158);ctx.fillStyle="rgba(210,226,228,.22)";ctx.fillRect(x-31,139,62,145);ctx.strokeStyle=p[3];ctx.lineWidth=5;ctx.strokeRect(x-42,125,84,172);ctx.fillRect(x-3,128,6,166);ctx.fillRect(x-39,205,78,5);ctx.fillStyle="rgba(240,220,170,.5)";for(let i=0;i<5;i++)ctx.fillRect(x-25+(i*17)%48,145+i*25+Math.sin(worldTime*1.1+i+style)*3,12,2);}
   ctx.fillStyle="#171720";ctx.fillRect(0,405,800,195);ctx.fillStyle=p[2];ctx.fillRect(0,420,800,12);
   for(let y=445;y<600;y+=27){ctx.strokeStyle="rgba(220,205,170,.12)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(800,y);ctx.stroke();}
   ctx.fillStyle="rgba(8,8,15,.55)";ctx.fillRect(0,465,800,105);ctx.fillStyle=p[2];ctx.fillRect(0,470,800,5);ctx.fillRect(0,565,800,5);
@@ -1292,8 +1297,8 @@ function drawObject(object) {
     }
     return;
   }
-  if (id === "exit" || id === "secret_exit" || id === "annex_gate" || id === "return_corridor" || id === "corridor_back" || id === "corridor_forward") {
-    const isSecretReturn = id === "secret_exit" || id === "return_corridor" || id === "corridor_back";
+  if (id === "exit" || id === "secret_exit" || id === "annex_gate" || id === "return_corridor" || id === "corridor_back" || id === "corridor_forward" || id === "return_passage") {
+    const isSecretReturn = id === "secret_exit" || id === "return_corridor" || id === "corridor_back" || id === "return_passage";
     const isCorridor = id === "corridor_back" || id === "corridor_forward";
     const frame = isSecretReturn ? "#9bc7d7" : "#c7b17e";
     const glow = isSecretReturn ? "rgba(142,207,225,.24)" : "rgba(222,190,127,.15)";
@@ -1307,12 +1312,12 @@ function drawObject(object) {
     ctx.strokeStyle=frame;ctx.lineWidth=5;ctx.strokeRect(x-34,y-115,68,116);
     ctx.fillStyle=frame;ctx.fillRect(x-40,y-119,80,7);ctx.fillRect(x-40,y-7,80,7);
     ctx.fillStyle="#dfc98e";ctx.fillRect(x+15,y-53,5,5);
-    if(isCorridor){
+    if(isCorridor || id==="return_passage"){
       ctx.fillStyle="rgba(225,210,174,.32)";ctx.fillRect(x-11,y-3,22,3);
       ctx.fillStyle="rgba(255,226,164,.55)";ctx.fillRect(x-2,y-87+Math.sin(worldTime*2)*3,4,10);
       ctx.fillStyle="rgba(0,0,0,.35)";ctx.fillRect(x-29,y-22,58,16);
       ctx.fillStyle="#e6d5aa";ctx.font="8px monospace";ctx.textAlign="center";
-      ctx.fillText(id==="corridor_back"?"BACK":"NEXT",x,y-11);
+      ctx.fillText(id==="corridor_back" || id==="return_passage"?"BACK":"NEXT",x,y-11);
     }
     return;
   }
@@ -1419,7 +1424,7 @@ function drawWorld() {
   drawBackground();
   drawLanternAtmosphere();
   for (const object of roomObjects[room] || []) {
-    if (["exit", "secret_exit", "annex_gate", "return_corridor", "corridor_back", "corridor_forward", "drawer", "shelf", "window", "mirror", "tide", "archive", "stage", "clock"].includes(object.id)) drawObject(object);
+    if (["exit", "secret_exit", "annex_gate", "return_corridor", "corridor_back", "corridor_forward", "return_passage", "drawer", "shelf", "window", "mirror", "tide", "archive", "stage", "clock"].includes(object.id)) drawObject(object);
     else drawCharacter(object.id, object.x, object.y);
   }
   drawCharacter("hero", player.x, player.y, true);
@@ -1438,7 +1443,7 @@ function drawWorld() {
   }
   const nearby = nearestObject();
   if (nearby) {
-    const action = nearby.id === "drawer" ? "OPEN DRAWER" : nearby.id === "shelf" ? "SEARCH SHELVES" : nearby.id === "window" ? "LOOK OUT" : nearby.id === "corridor_back" || nearby.id === "corridor_forward" ? "ENTER PASSAGE" : "INTERACT";
+    const action = nearby.id === "drawer" ? "OPEN DRAWER" : nearby.id === "shelf" ? "SEARCH SHELVES" : nearby.id === "window" ? "LOOK OUT" : nearby.id === "corridor_back" || nearby.id === "corridor_forward" || nearby.id === "return_passage" ? "ENTER DOOR" : "INTERACT";
     const prompt = "Z / ENTER  —  " + action + " · " + nearby.name;
     ctx.font = "bold 12px Arial";
     const promptWidth = Math.min(510, Math.max(290, ctx.measureText(prompt).width + 34));
@@ -1818,6 +1823,9 @@ function interact(object) {
       break;
     case "corridor_back":
     case "corridor_forward": room=object.target;player.x=object.id==="corridor_back"?735:70;player.y=455;state="world";notify(object.id==="corridor_back"?"You return to the previous room.":"You continue through the passage.");tone(330,.12);if(object.target===5)beginRoomCutscene(5);break;
+    case "return_passage":
+      room=object.target;player.x=735;player.y=455;state="world";
+      notify("You return to the previous corridor.");tone(330,.12);break;
     case "exit": attemptExit(); break;
     case "secret_exit": returnToCorridor(); break;
   }
