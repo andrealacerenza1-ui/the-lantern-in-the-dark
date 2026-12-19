@@ -1229,27 +1229,84 @@ function makePixelCharacter(id, walkFrame = 0) {
   return canvasSprite;
 }
 
+function drawCharacterSignature(id,x,y,width,height,phase,moving,isPlayer){
+  const headY=y-height*.78, chestY=y-height*.49;
+  ctx.save();
+  ctx.imageSmoothingEnabled=false;
+  if(id==="elias"){
+    const flicker=.45+.45*Math.abs(Math.sin(phase*8)+.35*Math.sin(phase*17));
+    const glow=ctx.createRadialGradient(x,headY,1,x,headY,24+flicker*7);
+    glow.addColorStop(0,"rgba(255,222,133,"+(.2+flicker*.18)+")");glow.addColorStop(1,"rgba(255,170,70,0)");
+    ctx.fillStyle=glow;ctx.fillRect(x-34,headY-34,68,68);
+    ctx.fillStyle="#fff0b0";ctx.fillRect(x-2,headY-17-Math.round(flicker*3),4,7+Math.round(flicker*4));
+    ctx.fillStyle="#e9a94f";ctx.fillRect(x-4,headY-10,8,4);
+  }else if(id==="mira"){
+    const sway=Math.round(Math.sin(phase*2.7)*3);
+    ctx.fillStyle="#704653";ctx.fillRect(x-width*.22+sway,headY-9,4,19);
+    ctx.fillRect(x+width*.16-sway,headY-7,4,18);
+    if(Math.sin(phase*1.35+1.1)>.985){ctx.fillStyle="#4a2d39";ctx.fillRect(x-7,headY-1,4,2);ctx.fillRect(x+3,headY-1,4,2);}
+  }else if(id==="archivist"){
+    for(let i=0;i<2;i++){const a=phase*.8+i*Math.PI,px=x+Math.cos(a)*31,py=headY+Math.sin(a)*16-10;
+      ctx.save();ctx.translate(px,py);ctx.rotate(Math.sin(phase+i)*.22);
+      ctx.fillStyle="#e5d7b6";ctx.fillRect(-5,-7,10,14);ctx.fillStyle="#9c7d9d";ctx.fillRect(-3,-4,6,1);ctx.fillRect(-3,0,6,1);ctx.restore();}
+  }else if(id==="actor"){
+    const flourish=Math.max(0,Math.sin(phase*1.15))*.9;
+    ctx.fillStyle="rgba(210,119,164,"+(.13+flourish*.12)+")";
+    ctx.beginPath();ctx.moveTo(x-width*.25,chestY);ctx.lineTo(x-width*.55-flourish*9,y-12);ctx.lineTo(x-width*.2,y-22);ctx.fill();
+    ctx.beginPath();ctx.moveTo(x+width*.25,chestY);ctx.lineTo(x+width*.55+flourish*9,y-12);ctx.lineTo(x+width*.2,y-22);ctx.fill();
+    if(Math.sin(phase*2.1)>.92){ctx.fillStyle="#f5d69a";ctx.fillRect(x+22,headY-18,3,3);ctx.fillRect(x-25,headY-25,2,2);}
+  }else if(id==="clockkeeper"){
+    ctx.strokeStyle="#e6c77e";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x+14,chestY+5,9,0,Math.PI*2);ctx.stroke();
+    ctx.strokeStyle="#fff0b0";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x+14,chestY+5);ctx.lineTo(x+14+Math.cos(phase*2)*6,chestY+5+Math.sin(phase*2)*6);ctx.moveTo(x+14,chestY+5);ctx.lineTo(x+14+Math.cos(phase*.35)*4,chestY+5+Math.sin(phase*.35)*4);ctx.stroke();
+    if(Math.sin(phase*1.4)>.96){ctx.fillStyle="#f4d98e";ctx.fillRect(x-24,headY-12,3,3);}
+  }else if(id==="whisper"||id==="murmur"){
+    const flap=Math.sin(phase*(id==="whisper"?8:5.2));
+    const tint=id==="whisper"?"rgba(174,224,237,.72)":"rgba(179,151,204,.68)";
+    ctx.strokeStyle=tint;ctx.lineWidth=2;
+    for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(x+side*10,headY+10);ctx.quadraticCurveTo(x+side*(28+flap*9),headY-20-flap*8,x+side*(35+flap*5),headY+8);ctx.quadraticCurveTo(x+side*25,headY+25,x+side*10,headY+10);ctx.stroke();}
+  }else if(id==="choir"){
+    const pulse=.5+.5*Math.sin(phase*3.4);
+    ctx.strokeStyle="rgba(190,190,224,"+(.18+pulse*.28)+")";ctx.lineWidth=2;
+    for(let i=0;i<3;i++){ctx.beginPath();ctx.ellipse(x,y-height*.58,22+i*7,35+i*5,0,0,Math.PI*2);ctx.stroke();}
+  }else if(id==="shadow"){
+    const drift=Math.sin(phase*1.7)*5;
+    ctx.fillStyle="rgba(12,9,22,.34)";ctx.beginPath();ctx.ellipse(x+drift,y-14,width*.34,8+Math.abs(drift),0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="rgba(168,143,204,.55)";ctx.fillRect(x-9+drift,headY+8,3,2);ctx.fillRect(x+6+drift,headY+8,3,2);
+  }else if(id==="echo"){
+    const pulse=.5+.5*Math.sin(phase*2.4);
+    ctx.strokeStyle="rgba(157,231,242,"+(.2+pulse*.45)+")";ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(x,y-height*.55,27+pulse*5,phase*.4,phase*.4+Math.PI*1.45);ctx.stroke();
+    ctx.fillStyle="rgba(190,247,250,"+(.3+pulse*.5)+")";ctx.fillRect(x+22,y-height*.63,3,3);
+  }else if(isPlayer&&moving){
+    const step=Math.sin(phase*18);
+    ctx.fillStyle="rgba(225,213,183,"+(.25*Math.abs(step)) +")";
+    ctx.fillRect(Math.round(x-12-step*5),Math.round(y-2),3,2);
+    ctx.fillRect(Math.round(x+10+step*5),Math.round(y-5),2,2);
+  }
+  ctx.restore();
+}
 function drawCharacter(id, x, y, isPlayer = false) {
-  // Exploration always uses the bespoke full-body pixel sprites.
+  // Different idle rhythms and silhouettes keep every character recognisable in motion.
   const moving = isPlayer && held("arrowleft", "arrowright", "arrowup", "arrowdown", "a", "d", "w", "s");
-  const frame = moving ? (Math.floor(worldTime * 9) % 2) : (Math.floor(worldTime * 1.8 + x * 0.01) % 2);
+  const frame = moving ? (Math.floor(worldTime * 10) % 2) : (Math.floor(worldTime * 1.8 + x * 0.01) % 2);
   const bob = ["whisper", "murmur", "echo", "choir", "shadow"].includes(id)
-    ? Math.round(Math.sin(worldTime * 2.2 + x * 0.02) * 3)
+    ? Math.round(Math.sin(worldTime * (id==="whisper"?3.1:2.2) + x * 0.02) * (id==="whisper"?5:3))
     : (isPlayer || ["mira", "actor", "elias", "archivist", "clockkeeper"].includes(id))
-      ? Math.round(Math.sin(worldTime * 2.4 + x * 0.015) * 1) : 0;
+      ? Math.round(Math.sin(worldTime * (id==="actor"?3.1:2.4) + x * 0.015) * (id==="actor"?2:1)) : 0;
   const sprite = makePixelCharacter(id, frame);
-  // Consistent proportions: the hero is a little taller, NPCs share one scale.
-  // Integer multiples keep every pixel sharp at the game's 800x600 resolution.
   const height = isPlayer ? 160 : 136;
   const width = height * (sprite.width / sprite.height);
   ctx.fillStyle = "rgba(0,0,0,.32)";
   ctx.fillRect(Math.round(x - width * .23), Math.round(y - 3), Math.round(width * .46), 3);
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(sprite, Math.round(x - width / 2), Math.round(y - height + bob), Math.round(width), Math.round(height));
+  drawCharacterSignature(id,x,y+bob,width,height,worldTime+(x*.003),moving,isPlayer);
   if (isPlayer && flags.lantern) {
     const glow = .12 + .07 * (.5 + .5 * Math.sin(worldTime * 5));
     ctx.fillStyle = `rgba(255,211,125,${glow})`;
     ctx.fillRect(Math.round(x + width * .23), Math.round(y - height * .39 + bob), 14, 14);
+    ctx.fillStyle="rgba(255,232,174,"+(.35+.35*Math.abs(Math.sin(worldTime*9)))+")";
+    ctx.fillRect(Math.round(x+width*.23+5),Math.round(y-height*.39+bob-5-Math.abs(Math.sin(worldTime*9))*3),3,5);
   }
 }
 function drawObject(object) {
