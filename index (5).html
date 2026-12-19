@@ -2732,7 +2732,7 @@ function speakIntroScene(index) {
     const voices = window.speechSynthesis.getVoices();
     // Prefer a mature-sounding British male voice when the browser provides one.
     // SpeechSynthesis has no standard gender/depth metadata, so use common voice-name hints.
-    const maleVoiceHint = /\\b(daniel|george|arthur|oliver|ryan|brian|david|james|thomas|fred|guy|mark|male)\\b/i;
+    const maleVoiceHint = /(daniel|george|arthur|oliver|ryan|brian|david|james|thomas|fred|guy|mark|english male)/i;
     const british = voices.filter(v => /^en-GB/i.test(v.lang));
     const english = voices.find(v => /^en-GB/i.test(v.lang) && maleVoiceHint.test(v.name))
       || voices.find(v => /^en/i.test(v.lang) && maleVoiceHint.test(v.name))
