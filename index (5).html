@@ -640,7 +640,7 @@ function drawBackground() {
  */
 const pixelSpriteCache = Object.create(null);
 const pixelCharacterStyle = {
-  hero:       { outline: "#242637", hair: "#292b3d", skin: "#e4cda9", coat: "#6e8298", trim: "#c2d2d7", pants: "#39445d", shoes: "#272b3b" },
+  hero:       { outline: "#292033", hair: "#70452f", skin: "#e4cda9", coat: "#8050a8", trim: "#c99be8", pants: "#303044", shoes: "#211d2b" },
   // Elias is the lantern-headed man, not the fisherman.
   elias:      { outline: "#30251f", hair: "#9b7041", skin: "#f5d98d", coat: "#76533a", trim: "#ffd879", pants: "#49362e", shoes: "#28211f" },
   mira:       { outline: "#30202d", hair: "#57283f", skin: "#f0cbb5", coat: "#91445f", trim: "#e6a2b9", pants: "#493044", shoes: "#281e2c" },
@@ -790,6 +790,17 @@ function makePixelCharacter(id, walkFrame = 0) {
   rect(14, 20, 2, 2, trim);
 
   if (id === "hero") {
+    // The protagonist is a girl with long chestnut-brown hair and a violet top.
+    // Longer side locks and a small back lock make her silhouette distinct.
+    rect(5, 8, 3, 12, hair);
+    rect(16, 7, 3, 13, hair);
+    rect(17, 8, 2, 8, "#87583b");
+    rect(7, 3, 10, 2, "#87583b");
+    rect(8, 4, 8, 2, hair);
+    // Violet shirt highlights remain separate from the dark trousers.
+    rect(9, 17, 6, 8, coat);
+    rect(9, 18, 2, 5, trim);
+    rect(13, 18, 2, 5, "#70418f");
     // Small lantern carried by the protagonist.
     rect(19, 20, 3, 5, outline);
     rect(20, 21, 1, 3, "#f1cb75");
