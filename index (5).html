@@ -101,6 +101,25 @@ let memories = [];
 let spared = 0;
 let defeated = 0;
 let musicEnabled = true;
+let musicVolume = 72, effectsVolume = 78, narratorVolume = 100;
+let settingsReturnState = "title", settingsSelection = 0;
+try {
+  const savedAudio = JSON.parse(localStorage.getItem("lantern_dark_audio_settings") || "null");
+  if (savedAudio) {
+    musicVolume = Math.max(0, Math.min(100, Number(savedAudio.music ?? musicVolume)));
+    effectsVolume = Math.max(0, Math.min(100, Number(savedAudio.effects ?? effectsVolume)));
+    narratorVolume = Math.max(0, Math.min(100, Number(savedAudio.narrator ?? narratorVolume)));
+  }
+} catch (error) {}
+function saveAudioSettings() {
+  try { localStorage.setItem("lantern_dark_audio_settings", JSON.stringify({music:musicVolume,effects:effectsVolume,narrator:narratorVolume})); } catch(error) {}
+}
+function changeAudioVolume(index, delta) {
+  if(index===0) musicVolume=Math.max(0,Math.min(100,musicVolume+delta));
+  else if(index===1) effectsVolume=Math.max(0,Math.min(100,effectsVolume+delta));
+  else narratorVolume=Math.max(0,Math.min(100,narratorVolume+delta));
+  saveAudioSettings();
+}
 let audioCtx = null;
 let musicTimer = null;
 let soundEffectsEnabled = true;
@@ -243,8 +262,11 @@ function audioReady() {
     return true;
   } catch (error) { return false; }
 }
-function tone(frequency, duration = 0.12, type = "sine", volume = 0.035) {
+function tone(frequency, duration = 0.12, type = "sine", volume = 0.035, channel = "effects") {
   if (!audioReady()) return;
+  const channelVolume = channel === "music" ? musicVolume : effectsVolume;
+  volume *= channelVolume / 100;
+  if (volume <= 0) return;
   try {
     const oscillator = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
@@ -322,12 +344,12 @@ function currentMusicTheme() {
 function playMusicBeat(theme, step) {
   const note=theme.notes[step%theme.notes.length];
   const duration=theme.beat/1000*.92;
-  tone(note,duration,theme.wave,theme.wave==="sawtooth"?.006:.009);
+  tone(note,duration,theme.wave,theme.wave==="sawtooth"?.006:.009,"music");
   if(step%4===0){
     const bass=theme.notes[(step+4)%theme.notes.length]/2;
-    tone(bass,duration*1.7,"triangle",.012);
+    tone(bass,duration*1.7,"triangle",.012,"music");
   }
-  if(step%4===2) tone(note*1.25,duration*.55,"sine",.0035);
+  if(step%4===2) tone(note*1.25,duration*.55,"sine",.0035,"music");
 }
 function startMusic() {
   if (musicTimer || !musicEnabled || !audioReady()) return;
@@ -2732,7 +2754,7 @@ function speakIntroScene(index) {
   try {
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(scene.lines.join(" "));
-    utterance.lang = "en-GB"; utterance.rate = 0.74; utterance.pitch = 0.52; utterance.volume = 1;
+    utterance.lang = "en-GB"; utterance.rate = 0.74; utterance.pitch = 0.52; utterance.volume = narratorVolume / 100;
     const voices = window.speechSynthesis.getVoices();
     // Prefer a mature-sounding British male voice when the browser provides one.
     // SpeechSynthesis has no standard gender/depth metadata, so use common voice-name hints.
@@ -2744,7 +2766,7 @@ function speakIntroScene(index) {
       || voices.find(v => /^en/i.test(v.lang));
     if (english) utterance.voice = english;
     // A lower pitch and slower cadence give the narration a deep, calm, storybook gravitas.
-    utterance.rate = 0.74; utterance.pitch = 0.52; utterance.volume = 1;
+    utterance.rate = 0.74; utterance.pitch = 0.52; utterance.volume = narratorVolume / 100;
     narrationSceneIndex = index;
     introNarrationDone = false;
     utterance.onend = () => {
@@ -3049,11 +3071,11 @@ function drawTitle() {
   ctx.strokeStyle = "#b99560"; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(49, 259); ctx.lineTo(355, 259); ctx.stroke();
   ctx.fillStyle = "rgba(8,11,24,.88)";
-  ctx.fillRect(42, 278, 350, 208);
+  ctx.fillRect(42, 278, 350, 260);
   ctx.strokeStyle = "rgba(190,158,105,.78)"; ctx.lineWidth = 1;
-  ctx.strokeRect(42, 278, 350, 208);
+  ctx.strokeRect(42, 278, 350, 260);
   ctx.strokeStyle = "rgba(190,158,105,.22)";
-  ctx.strokeRect(48, 284, 338, 196);
+  ctx.strokeRect(48, 284, 338, 248);
   ctx.textAlign = "left";
   ctx.fillStyle = "#e8d5ae"; ctx.font = "bold 12px monospace";
   ctx.fillText("CHOOSE YOUR PATH", 62, 306);
@@ -3071,9 +3093,11 @@ function drawTitle() {
   ctx.fillText("M   MUSIC       " + (musicEnabled ? "ON" : "OFF"), 84, 425);
   ctx.fillText("V   NARRATOR    " + (narratorEnabled ? "ON" : "OFF"), 84, 451);
   ctx.fillText("S   EFFECTS     " + (soundEffectsEnabled ? "ON" : "OFF"), 84, 475);
+  ctx.fillStyle = "#fff0cf"; ctx.font = "bold 15px Georgia";
+  ctx.fillText("O   SETTINGS", 84, 505);
   ctx.fillStyle = "#b8a98f"; ctx.font = "10px monospace";
-  ctx.fillText("Z / ENTER  BEGIN     L  LOAD", 48, 510);
-  ctx.fillText("M  MUSIC     V  VOICE     S  EFFECTS", 48, 526);
+  ctx.fillText("Z / ENTER  BEGIN     L  LOAD", 48, 521);
+  ctx.fillText("O  AUDIO SETTINGS", 48, 533);
 
   // Low foreground mist stays behind the interface, never washing out the save details.
   const mist = ctx.createLinearGradient(0, 485, 0, 600);
@@ -3226,6 +3250,15 @@ function update(dt) {
     } else if (pressed("m")) toggleMusic();
     else if (pressed("v")) toggleNarrator();
     else if (pressed("s")) toggleSoundEffects();
+    else if (pressed("o")) { settingsReturnState = "title"; settingsSelection = 0; state = "settings"; }
+  } else if (state === "settings") {
+    if (pressed("escape", "enter", "o")) state = settingsReturnState;
+    else if (pressed("arrowup", "w")) settingsSelection = (settingsSelection + 2) % 3;
+    else if (pressed("arrowdown", "s")) settingsSelection = (settingsSelection + 1) % 3;
+    else if (pressed("arrowleft", "a")) changeAudioVolume(settingsSelection, -5);
+    else if (pressed("arrowright", "d")) changeAudioVolume(settingsSelection, 5);
+    else if (pressed("home")) changeAudioVolume(settingsSelection, -100);
+    else if (pressed("end")) changeAudioVolume(settingsSelection, 100);
   }
 }
 
@@ -3266,6 +3299,32 @@ function drawDialog() {
     ctx.fillText("PAGE " + (dialog.page + 1) + " / " + pages.length, 750, 558);
   }
 }
+function drawSettings() {
+  drawTitle();
+  ctx.fillStyle="rgba(3,5,12,.78)";ctx.fillRect(0,0,W,H);
+  ctx.fillStyle="rgba(9,12,25,.97)";ctx.fillRect(145,82,510,435);
+  ctx.strokeStyle="#c4a36d";ctx.lineWidth=2;ctx.strokeRect(145,82,510,435);
+  ctx.strokeStyle="rgba(196,163,109,.28)";ctx.lineWidth=1;ctx.strokeRect(153,90,494,419);
+  ctx.textAlign="center";ctx.fillStyle="#f2dfb7";ctx.font="bold 29px Georgia";ctx.fillText("AUDIO SETTINGS",400,132);
+  ctx.fillStyle="#b9a98e";ctx.font="12px monospace";ctx.fillText("MAKE THE NIGHT SOUND THE WAY YOU LIKE",400,157);
+  const rows=[
+    {label:"MUSIC VOLUME",value:musicVolume,detail:"Background music and melodies"},
+    {label:"SOUND EFFECTS",value:effectsVolume,detail:"Dialog blips, footsteps and effects"},
+    {label:"NARRATOR VOICE",value:narratorVolume,detail:"The voice that tells the opening story"}
+  ];
+  rows.forEach((row,i)=>{
+    const y=220+i*88,selected=settingsSelection===i;
+    if(selected){ctx.fillStyle="rgba(210,178,121,.10)";ctx.fillRect(178,y-39,444,72);ctx.strokeStyle="rgba(210,178,121,.55)";ctx.strokeRect(178,y-39,444,72);}
+    ctx.textAlign="left";ctx.fillStyle=selected?"#ffe4ad":"#d8cbb6";ctx.font="bold 13px monospace";ctx.fillText((selected?"›  ":"   ")+row.label,194,y-14);
+    ctx.textAlign="right";ctx.fillStyle="#f3dfb8";ctx.font="bold 14px monospace";ctx.fillText(row.value+"%",606,y-14);
+    ctx.fillStyle="#302b35";ctx.fillRect(194,y,410,10);
+    ctx.fillStyle="#d0a967";ctx.fillRect(194,y,410*row.value/100,10);
+    ctx.fillStyle="#8e8790";ctx.font="10px monospace";ctx.textAlign="left";ctx.fillText(row.detail,194,y+29);
+  });
+  ctx.textAlign="center";ctx.fillStyle="#e9d8b7";ctx.font="13px monospace";ctx.fillText("UP / DOWN  SELECT     LEFT / RIGHT  ADJUST 5%",400,493);
+  ctx.fillStyle="#b8aa96";ctx.font="11px monospace";ctx.fillText("HOME  0%     END  100%     ENTER / ESC  BACK",400,510);
+  ctx.textAlign="left";
+}
 function drawGameOver() {
   drawBackground();
   ctx.fillStyle = "rgba(5, 4, 12, .88)"; ctx.fillRect(0, 0, W, H);
@@ -3282,6 +3341,7 @@ function render() {
   if (state === "loading") drawLoading();
   else if (state === "intro") drawIntro();
   else if (state === "title") drawTitle();
+  else if (state === "settings") drawSettings();
   else if (state === "world") drawWorld();
   else if (state === "cutscene") drawCutscene();
   else if (state === "dialog") drawDialog();
