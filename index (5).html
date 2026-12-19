@@ -1569,10 +1569,6 @@ function drawPuzzle() {
     ctx.fillStyle = "#fff"; ctx.font = "17px Arial";
     ctx.fillText(puzzle.selected === null ? "Z: PICK UP A RECORD · ARROWS: MOVE" : "CHOOSE A SECOND RECORD TO SWAP", 400, 470);
   } else {
-    ctx.fillStyle = "#fff"; ctx.font = "20px Arial"; ctx.fillText("TIME: " + Math.ceil(puzzle.time) + "s", 400, 290);
-    ctx.fillStyle = "#282b3c"; ctx.fillRect(130, 320, 540, 18);
-    ctx.fillStyle = puzzle.time < 10 ? "#d65b58" : "#d6bd78";
-    ctx.fillRect(130, 320, 540 * Math.max(0, puzzle.time / puzzle.maxTime), 18);
     ctx.fillStyle = "#fff"; ctx.font = "17px Arial"; ctx.fillText("SEQUENCE PROGRESS", 400, 375);
     ctx.fillStyle = "#d8c99a"; ctx.font = "26px Arial";
     ctx.fillText(puzzle.sequence.map((step, index) => index < puzzle.index ? "●" : "○").join(" "), 400, 420);
