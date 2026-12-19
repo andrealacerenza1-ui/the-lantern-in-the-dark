@@ -298,8 +298,10 @@ function paginateText(text, maxWidth = 550, maxLines = 4) {
 const roomCutscenes = {
 0:{start:{hero:[-80,455],elias:[560,455]},beats:[
 {speaker:"NARRATOR",text:"The last train left years ago. The platform still hears its whistle. Tonight, for the first time, it sounds as though the train is slowing down.",fx:"train",positions:{hero:[225,455],elias:[560,455]}},
-{speaker:"ELIAS",text:"There you are. I knew the station would send someone eventually. It always does when the silence becomes unbearable.",fx:"lantern",positions:{hero:[295,455],elias:[505,455]}},
+{speaker:"ELIAS",text:"There you are. A child, all alone on a platform that should have been empty. This is no place for someone your age.",fx:"lantern",positions:{hero:[295,455],elias:[505,455]}},
+{speaker:"HERO",text:"I'm not lost. I just... don't know where I am.",fx:"lantern",positions:{hero:[325,455],elias:[485,455]}},
 {speaker:"HERO",text:"I don't remember this place. Why does it feel as if I've already said goodbye?",fx:"lantern",positions:{hero:[350,455],elias:[455,455]}},
+{speaker:"ELIAS",text:"Perhaps because you are much too young to have learned how many goodbyes a place can hold.",fx:"lantern",positions:{hero:[365,455],elias:[435,455]}},
 {speaker:"ELIAS",text:"Because some goodbyes happen before we arrive. Here. Take the lantern. And if it flickers when you look at me... well, it has always been a terrible judge of character.",fx:"lantern",positions:{hero:[390,455],elias:[365,455]}}
 ]},
 1:{start:{hero:[-80,455],mira:[570,455]},beats:[
@@ -386,7 +388,7 @@ function drawCutsceneEffect(kind,age){
  ctx.restore();
 }
 function drawCinematicCharacter(id,x,y,moving){
- const frame=moving?Math.floor(worldTime*10)%2:Math.floor(worldTime*1.8+x*.01)%2,sprite=makePixelCharacter(id,frame),height=id==="hero"?160:136,width=height*(sprite.width/sprite.height),bob=moving?0:Math.round(Math.sin(worldTime*2.2+x*.02)*1.5);
+ const frame=moving?Math.floor(worldTime*10)%2:Math.floor(worldTime*1.8+x*.01)%2,sprite=makePixelCharacter(id,frame),height=id==="hero"?116:136,width=height*(sprite.width/sprite.height),bob=moving?0:Math.round(Math.sin(worldTime*2.2+x*.02)*1.5);
  ctx.fillStyle="rgba(0,0,0,.35)";ctx.beginPath();ctx.ellipse(x,y-2,width*.24,5,0,0,Math.PI*2);ctx.fill();
  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(sprite,Math.round(x-width/2),Math.round(y-height+bob),Math.round(width),Math.round(height));ctx.restore();
 }
@@ -1294,7 +1296,7 @@ function drawCharacter(id, x, y, isPlayer = false) {
     : (isPlayer || ["mira", "actor", "elias", "archivist", "clockkeeper"].includes(id))
       ? Math.round(Math.sin(worldTime * (id==="actor"?3.1:2.4) + x * 0.015) * (id==="actor"?2:1)) : 0;
   const sprite = makePixelCharacter(id, frame);
-  const height = isPlayer ? 160 : 136;
+  const height = isPlayer ? 116 : 136;
   const width = height * (sprite.width / sprite.height);
   ctx.fillStyle = "rgba(0,0,0,.32)";
   ctx.fillRect(Math.round(x - width * .23), Math.round(y - 3), Math.round(width * .46), 3);
@@ -1557,6 +1559,9 @@ function interact(object) {
       if (!flags.lantern) {
         startDialog([
           "ELIAS: Ah. There you are. I was beginning to suspect the station had invented you to keep me company.",
+          "ELIAS: You're a child. You really shouldn't have to wander through a place like this alone.",
+          "HERO: I'm not helpless. I can look after myself.",
+          "ELIAS: I don't doubt that. Being brave and being safe are, unfortunately, two very different things.",
           "ELIAS: Don't look so alarmed. If I were a ghost, I would be considerably better dressed.",
           "ELIAS: Elias. Once the keeper of this platform, its clocks, its lost property, and—on particularly miserable evenings—its stray cats.",
           "ELIAS: You have no light. That is a problem. In Vespera, darkness is not an absence. It is a rather ambitious tenant. It moves in, rearranges the furniture, and starts answering questions nobody asked.",
@@ -2639,7 +2644,7 @@ const introScenes = [
   { title:"THEN CAME THE STILL NIGHT", lines:["One night, the clocks stopped.","The stars grew dim. And memories began","to vanish from the people who carried them."] },
   { title:"THE EMPTYING CITY", lines:["Some forgot the faces they loved.","Others forgot why they were afraid.","Soon, even Vespera forgot its own name."] },
   { title:"THE KEEPER OF THE LAST LIGHT", lines:["Elias, the lamplighter, still remembers.","He has guarded the city's fading memories","longer than anyone should have to."] },
-  { title:"A GIRL OUT OF PLACE", lines:["Then a stranger arrived: a girl with","a cracked ticket, unanswered questions,","and a past that may not be what it seems."] },
+  { title:"A CHILD OUT OF PLACE", lines:["Then a child arrived: a small girl with","a cracked ticket, unanswered questions,","and a past that may not be what it seems."] },
   { title:"FRAGMENTS IN THE DARK", lines:["Across Vespera, lost memories have taken","strange shapes. Some will test her. Some","may help her. None should be trusted blindly."] },
   { title:"WHAT MUST BE FOUND", lines:["To reach the heart of the Still Night,","she must recover what was lost, face","the truth, and decide what deserves saving."] },
   { title:"THE LIGHT IS NOT THE ANSWER", lines:["The darkness is not the only danger.","And remembering is not always kind.","Some truths change everything."] }
@@ -2658,7 +2663,7 @@ function drawIntro() {
   if(scene===0||scene===1){ctx.fillStyle="rgba(255,199,112,.12)";ctx.beginPath();ctx.arc(400,270,115+Math.sin(t)*5,0,Math.PI*2);ctx.fill();for(let i=0;i<5;i++){ctx.fillStyle="#e9c987";ctx.fillRect(300+i*48,245+(i%2)*18,18,24);ctx.fillStyle="#fff0bd";ctx.fillRect(306+i*48,251+(i%2)*18,6,6);}}
   else if(scene===2||scene===3||scene===8){ctx.strokeStyle="#a5a0ad";ctx.lineWidth=8;ctx.beginPath();ctx.arc(400,260,92,0,Math.PI*2);ctx.stroke();ctx.strokeStyle="#e0c58f";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(400,260);ctx.lineTo(400,195);ctx.moveTo(400,260);ctx.lineTo(350,285);ctx.stroke();ctx.fillStyle="#d7c6a0";ctx.font="bold 17px monospace";ctx.textAlign="center";ctx.fillText("12 : 00",400,390);if(scene===3||scene===8){ctx.globalAlpha=.18;ctx.fillStyle="#05050a";ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;}}
   else if(scene===4){const glow=ctx.createRadialGradient(590,310,4,590,310,190);glow.addColorStop(0,"rgba(255,188,91,.34)");glow.addColorStop(1,"rgba(255,188,91,0)");ctx.fillStyle=glow;ctx.fillRect(390,110,410,400);const elias=makePixelCharacter("elias",Math.floor(t*2)%2);ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(elias,510,190+Math.sin(t*2)*2,175,265);ctx.restore();}
-  else if(scene===5||scene===7){ctx.fillStyle="#30243a";ctx.fillRect(315,300,58,112);ctx.fillRect(323,270,42,38);ctx.fillStyle="#704b47";ctx.fillRect(319,266,48,30);ctx.fillRect(310,278,12,31);ctx.fillRect(362,278,12,31);ctx.fillStyle="#b58a78";ctx.fillRect(327,276,34,25);ctx.fillStyle="#6e3c70";ctx.fillRect(315,310,58,75);ctx.fillStyle="#292033";ctx.fillRect(321,382,18,48);ctx.fillRect(350,382,18,48);ctx.fillStyle="#c6a6d7";ctx.fillRect(338,318,7,9);}
+  else if(scene===5||scene===7){const sway=Math.sin(t*2.2)*3;ctx.fillStyle="rgba(0,0,0,.38)";ctx.beginPath();ctx.ellipse(345,432,27,6,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#30243a";ctx.fillRect(326+sway,344,38,61);ctx.fillStyle="#704b47";ctx.fillRect(324+sway,307,42,42);ctx.fillRect(320+sway,315,9,38);ctx.fillRect(362+sway,315,9,38);ctx.fillStyle="#b58a78";ctx.fillRect(331+sway,316,28,29);ctx.fillStyle="#70452f";ctx.fillRect(326+sway,304,37,8);ctx.fillRect(322+sway,312,8,31);ctx.fillRect(361+sway,312,8,31);ctx.fillStyle="#8050a8";ctx.fillRect(326+sway,350,38,47);ctx.fillStyle="#c99be8";ctx.fillRect(334+sway,355,4,10);ctx.fillRect(351+sway,355,4,10);ctx.fillStyle="#292033";ctx.fillRect(331+sway,397,12,31);ctx.fillRect(348+sway,397,12,31);ctx.fillStyle="#211d2b";ctx.fillRect(328+sway,426,17,5);ctx.fillRect(345+sway,426,18,5);}
   else {for(let i=0;i<7;i++){const x=130+i*86,y=270+Math.sin(t*1.4+i)*35;ctx.globalAlpha=.3+.5*Math.abs(Math.sin(t+i));ctx.fillStyle=i%2?"#a9b5d5":"#e7c78c";ctx.fillRect(x,y,18,18);ctx.fillRect(x+5,y-7,8,7);}ctx.globalAlpha=1;}
   ctx.fillStyle="#05060c";ctx.fillRect(0,0,W,58);ctx.fillRect(0,542,W,58);ctx.textAlign="center";ctx.globalAlpha=fade;
   ctx.fillStyle="#d8bd87";ctx.font="bold 13px monospace";ctx.fillText("THE LANTERN IN THE DARK  ·  VESPERA",400,91);
