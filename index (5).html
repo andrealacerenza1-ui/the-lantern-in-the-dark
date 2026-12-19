@@ -82,7 +82,8 @@ const rooms = [
 
 const player = { x: 100, y: 450, speed: 190, hp: 40, maxHp: 40, level: 1, xp: 0, coins: 0 };
 let room = 0;
-let state = "title";
+let state = "loading";
+let loadingAge = 0;
 let previousState = "world";
 let dialogReturnState = "world";
 let dialog = null;
@@ -2428,6 +2429,89 @@ function loadGame() {
   } catch (error) { return false; }
 }
 
+/* ------------------------- LOADING SCREEN ------------------------- */
+function drawLoading() {
+  const t = loadingAge;
+  const progress = Math.min(1, t / 3.4);
+  const sky = ctx.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, "#090d1d");
+  sky.addColorStop(.58, "#20243b");
+  sky.addColorStop(1, "#090b15");
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+
+  // Distant stars and a quiet, forgotten railway.
+  for (let i = 0; i < 58; i++) {
+    const x = (i * 137 + 29) % W;
+    const y = (i * 71 + 17) % 310;
+    const blink = .22 + .48 * (.5 + .5 * Math.sin(t * 2.1 + i * 1.7));
+    ctx.globalAlpha = blink;
+    ctx.fillStyle = i % 6 === 0 ? "#f8d99a" : "#b9c5dc";
+    ctx.fillRect(x, y, i % 9 === 0 ? 3 : 2, i % 9 === 0 ? 3 : 2);
+  }
+  ctx.globalAlpha = 1;
+
+  ctx.fillStyle = "#111729";
+  for (let i = 0; i < 14; i++) {
+    const x = i * 62 - 8, h = 42 + (i * 31 % 88);
+    ctx.fillRect(x, 365 - h, 48, h + 100);
+    ctx.fillStyle = "#a77d55";
+    for (let wy = 0; wy < 3; wy++) if ((i + wy) % 3 === 0) ctx.fillRect(x + 13, 385 - h + wy * 20, 4, 6);
+    ctx.fillStyle = "#111729";
+  }
+  ctx.fillStyle = "#24263a"; ctx.fillRect(0, 390, W, 210);
+  ctx.strokeStyle = "#65586a"; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(0, 475); ctx.lineTo(W, 475); ctx.stroke();
+  ctx.strokeStyle = "#817181"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(0, 548); ctx.lineTo(W, 548); ctx.moveTo(0, 587); ctx.lineTo(W, 587); ctx.stroke();
+  for (let i = 0; i < 12; i++) {
+    const y = 482 + i * i * .72;
+    ctx.strokeStyle = "rgba(190,164,139,.24)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(260 - i * 23, y); ctx.lineTo(540 + i * 23, y); ctx.stroke();
+  }
+
+  // Elias waits beneath the station clock, surrounded by his own warm light.
+  const pulse = .13 + .08 * Math.sin(t * 3.2);
+  const glow = ctx.createRadialGradient(590, 330, 4, 590, 330, 215);
+  glow.addColorStop(0, "rgba(255,190,91," + pulse + ")");
+  glow.addColorStop(1, "rgba(255,170,70,0)");
+  ctx.fillStyle = glow; ctx.fillRect(365, 110, 435, 440);
+  const elias = makePixelCharacter("elias", Math.floor(t * 2.2) % 2);
+  ctx.save(); ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(elias, 505, 195 + Math.sin(t * 2) * 2, 190, 285);
+  ctx.restore();
+
+  // A slow stream of drifting embers.
+  for (let i = 0; i < 22; i++) {
+    const x = 455 + ((i * 47 + t * (13 + i % 5) * 2.2) % 325);
+    const y = 205 + ((i * 59 - t * 24) % 300 + 300) % 300;
+    ctx.globalAlpha = .25 + .55 * (.5 + .5 * Math.sin(t * 2.4 + i));
+    ctx.fillStyle = i % 3 ? "#f1c778" : "#fff0c4";
+    ctx.fillRect(x, y, 2, 3);
+  }
+  ctx.globalAlpha = 1;
+
+  ctx.textAlign = "center";
+  ctx.shadowColor = "rgba(0,0,0,.7)"; ctx.shadowBlur = 12;
+  ctx.fillStyle = "#d9bd83"; ctx.font = "bold 13px monospace";
+  ctx.fillText("VESPERA RAILWAY", 400, 115);
+  ctx.fillStyle = "#fff0cf"; ctx.font = "bold 34px Georgia";
+  ctx.fillText("THE LAST LIGHT IS WAKING", 400, 160);
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = "#c9c1c5"; ctx.font = "italic 16px Georgia";
+  ctx.fillText("Somewhere, a memory is finding its way home.", 400, 190);
+
+  ctx.fillStyle = "rgba(5,8,18,.78)"; ctx.fillRect(245, 505, 310, 54);
+  ctx.strokeStyle = "rgba(190,158,105,.65)"; ctx.lineWidth = 1; ctx.strokeRect(245, 505, 310, 54);
+  ctx.fillStyle = "#d8c49c"; ctx.font = "11px monospace";
+  const messages = ["WAKING THE STATION...", "GATHERING LOST MEMORIES...", "LIGHTING THE LANTERN..."];
+  ctx.fillText(messages[Math.min(2, Math.floor(progress * 3))], 400, 524);
+  ctx.fillStyle = "#282b3c"; ctx.fillRect(275, 535, 250, 7);
+  ctx.fillStyle = "#e3b86e"; ctx.fillRect(275, 535, 250 * progress, 7);
+  ctx.fillStyle = "#aaa4ad"; ctx.font = "10px monospace";
+  ctx.fillText("PLEASE WAIT", 400, 575);
+  ctx.textAlign = "left";
+}
+
 /* -------------------------- TITLE -------------------------- */
 function drawTitle() {
   // A new illustrated title screen: a forgotten railway at blue hour.
@@ -2582,7 +2666,11 @@ function worldUpdate(dt) {
 }
 function update(dt) {
   if (state !== "pause") worldTime += dt;
-  if (state === "world") worldUpdate(dt);
+  if (state === "loading") {
+    loadingAge += dt;
+    if (loadingAge >= 3.4) { state = "title"; loadingAge = 3.4; }
+  }
+  else if (state === "world") worldUpdate(dt);
   else if (state === "cutscene") {
     if (cutscene) cutscene.age += dt;
     if (pressed("escape")) finishCutscene();
@@ -2675,7 +2763,8 @@ function drawGameOver() {
 }
 
 function render() {
-  if (state === "title") drawTitle();
+  if (state === "loading") drawLoading();
+  else if (state === "title") drawTitle();
   else if (state === "world") drawWorld();
   else if (state === "cutscene") drawCutscene();
   else if (state === "dialog") drawDialog();
