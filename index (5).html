@@ -2707,15 +2707,15 @@ function drawLoading() {
 
 /* ---------------------- CINEMATIC INTRO ---------------------- */
 const introScenes = [
-  { title:"BEFORE THE SILENCE", lines:["There was a city called Vespera,","where every light held a story.","And every story belonged to someone."] },
-  { title:"A WORLD MADE OF MEMORIES", lines:["Memories were more than the past.","They were the things that made people real:","a name, a promise, a voice, a home."] },
-  { title:"THEN CAME THE STILL NIGHT", lines:["One night, the clocks stopped.","The stars grew dim. And memories began","to vanish from the people who carried them."] },
-  { title:"THE EMPTYING CITY", lines:["Some forgot the faces they loved.","Others forgot why they were afraid.","Soon, even Vespera forgot its own name."] },
-  { title:"THE KEEPER OF THE LAST LIGHT", lines:["Elias, the lamplighter, still remembers.","He has guarded the city's fading memories","longer than anyone should have to."] },
-  { title:"A CHILD OUT OF PLACE", lines:["Then a child arrived: a small girl with","a cracked ticket, unanswered questions,","and a past that may not be what it seems."] },
-  { title:"FRAGMENTS IN THE DARK", lines:["Across Vespera, lost memories have taken","strange shapes. Some will test her. Some","may help her. None should be trusted blindly."] },
-  { title:"WHAT MUST BE FOUND", lines:["To reach the heart of the Still Night,","she must recover what was lost, face","the truth, and decide what deserves saving."] },
-  { title:"THE LIGHT IS NOT THE ANSWER", lines:["The darkness is not the only danger.","And remembering is not always kind.","Some truths change everything."] }
+  {lines:["Before the clocks forgot how to move,","Vespera was a city that knew how to sing."]},
+  {lines:["Every window held a little life.","Every light meant someone was waiting for someone."]},
+  {lines:["Then, one night, the last clock struck twelve.","And something in the dark answered."]},
+  {lines:["People woke with names missing from their hearts.","Some could remember a face... but not why they loved it."]},
+  {lines:["Elias kept lighting the lamps.","One by one. Even when nobody remembered to thank him."]},
+  {lines:["And then, on an empty platform,","a little girl stepped off a train that was no longer there."]},
+  {lines:["She was small. She was lost.","And she was trying very hard not to look afraid."]},
+  {lines:["Elias had seen the city forget a thousand things.","He had never seen it bring someone back."]},
+  {lines:["The girl took one step toward the last light.","The night held its breath. So did he."]}
 ];
 function stopNarration() {
   try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch(error) {}
@@ -2728,7 +2728,7 @@ function speakIntroScene(index) {
   try {
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(scene.lines.join(" "));
-    utterance.lang = "en-GB"; utterance.rate = 0.84; utterance.pitch = 0.88; utterance.volume = 0.9;
+    utterance.lang = "en-GB"; utterance.rate = 0.79; utterance.pitch = 0.84; utterance.volume = 0.92;
     const voices = window.speechSynthesis.getVoices();
     const english = voices.find(v => /^en-GB/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang));
     if (english) utterance.voice = english;
@@ -2743,28 +2743,168 @@ function toggleNarrator() {
   notify("Narrator " + (narratorEnabled ? "ON" : "OFF"));
 }
 function drawIntro() {
-  const t=introAge, scene=Math.min(introScenes.length-1,Math.floor(t/8)), local=(t%8)/8;
-  const data=introScenes[scene], fade=Math.min(1,local*3,(1-local)*3);
+  const t=introAge, scene=Math.min(8,Math.floor(t/8)), local=(t%8)/8;
+  const ease=v=>v*v*(3-2*v);
+  const fadeIn=ease(Math.min(1,local*3.2));
+  const fadeOut=ease(Math.min(1,(1-local)*3.2));
+  const fade=fadeIn*fadeOut;
+  const drawSprite=(id,x,y,w,h,frame=0,alpha=1)=>{
+    const sprite=makePixelCharacter(id,frame);
+    ctx.save();ctx.globalAlpha=alpha;ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(sprite,Math.round(x-w/2),Math.round(y-h),Math.round(w),Math.round(h));ctx.restore();
+  };
+  const glow=(x,y,r,color,alpha)=>{
+    const g=ctx.createRadialGradient(x,y,2,x,y,r);g.addColorStop(0,color.replace("ALPHA",String(alpha)));g.addColorStop(1,color.replace("ALPHA","0"));
+    ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);
+  };
+  const city=(shift,lit)=>{
+    ctx.fillStyle="#101522";
+    for(let i=0;i<18;i++){
+      const x=((i*58-shift*0.32)%1120+1120)%1120-160,h=75+(i*37%112);
+      ctx.fillRect(x,365-h,49,h+115);
+      ctx.fillStyle=lit&&((i*3)%5!==0)?"rgba(238,190,119,.75)":"rgba(91,100,124,.35)";
+      for(let wy=0;wy<3;wy++)for(let wx=0;wx<2;wx++)if((i+wx+wy)%3!==0)ctx.fillRect(x+10+wx*19,382-h+wy*24,6,9);
+      ctx.fillStyle="#101522";
+    }
+    ctx.fillStyle="#080d17";ctx.fillRect(0,365,W,235);
+  };
+  const rails=()=>{
+    ctx.strokeStyle="rgba(170,165,157,.55)";ctx.lineWidth=4;
+    ctx.beginPath();ctx.moveTo(0,492);ctx.lineTo(W,492);ctx.moveTo(0,565);ctx.lineTo(W,565);ctx.stroke();
+    ctx.strokeStyle="rgba(170,165,157,.24)";ctx.lineWidth=2;
+    for(let i=0;i<14;i++){const y=495+i*i*.62;ctx.beginPath();ctx.moveTo(270-i*23,y);ctx.lineTo(530+i*23,y);ctx.stroke();}
+  };
+  const vignette=()=>{
+    const v=ctx.createRadialGradient(400,285,130,400,285,510);
+    v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(0,0,0,.68)");
+    ctx.fillStyle=v;ctx.fillRect(0,0,W,H);
+  };
+  // Cinematic scenes are composed as moving shots, not title cards.
   const sky=ctx.createLinearGradient(0,0,0,H);
-  sky.addColorStop(0,scene<3?"#10172b":scene<6?"#211b32":"#090b18");sky.addColorStop(1,"#080a13");
+  const palettes=[
+    ["#17263b","#d28b68","#20243a"],["#26354a","#e3aa78","#29283a"],
+    ["#101a2d","#59445b","#080d19"],["#090f20","#25243b","#070a13"],
+    ["#111827","#4a3540","#0a1019"],["#172033","#536071","#111724"],
+    ["#101725","#343044","#080d17"],["#111827","#3b3546","#080c16"],
+    ["#080e1a","#1b2032","#050810"]
+  ][scene];
+  sky.addColorStop(0,palettes[0]);sky.addColorStop(.58,palettes[1]);sky.addColorStop(1,palettes[2]);
   ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
-  for(let i=0;i<76;i++){const x=(i*149+Math.sin(t*.12+i)*18+W-(t*5+i*13)%W)%W,y=(i*83+19)%365;ctx.globalAlpha=.18+.5*(.5+.5*Math.sin(t*1.3+i));ctx.fillStyle=i%7===0?"#f2c77f":"#b9c9e8";ctx.fillRect(x,y,i%9===0?3:2,i%9===0?3:2);}
-  ctx.globalAlpha=1;ctx.fillStyle="#15182a";
-  for(let i=0;i<16;i++){const x=i*55-10,h=45+(i*29%95);ctx.fillRect(x,390-h,44,h+100);ctx.fillStyle=scene<3?"#c59a62":"#705d70";if((i+scene)%3===0)ctx.fillRect(x+12,365-h,5,8);ctx.fillStyle="#15182a";}
-  ctx.fillStyle="#242337";ctx.fillRect(0,405,W,195);ctx.strokeStyle="#63576a";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(0,486);ctx.lineTo(W,486);ctx.moveTo(0,555);ctx.lineTo(W,555);ctx.stroke();
-  for(let i=0;i<13;i++){const y=492+i*i*.62;ctx.strokeStyle="rgba(190,164,139,.22)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(270-i*23,y);ctx.lineTo(530+i*23,y);ctx.stroke();}
-  if(scene===0||scene===1){ctx.fillStyle="rgba(255,199,112,.12)";ctx.beginPath();ctx.arc(400,270,115+Math.sin(t)*5,0,Math.PI*2);ctx.fill();for(let i=0;i<5;i++){ctx.fillStyle="#e9c987";ctx.fillRect(300+i*48,245+(i%2)*18,18,24);ctx.fillStyle="#fff0bd";ctx.fillRect(306+i*48,251+(i%2)*18,6,6);}}
-  else if(scene===2||scene===3||scene===8){ctx.strokeStyle="#a5a0ad";ctx.lineWidth=8;ctx.beginPath();ctx.arc(400,260,92,0,Math.PI*2);ctx.stroke();ctx.strokeStyle="#e0c58f";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(400,260);ctx.lineTo(400,195);ctx.moveTo(400,260);ctx.lineTo(350,285);ctx.stroke();ctx.fillStyle="#d7c6a0";ctx.font="bold 17px monospace";ctx.textAlign="center";ctx.fillText("12 : 00",400,390);if(scene===3||scene===8){ctx.globalAlpha=.18;ctx.fillStyle="#05050a";ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;}}
-  else if(scene===4){const glow=ctx.createRadialGradient(590,310,4,590,310,190);glow.addColorStop(0,"rgba(255,188,91,.34)");glow.addColorStop(1,"rgba(255,188,91,0)");ctx.fillStyle=glow;ctx.fillRect(390,110,410,400);const elias=makePixelCharacter("elias",Math.floor(t*2)%2);ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(elias,510,190+Math.sin(t*2)*2,175,265);ctx.restore();}
-  else if(scene===5||scene===7){const sway=Math.sin(t*2.2)*3;ctx.fillStyle="rgba(0,0,0,.38)";ctx.beginPath();ctx.ellipse(345,432,27,6,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#30243a";ctx.fillRect(326+sway,344,38,61);ctx.fillStyle="#704b47";ctx.fillRect(324+sway,307,42,42);ctx.fillRect(320+sway,315,9,38);ctx.fillRect(362+sway,315,9,38);ctx.fillStyle="#b58a78";ctx.fillRect(331+sway,316,28,29);ctx.fillStyle="#70452f";ctx.fillRect(326+sway,304,37,8);ctx.fillRect(322+sway,312,8,31);ctx.fillRect(361+sway,312,8,31);ctx.fillStyle="#8050a8";ctx.fillRect(326+sway,350,38,47);ctx.fillStyle="#c99be8";ctx.fillRect(334+sway,355,4,10);ctx.fillRect(351+sway,355,4,10);ctx.fillStyle="#292033";ctx.fillRect(331+sway,397,12,31);ctx.fillRect(348+sway,397,12,31);ctx.fillStyle="#211d2b";ctx.fillRect(328+sway,426,17,5);ctx.fillRect(345+sway,426,18,5);}
-  else {for(let i=0;i<7;i++){const x=130+i*86,y=270+Math.sin(t*1.4+i)*35;ctx.globalAlpha=.3+.5*Math.abs(Math.sin(t+i));ctx.fillStyle=i%2?"#a9b5d5":"#e7c78c";ctx.fillRect(x,y,18,18);ctx.fillRect(x+5,y-7,8,7);}ctx.globalAlpha=1;}
-  ctx.fillStyle="#05060c";ctx.fillRect(0,0,W,58);ctx.fillRect(0,542,W,58);ctx.textAlign="center";ctx.globalAlpha=fade;
-  ctx.fillStyle="#d8bd87";ctx.font="bold 13px monospace";ctx.fillText("THE LANTERN IN THE DARK  ·  VESPERA",400,91);
-  ctx.fillStyle="#fff0d0";ctx.font="bold 29px Georgia";ctx.fillText(data.title,400,137);
-  ctx.fillStyle="#e2dce0";ctx.font="italic 19px Georgia";data.lines.forEach((line,i)=>ctx.fillText(line,400,452+i*27));
-  ctx.globalAlpha=1;ctx.fillStyle="rgba(220,210,190,.18)";ctx.fillRect(240,520,320,2);ctx.fillStyle="#d6b879";ctx.fillRect(240,520,320*Math.min(1,t/72),2);
-  ctx.fillStyle="#a8a0a9";ctx.font="11px monospace";ctx.fillText(t<60?"THE STORY IS UNFOLDING...":"PRESS Z TO CONTINUE",400,565);
-  ctx.fillStyle="#c8b98f";ctx.font="10px monospace";ctx.fillText("V  NARRATOR "+(narratorEnabled?"ON":"OFF")+"     M  MUSIC "+(musicEnabled?"ON":"OFF"),400,585);ctx.textAlign="left";
+  // Distant stars and drifting atmospheric particles.
+  for(let i=0;i<88;i++){
+    const x=(i*149+Math.sin(t*.12+i)*18+W-(t*(scene<2?1.8:5)+i*13)%W)%W;
+    const y=(i*83+19)%370;
+    ctx.globalAlpha=.12+.42*(.5+.5*Math.sin(t*1.15+i));
+    ctx.fillStyle=i%8===0?"#ffe0a2":"#b9c9e8";
+    ctx.fillRect(x,y,i%9===0?3:2,i%9===0?3:2);
+  }
+  ctx.globalAlpha=1;
+  if(scene===0){
+    // Establishing shot: warm Vespera, windows alive, a train gliding through.
+    city(t*17,true);
+    ctx.fillStyle="#283044";ctx.fillRect(0,355,W,14);
+    for(let i=0;i<6;i++){const x=((i*170-t*28)%1100+1100)%1100-130;ctx.fillStyle="#252b3a";ctx.fillRect(x,290,145,72);ctx.fillStyle="#f6ca83";ctx.fillRect(x+15,306,25,30);ctx.fillRect(x+57,306,25,30);ctx.fillRect(x+99,306,25,30);}
+    ctx.fillStyle="rgba(255,195,121,.12)";ctx.fillRect(0,390,W,210);
+    glow(410,290,230,"rgba(255,186,112,ALPHA)",.18);
+  }else if(scene===1){
+    // A close, human moment: a little home seen through a rain-streaked window.
+    ctx.fillStyle="#171b2a";ctx.fillRect(70,80,660,390);
+    ctx.strokeStyle="#786a66";ctx.lineWidth=12;ctx.strokeRect(90,95,620,330);
+    ctx.strokeStyle="rgba(204,190,171,.55)";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(400,100);ctx.lineTo(400,420);ctx.moveTo(95,260);ctx.lineTo(705,260);ctx.stroke();
+    ctx.fillStyle="#e9b77d";ctx.fillRect(115,120,270,130);ctx.fillRect(415,120,270,130);
+    ctx.fillStyle="#242538";ctx.fillRect(115,250,570,170);
+    glow(400,270,250,"rgba(255,188,119,ALPHA)",.2);
+    // Two distant silhouettes sharing a quiet moment, intentionally anonymous.
+    drawSprite("hero",360,405,70,106,0,.8);
+    ctx.fillStyle="#463b4a";ctx.fillRect(421,326,36,77);ctx.fillStyle="#b58a78";ctx.fillRect(425,306,28,28);ctx.fillStyle="#292334";ctx.fillRect(422,300,33,12);
+    ctx.fillStyle="rgba(20,25,38,.22)";for(let i=0;i<18;i++){const x=105+i*34;ctx.fillRect(x,105,2,315);}
+  }else if(scene===2){
+    // The clock stops. The warm city drains of colour as a ring of darkness spreads.
+    city(t*4,false);
+    glow(400,240,190,"rgba(197,161,132,ALPHA)",.1*(1-local));
+    ctx.fillStyle="#101522";ctx.beginPath();ctx.arc(400,226,125,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle="#a9a4a0";ctx.lineWidth=9;ctx.beginPath();ctx.arc(400,226,112,0,Math.PI*2);ctx.stroke();
+    for(let i=0;i<12;i++){const a=i*Math.PI/6-Math.PI/2;ctx.fillStyle="#c8b99a";ctx.fillRect(397+Math.cos(a)*94,223+Math.sin(a)*94,6,10);}
+    ctx.save();ctx.translate(400,226);ctx.rotate(.08);
+    ctx.strokeStyle="#e0cba3";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-78);ctx.moveTo(0,0);ctx.lineTo(0,62);ctx.stroke();ctx.restore();
+    const ring=35+local*470;ctx.strokeStyle="rgba(12,13,28,"+(.2+local*.55)+")";ctx.lineWidth=22;ctx.beginPath();ctx.arc(400,226,ring,0,Math.PI*2);ctx.stroke();
+  }else if(scene===3){
+    // The city after the silence: abandoned street, a family portrait losing its faces.
+    city(t*2,false);
+    ctx.fillStyle="#252437";ctx.fillRect(0,405,W,195);
+    ctx.fillStyle="#9c8d7a";ctx.fillRect(310,180,180,130);ctx.fillStyle="#ded0b4";ctx.fillRect(320,190,160,110);
+    ctx.fillStyle="#706578";ctx.fillRect(335,207,36,75);ctx.fillRect(380,207,36,75);ctx.fillRect(425,207,36,75);
+    ctx.fillStyle="#b4a7a0";ctx.fillRect(342,214,22,22);ctx.fillRect(387,214,22,22);ctx.fillRect(432,214,22,22);
+    ctx.fillStyle="#ded0b4";ctx.fillRect(345,243,16,30);ctx.fillRect(390,243,16,30);ctx.fillRect(435,243,16,30);
+    ctx.globalAlpha=.35+local*.5;ctx.fillStyle="#0a0c17";ctx.fillRect(330,202,140,82);ctx.globalAlpha=1;
+    for(let i=0;i<16;i++){const x=280+Math.sin(t+i*2)*120,y=190+i*12;ctx.fillStyle="rgba(170,178,205,.18)";ctx.fillRect(x,y,3,3);}
+    ctx.fillStyle="#111522";ctx.fillRect(0,470,W,130);
+  }else if(scene===4){
+    // Elias alone on his rounds, carrying a small stubborn light.
+    city(t*5,false);
+    ctx.fillStyle="#191d2b";ctx.fillRect(0,410,W,190);
+    for(let x=95;x<760;x+=170){ctx.fillStyle="#383344";ctx.fillRect(x,175,12,270);ctx.fillStyle="#8b7557";ctx.fillRect(x-18,165,48,9);glow(x+6,195,75,"rgba(255,188,96,ALPHA)",.12);}
+    const lantern=makePixelCharacter("elias",Math.floor(t*2)%2);
+    glow(548,330,225,"rgba(255,174,79,ALPHA)",.35);
+    ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(lantern,470,180+Math.sin(t*1.5)*2,145,265);ctx.restore();
+    ctx.fillStyle="rgba(7,10,18,.45)";ctx.fillRect(0,430,W,170);
+  }else if(scene===5){
+    // Arrival: a train dissolves into fog, leaving the child on the platform.
+    ctx.fillStyle="#111a28";ctx.fillRect(0,330,W,270);city(t*10,false);
+    const trainX=90-local*430;
+    ctx.fillStyle="#202838";ctx.fillRect(trainX,260,420,130);
+    ctx.fillStyle="#68717a";ctx.fillRect(trainX+12,275,390,8);
+    for(let i=0;i<5;i++){ctx.fillStyle="rgba(222,194,143,.55)";ctx.fillRect(trainX+32+i*75,295,44,55);}
+    ctx.globalAlpha=.4*(1-local);ctx.fillStyle="#a8b5c2";ctx.fillRect(0,260,W,145);ctx.globalAlpha=1;
+    ctx.fillStyle="#202437";ctx.fillRect(0,420,W,180);rails();
+    const ticketY=385+Math.sin(t*2)*4;
+    ctx.save();ctx.translate(350+Math.sin(t*1.3)*20,ticketY);ctx.rotate(-.16+Math.sin(t)*.04);
+    ctx.fillStyle="#e2d2ad";ctx.fillRect(-18,-28,36,56);ctx.fillStyle="#756b59";ctx.font="8px monospace";ctx.textAlign="center";ctx.fillText("VESPERA",0,3);ctx.restore();
+    if(local>.35)drawSprite("hero",400,510,76,122,Math.floor(t*1.5)%2,Math.min(1,(local-.35)*4));
+  }else if(scene===6){
+    // Close shot: the child tries to be brave; her small hand grips the ticket.
+    ctx.fillStyle="#0d1422";ctx.fillRect(0,0,W,H);
+    glow(400,330,270,"rgba(185,151,131,ALPHA)",.12);
+    drawSprite("hero",400,480,150,240,Math.floor(t*1.1)%2,.95);
+    ctx.save();ctx.translate(450,385);ctx.rotate(-.22+Math.sin(t*1.4)*.03);
+    ctx.fillStyle="#dfcfaa";ctx.fillRect(-19,-29,38,58);ctx.strokeStyle="#8e8067";ctx.lineWidth=2;ctx.strokeRect(-19,-29,38,58);ctx.restore();
+    // Rain catches the light in front of the lens.
+    for(let i=0;i<42;i++){const x=(i*67+t*18)%800,y=(i*41+t*85)%600;ctx.strokeStyle="rgba(181,199,218,.22)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-5,y+15);ctx.stroke();}
+  }else if(scene===7){
+    // Elias lowers himself to the child's height; two silhouettes meet in the lantern glow.
+    ctx.fillStyle="#0c1320";ctx.fillRect(0,0,W,H);city(t*1,false);
+    ctx.fillStyle="#161b29";ctx.fillRect(0,425,W,175);
+    glow(400,365,245,"rgba(255,183,91,ALPHA)",.34);
+    drawSprite("hero",325,510,90,145,Math.floor(t*1.3)%2,.98);
+    const e=makePixelCharacter("elias",Math.floor(t*1.3)%2);
+    ctx.save();ctx.translate(520,510);ctx.scale(-1,1);ctx.imageSmoothingEnabled=false;ctx.drawImage(e,-45,510-255,90,255);ctx.restore();
+    // A small lantern between them, the only warm point in the frame.
+    ctx.fillStyle="#6b4c37";ctx.fillRect(408,390,20,28);ctx.fillStyle="#ffdf91";ctx.fillRect(413,394,10,18);glow(418,404,95,"rgba(255,207,119,ALPHA)",.65);
+  }else{
+    // Final wide shot: the child and Elias face the dark city together.
+    ctx.fillStyle="#080d18";ctx.fillRect(0,0,W,H);city(t*1,false);
+    ctx.fillStyle="#121a29";ctx.fillRect(0,430,W,170);
+    glow(400,390,280,"rgba(255,177,89,ALPHA)",.22);
+    drawSprite("hero",360,520,82,132,0,1);
+    drawSprite("elias",465,520,105,190,0,1);
+    // Distant lights begin to return, one by one.
+    for(let i=0;i<7;i++){const a=(i*137+35)%760+20,y=220+(i*47)%150;ctx.globalAlpha=Math.max(0,(local-.25)*1.3);ctx.fillStyle="#f1ca8a";ctx.fillRect(a,y,3,3);}
+    ctx.globalAlpha=1;
+    if(local>.52){ctx.globalAlpha=Math.min(1,(local-.52)*3);ctx.textAlign="center";ctx.fillStyle="#f2e5c7";ctx.font="bold 27px Georgia";ctx.fillText("THE LANTERN IN THE DARK",400,150);ctx.fillStyle="#cbb98e";ctx.font="11px monospace";ctx.fillText("A STORY OF WHAT WE CARRY",400,176);ctx.globalAlpha=1;}
+  }
+  // Letterbox, subtle film grain, lens vignette and slow camera drift.
+  vignette();
+  ctx.fillStyle="#03050a";ctx.fillRect(0,0,W,35);ctx.fillRect(0,H-35,W,35);
+  ctx.globalAlpha=.08;for(let i=0;i<55;i++){const x=(i*137+t*9)%W,y=(i*71+t*17)%H;ctx.fillStyle="#f4e7ce";ctx.fillRect(x,y,1,1);}ctx.globalAlpha=1;
+  // Subtitles are restrained and sit inside the lower cinematic bar.
+  ctx.globalAlpha=fade;ctx.fillStyle="rgba(3,5,10,.78)";ctx.fillRect(75,485,650,74);
+  ctx.textAlign="center";ctx.fillStyle="#f0e7d5";ctx.font="italic 17px Georgia";
+  ctx.fillText(introScenes[scene].lines[0],400,515);
+  if(introScenes[scene].lines[1])ctx.fillText(introScenes[scene].lines[1],400,540);
+  ctx.globalAlpha=1;
+  if(t>59){ctx.textAlign="right";ctx.fillStyle="rgba(218,207,184,.7)";ctx.font="10px monospace";ctx.fillText("PRESS Z TO SKIP",755,579);ctx.textAlign="left";}
+  ctx.fillStyle="#c8b98f";ctx.font="10px monospace";ctx.fillText("V  NARRATOR "+(narratorEnabled?"ON":"OFF")+"   M  MUSIC "+(musicEnabled?"ON":"OFF"),18,579);
+  ctx.globalAlpha=1;ctx.textAlign="left";
 }
 
 /* -------------------------- TITLE -------------------------- */
