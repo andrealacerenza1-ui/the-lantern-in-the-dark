@@ -2610,12 +2610,19 @@ function drawDialog() {
   ctx.fillStyle = "rgba(0,0,0,.88)"; ctx.fillRect(22, 390, 756, 188);
   ctx.strokeStyle = "#ddd8bd"; ctx.lineWidth = 3; ctx.strokeRect(22, 390, 756, 188);
   ctx.fillStyle = "rgba(220,194,139,.10)"; ctx.fillRect(34, 402, 145, 162);
-  drawPortrait(dialog.portrait, 43, 415 + Math.sin(worldTime * 2.4) * 1.5, 125, 145);
   const pages = dialog.pagesByLine[dialog.index] || [[""]];
   const page = pages[dialog.page] || [""];
   const fullText = page.join("\n");
   const visibleLines = fullText.slice(0, Math.floor(dialog.reveal)).split("\n");
   const speaker = dialog.speakers[dialog.index] || "NARRATOR";
+  const portraitBySpeaker = {
+    ELIAS:"elias", MIRA:"mira", ARCHIVIST:"archivist", "THE ARCHIVIST":"archivist",
+    ACTOR:"actor", "THE ACTOR":"actor", CLOCKKEEPER:"clockkeeper", "THE CLOCKKEEPER":"clockkeeper",
+    WHISPER:"whisper", MURMUR:"murmur", ECHO:"echo", HERO:"hero",
+    "THE SHADOW":"shadow", "THE MASK":"mask", "THE CHOIR":"choir"
+  };
+  const portraitId = portraitBySpeaker[speaker] || dialog.portrait;
+  drawPortrait(portraitId, 43, 415 + Math.sin(worldTime * 2.4) * 1.5, 125, 145);
   const colours = {
     ELIAS:"#f1cb83", MIRA:"#e5a9c5", ARCHIVIST:"#c5b2df", "THE ARCHIVIST":"#c5b2df",
     ACTOR:"#e8a1a1", "THE ACTOR":"#e8a1a1", CLOCKKEEPER:"#d9c58d", "THE CLOCKKEEPER":"#d9c58d",
