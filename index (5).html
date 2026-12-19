@@ -1318,13 +1318,18 @@ function enterSecretRoom() {
 const puzzleData = {
   tide: {
     title: "THE TIDE DIAL",
-    clue: "Read the current: LOW, HIGH, HIGH, LOW, RISING, FALLING, LOW, HIGH.",
-    sequence: ["down", "up", "up", "down", "right", "left", "down", "up"], time: 32
+    type: "timing",
+    clue: "Catch five rising moon-tides. Press Z when the moving pearl enters the gold current.",
+    targets: [0.22, 0.72, 0.40, 0.84, 0.55],
+    time: 42
   },
   archive: {
     title: "THE ARCHIVE INDEX",
-    clue: "Ten marks remain: LEFT, DOWN, RIGHT, UP; then LEFT, UP, DOWN, RIGHT, DOWN, LEFT.",
-    sequence: ["left", "down", "right", "up", "left", "up", "down", "right", "down", "left"], time: 38
+    type: "sorting",
+    clue: "Restore the five records: Ash came before Key; Key before Bell; Bell before Echo; Crown was last.",
+    tiles: ["BELL", "CROWN", "KEY", "ASH", "ECHO"],
+    solution: ["ASH", "KEY", "BELL", "ECHO", "CROWN"],
+    time: 55
   },
   stage: {
     title: "THE HOLLOW PERFORMANCE",
@@ -1339,7 +1344,15 @@ const puzzleData = {
 };
 function startPuzzle(id) {
   const data = puzzleData[id];
-  puzzle = { id, title: data.title, clue: data.clue, sequence: [...data.sequence], index: 0, time: data.time, maxTime: data.time, flash: 0 };
+  puzzle = {
+    id, type: data.type || "sequence", title: data.title, clue: data.clue,
+    sequence: data.sequence ? [...data.sequence] : [],
+    index: 0, time: data.time, maxTime: data.time, flash: 0,
+    phase: 0, targets: data.targets ? [...data.targets] : [],
+    tiles: data.tiles ? [...data.tiles] : [],
+    solution: data.solution ? [...data.solution] : [],
+    cursor: 0, selected: null
+  };
   state = "puzzle";
 }
 function completePuzzle() {
@@ -1379,6 +1392,49 @@ function puzzleUpdate(dt) {
   puzzle.time -= dt;
   puzzle.flash = Math.max(0, puzzle.flash - dt);
   if (puzzle.time <= 0) { failPuzzle(); return; }
+
+  // Tide Dial: a moving pearl must be caught inside each changing current.
+  if (puzzle.type === "timing") {
+    puzzle.phase += dt * 2.15;
+    if (pressed("z", "enter", "space")) {
+      const pearl = (Math.sin(puzzle.phase) + 1) / 2;
+      const target = puzzle.targets[puzzle.index];
+      if (Math.abs(pearl - target) <= 0.105) {
+        puzzle.index++;
+        tone(470 + puzzle.index * 55, 0.1);
+        if (puzzle.index >= puzzle.targets.length) completePuzzle();
+      } else {
+        puzzle.time = Math.max(0, puzzle.time - 4);
+        puzzle.flash = 0.28;
+        tone(115, 0.18, "square");
+        notify("The current slipped away. Four seconds lost.");
+        if (puzzle.time <= 0) failPuzzle();
+      }
+    }
+    return;
+  }
+
+  // Archive Index: select two records to swap them into chronological order.
+  if (puzzle.type === "sorting") {
+    if (pressed("arrowleft", "a")) puzzle.cursor = (puzzle.cursor + puzzle.tiles.length - 1) % puzzle.tiles.length;
+    else if (pressed("arrowright", "d")) puzzle.cursor = (puzzle.cursor + 1) % puzzle.tiles.length;
+    if (pressed("z", "enter", "space")) {
+      if (puzzle.selected === null) {
+        puzzle.selected = puzzle.cursor;
+        tone(360, 0.07);
+      } else if (puzzle.selected === puzzle.cursor) {
+        puzzle.selected = null;
+      } else {
+        const a = puzzle.selected, b = puzzle.cursor;
+        [puzzle.tiles[a], puzzle.tiles[b]] = [puzzle.tiles[b], puzzle.tiles[a]];
+        puzzle.selected = null;
+        tone(520, 0.08);
+        if (puzzle.tiles.every((tile, index) => tile === puzzle.solution[index])) completePuzzle();
+      }
+    }
+    return;
+  }
+
   let input = null;
   if (pressed("arrowup", "w")) input = "up";
   else if (pressed("arrowdown", "s")) input = "down";
@@ -1400,16 +1456,55 @@ function drawPuzzle() {
   ctx.fillText(puzzle.title, 400, 140);
   ctx.fillStyle = "#ddd"; ctx.font = "17px Georgia";
   const clueLines = wrapTextFixed(puzzle.clue, 620, "17px Georgia");
-  clueLines.forEach((line, index) => ctx.fillText(line, 400, 190 + index * 25));
-  ctx.fillStyle = "#fff"; ctx.font = "20px Arial"; ctx.fillText("TIME: " + Math.ceil(puzzle.time) + "s", 400, 290);
-  ctx.fillStyle = "#282b3c"; ctx.fillRect(130, 320, 540, 18);
+  clueLines.forEach((line, index) => ctx.fillText(line, 400, 185 + index * 25));
+
+  if (puzzle.type === "timing") {
+    const x0 = 135, width = 530, y = 335;
+    ctx.fillStyle = "#252b3b"; ctx.fillRect(x0, y, width, 22);
+    puzzle.targets.forEach((target, index) => {
+      const tx = x0 + target * width;
+      ctx.fillStyle = index < puzzle.index ? "#86b99a" : "#b99b58";
+      ctx.fillRect(tx - 22, y - 8, 44, 38);
+    });
+    const pearl = (Math.sin(puzzle.phase) + 1) / 2;
+    ctx.fillStyle = "#f6e8c1"; ctx.beginPath();
+    ctx.arc(x0 + pearl * width, y + 11, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.font = "20px Arial";
+    ctx.fillText("CATCH THE GOLD CURRENT", 400, 295);
+    ctx.fillStyle = "#d8c99a"; ctx.font = "17px Arial";
+    ctx.fillText("TIDES CAUGHT: " + puzzle.index + " / " + puzzle.targets.length, 400, 415);
+    ctx.fillText("PRESS Z / ENTER WHEN THE PEARL IS ON A GOLD MARK", 400, 465);
+  } else if (puzzle.type === "sorting") {
+    const cardW = 112, gap = 12, startX = 400 - (cardW * puzzle.tiles.length + gap * (puzzle.tiles.length - 1)) / 2;
+    puzzle.tiles.forEach((tile, index) => {
+      const x = startX + index * (cardW + gap), selected = puzzle.selected === index, cursor = puzzle.cursor === index;
+      ctx.fillStyle = selected ? "#806c9d" : cursor ? "#615b48" : "#25283a";
+      ctx.fillRect(x, 310, cardW, 92);
+      ctx.strokeStyle = cursor ? "#f5d98d" : "#827b69"; ctx.lineWidth = cursor ? 4 : 2;
+      ctx.strokeRect(x, 310, cardW, 92);
+      ctx.fillStyle = "#f0dfb0"; ctx.font = "bold 17px Georgia";
+      ctx.fillText(tile, x + cardW / 2, 362);
+      ctx.fillStyle = "#a9a4a0"; ctx.font = "12px Arial";
+      ctx.fillText(String(index + 1), x + cardW / 2, 425);
+    });
+    ctx.fillStyle = "#fff"; ctx.font = "17px Arial";
+    ctx.fillText(puzzle.selected === null ? "Z: PICK UP A RECORD · ARROWS: MOVE" : "CHOOSE A SECOND RECORD TO SWAP", 400, 470);
+  } else {
+    ctx.fillStyle = "#fff"; ctx.font = "20px Arial"; ctx.fillText("TIME: " + Math.ceil(puzzle.time) + "s", 400, 290);
+    ctx.fillStyle = "#282b3c"; ctx.fillRect(130, 320, 540, 18);
+    ctx.fillStyle = puzzle.time < 10 ? "#d65b58" : "#d6bd78";
+    ctx.fillRect(130, 320, 540 * Math.max(0, puzzle.time / puzzle.maxTime), 18);
+    ctx.fillStyle = "#fff"; ctx.font = "17px Arial"; ctx.fillText("SEQUENCE PROGRESS", 400, 375);
+    ctx.fillStyle = "#d8c99a"; ctx.font = "26px Arial";
+    ctx.fillText(puzzle.sequence.map((step, index) => index < puzzle.index ? "●" : "○").join(" "), 400, 420);
+    ctx.fillStyle = "#aaa"; ctx.font = "14px Arial";
+    ctx.fillText("Use WASD or ARROW KEYS · ESC to pause", 400, 480);
+  }
+  ctx.fillStyle = "#fff"; ctx.font = "18px Arial";
+  ctx.fillText("TIME: " + Math.ceil(puzzle.time) + "s", 400, 250);
+  ctx.fillStyle = "#282b3c"; ctx.fillRect(130, 265, 540, 12);
   ctx.fillStyle = puzzle.time < 10 ? "#d65b58" : "#d6bd78";
-  ctx.fillRect(130, 320, 540 * Math.max(0, puzzle.time / puzzle.maxTime), 18);
-  ctx.fillStyle = "#fff"; ctx.font = "17px Arial"; ctx.fillText("SEQUENCE PROGRESS", 400, 375);
-  ctx.fillStyle = "#d8c99a"; ctx.font = "26px Arial";
-  ctx.fillText(puzzle.sequence.map((step, index) => index < puzzle.index ? "●" : "○").join(" "), 400, 420);
-  ctx.fillStyle = "#aaa"; ctx.font = "14px Arial";
-  ctx.fillText("Use WASD or ARROW KEYS · ESC to pause", 400, 480);
+  ctx.fillRect(130, 265, 540 * Math.max(0, puzzle.time / puzzle.maxTime), 12);
   if (puzzle.flash > 0) { ctx.fillStyle = "rgba(255,50,50,.18)"; ctx.fillRect(45, 90, 710, 440); }
 }
 
