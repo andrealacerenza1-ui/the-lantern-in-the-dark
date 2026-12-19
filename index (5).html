@@ -289,37 +289,64 @@ function paginateText(text, maxWidth = 550, maxLines = 4) {
 /* ------------------------ CINEMATICS ------------------------ */
 const roomCutscenes = {
 0:{start:{hero:[-80,455],elias:[560,455]},beats:[
-{speaker:"NARRATOR",text:"The last train left years ago. Still, every night, the platform hears its whistle.",fx:"train",positions:{hero:[285,455],elias:[560,455]}},
-{speaker:"ELIAS",text:"You came back. No... forgive me. I have mistaken you for someone else before.",fx:"lantern",positions:{hero:[340,455],elias:[455,455]}},
-{speaker:"ELIAS",text:"Take the light. If the station remembers you, the things beneath it will remember you too.",fx:"lantern",positions:{hero:[390,455],elias:[365,455]}}]},
+{speaker:"NARRATOR",text:"The last train left years ago. The platform still hears its whistle. Tonight, for the first time, it sounds as though the train is slowing down.",fx:"train",positions:{hero:[225,455],elias:[560,455]}},
+{speaker:"ELIAS",text:"There you are. I knew the station would send someone eventually. It always does when the silence becomes unbearable.",fx:"lantern",positions:{hero:[295,455],elias:[505,455]}},
+{speaker:"HERO",text:"I don't remember this place. Why does it feel as if I've already said goodbye?",fx:"lantern",positions:{hero:[350,455],elias:[455,455]}},
+{speaker:"ELIAS",text:"Because some goodbyes happen before we arrive. Here. Take the lantern. And if it flickers when you look at me... well, it has always been a terrible judge of character.",fx:"lantern",positions:{hero:[390,455],elias:[365,455]}}
+]},
 1:{start:{hero:[-80,455],mira:[570,455]},beats:[
-{speaker:"MIRA",text:"Look at the water. It is showing a sky that is not above us.",fx:"water",positions:{hero:[205,455],mira:[490,455]}},
-{speaker:"MIRA",text:"My brother stood right there. His reflection waved after he had already turned away.",fx:"water",positions:{hero:[270,455],mira:[390,455]}},
-{speaker:"NARRATOR",text:"Beneath the surface, a second lantern flickers... then vanishes.",fx:"water",positions:{hero:[270,455],mira:[390,455],echo:[390,492]}}]},
+{speaker:"NARRATOR",text:"The gallery is full of water, but not a single drop falls from the ceiling. The surface reflects a sky that cannot exist underground.",fx:"water",positions:{hero:[205,455],mira:[490,455]}},
+{speaker:"MIRA",text:"Don't step there. The tiles look solid until they remember they're supposed to be underwater.",fx:"water",positions:{hero:[250,455],mira:[430,455]}},
+{speaker:"HERO",text:"You sound as if you've warned a lot of people.",fx:"water",positions:{hero:[305,455],mira:[390,455]}},
+{speaker:"MIRA",text:"I have. Most of them listened. One of them was my brother. He listened to the water instead.",fx:"water",positions:{hero:[350,455],mira:[360,455]}},
+{speaker:"NARRATOR",text:"A second lantern glimmers beneath the surface. Its reflection waves, though the light above it remains perfectly still.",fx:"water",positions:{hero:[350,455],mira:[360,455],echo:[390,492]}}
+]},
 2:{start:{hero:[-80,455],archivist:[620,455]},beats:[
-{speaker:"THE ARCHIVIST",text:"Every shelf contains a moment someone tried to forget. Some moments have begun to read themselves.",fx:"pages",positions:{hero:[235,455],archivist:[545,455]}},
-{speaker:"THE ARCHIVIST",text:"Do not trust the dates. Grief rearranges time more easily than any clock.",fx:"pages",positions:{hero:[310,455],archivist:[455,455]}},
-{speaker:"NARRATOR",text:"A loose page drifts into your hand. Your own handwriting is on it.",fx:"pages",positions:{hero:[365,455],archivist:[455,455]}}]},
+{speaker:"NARRATOR",text:"The Archive smells of dust, rain and paper left too close to a candle. Somewhere, a page turns by itself.",fx:"pages",positions:{hero:[210,455],archivist:[560,455]}},
+{speaker:"THE ARCHIVIST",text:"Careful. The shelves are arranged by regret. If you put your hand in the wrong place, you may retrieve someone else's.",fx:"pages",positions:{hero:[270,455],archivist:[500,455]}},
+{speaker:"HERO",text:"Can a person really forget something that happened to someone else?",fx:"pages",positions:{hero:[325,455],archivist:[450,455]}},
+{speaker:"THE ARCHIVIST",text:"Certainly. It is much easier than forgetting something that happened to you. That is why the Archive is so full.",fx:"pages",positions:{hero:[360,455],archivist:[420,455]}},
+{speaker:"NARRATOR",text:"A loose page drifts into your hand. The ink is faded, but the handwriting is unmistakably yours. The date has been scratched away.",fx:"pages",positions:{hero:[380,455],archivist:[420,455]}}
+]},
 3:{start:{hero:[-80,455],actor:[650,455]},beats:[
-{speaker:"THE ACTOR",text:"Places, everyone! Tonight we perform the scene that was cut from the world.",fx:"spotlight",positions:{hero:[215,455],actor:[570,455]}},
-{speaker:"THE ACTOR",text:"The audience has no faces. That is how you know it remembers every performance.",fx:"spotlight",positions:{hero:[290,455],actor:[430,455]}},
-{speaker:"NARRATOR",text:"One empty seat bears your name. The curtain trembles as if something has just sat down.",fx:"spotlight",positions:{hero:[290,455],actor:[430,455],shadow:[700,455]}}]},
+{speaker:"THE ACTOR",text:"Places, everyone! The leading role has arrived. A little late, perhaps, but all the best tragedies begin behind schedule.",fx:"spotlight",positions:{hero:[215,455],actor:[570,455]}},
+{speaker:"HERO",text:"Who are you performing for?",fx:"spotlight",positions:{hero:[275,455],actor:[500,455]}},
+{speaker:"THE ACTOR",text:"For the audience, naturally. Do try to keep up.",fx:"spotlight",positions:{hero:[315,455],actor:[455,455]}},
+{speaker:"HERO",text:"There isn't anyone in the seats.",fx:"spotlight",positions:{hero:[350,455],actor:[430,455]}},
+{speaker:"THE ACTOR",text:"Oh, they're there. They simply learned that faces are a distraction. And look—one of them has saved you a seat.",fx:"spotlight",positions:{hero:[370,455],actor:[410,455],shadow:[700,455]}},
+{speaker:"NARRATOR",text:"The empty seat bears your name. The curtain trembles, as if something has just sat down.",fx:"spotlight",positions:{hero:[370,455],actor:[410,455],shadow:[650,455]}}
+]},
 4:{start:{hero:[-80,455],clockkeeper:[620,455]},beats:[
-{speaker:"THE CLOCKKEEPER",text:"Listen closely. The chapel is not keeping time. It is keeping count.",fx:"gears",positions:{hero:[225,455],clockkeeper:[535,455]}},
-{speaker:"THE CLOCKKEEPER",text:"One tick for every promise. One tock for every promise that was broken.",fx:"gears",positions:{hero:[300,455],clockkeeper:[430,455]}},
-{speaker:"NARRATOR",text:"All the clocks stop at once. Somewhere behind the walls, a child laughs.",fx:"gears",positions:{hero:[300,455],clockkeeper:[430,455]}}]},
+{speaker:"NARRATOR",text:"The chapel is full of clocks. None show the same hour. Their ticking almost forms a sentence, but one word is always missing.",fx:"gears",positions:{hero:[220,455],clockkeeper:[550,455]}},
+{speaker:"THE CLOCKKEEPER",text:"Stop there. You are standing in yesterday. It is a difficult place to leave.",fx:"gears",positions:{hero:[280,455],clockkeeper:[490,455]}},
+{speaker:"HERO",text:"Can you tell me what time it is?",fx:"gears",positions:{hero:[325,455],clockkeeper:[450,455]}},
+{speaker:"THE CLOCKKEEPER",text:"I can tell you what the clocks claim. I can no longer promise that they are telling the truth.",fx:"gears",positions:{hero:[355,455],clockkeeper:[420,455]}},
+{speaker:"THE CLOCKKEEPER",text:"The chapel is not keeping time. It is keeping count. One tick for every promise. One tock for every promise that was broken.",fx:"gears",positions:{hero:[380,455],clockkeeper:[400,455]}},
+{speaker:"NARRATOR",text:"Every clock stops at once. Somewhere behind the walls, a child laughs—and someone answers in a voice much older.",fx:"gears",positions:{hero:[380,455],clockkeeper:[400,455]}}
+]},
 5:{start:{hero:[-80,455],whisper:[170,455],murmur:[650,455],choir:[900,455]},beats:[
-{speaker:"WHISPER",text:"You have crossed the rooms and gathered their memories. But you have not asked who they belonged to.",fx:"shadow",positions:{hero:[250,455],whisper:[150,455],murmur:[650,455],choir:[900,455]}},
-{speaker:"MURMUR",text:"We were not born in this corridor. We were left here. There is a difference.",fx:"shadow",positions:{hero:[300,455],whisper:[150,455],murmur:[520,455],choir:[760,455]}},
-{speaker:"WHISPER",text:"The others have withdrawn beyond that door. They are waiting where the walls cannot overhear them.",fx:"shadow",positions:{hero:[360,455],whisper:[205,455],murmur:[470,455],choir:[650,455]}}]},
+{speaker:"WHISPER",text:"You have crossed the rooms and gathered their memories. But you have not asked who first decided they should be kept.",fx:"shadow",positions:{hero:[230,455],whisper:[150,455],murmur:[650,455],choir:[900,455]}},
+{speaker:"MURMUR",text:"Whisper. Don't make it sound like a riddle. We were left here. That is all.",fx:"shadow",positions:{hero:[280,455],whisper:[160,455],murmur:[560,455],choir:[850,455]}},
+{speaker:"HERO",text:"Left here by whom?",fx:"shadow",positions:{hero:[330,455],whisper:[185,455],murmur:[500,455],choir:[790,455]}},
+{speaker:"WHISPER",text:"By someone who believed that a memory could be locked away without locking its owner with it.",fx:"shadow",positions:{hero:[360,455],whisper:[210,455],murmur:[470,455],choir:[730,455]}},
+{speaker:"MURMUR",text:"The others are beyond that door. They have been listening to us argue for a very long time.",fx:"shadow",positions:{hero:[380,455],whisper:[220,455],murmur:[450,455],choir:[650,455]}}
+]},
 6:{start:{hero:[-80,455],echo:[620,455]},beats:[
-{speaker:"ECHO",text:"You found the room behind the glass. I wondered how long it would take you.",fx:"mirror",positions:{hero:[240,455],echo:[560,455]}},
-{speaker:"ECHO",text:"Every reflection here is a choice you almost made. Every shard is a life that might have been.",fx:"mirror",positions:{hero:[320,455],echo:[445,455]}},
-{speaker:"NARRATOR",text:"The mirror does not reflect your face. It reflects the place where your shadow should be.",fx:"mirror",positions:{hero:[365,455],echo:[405,455],shadow:[405,455]}}]},
+{speaker:"NARRATOR",text:"The room behind the glass is perfectly still. Even the dust seems to be waiting for permission to fall.",fx:"mirror",positions:{hero:[240,455],echo:[560,455]}},
+{speaker:"ECHO",text:"You found me. I wondered whether you would come as yourself, or as the person you keep pretending to be.",fx:"mirror",positions:{hero:[295,455],echo:[500,455]}},
+{speaker:"HERO",text:"Do I know you?",fx:"mirror",positions:{hero:[335,455],echo:[455,455]}},
+{speaker:"ECHO",text:"You know the shape of me. That is not the same thing as remembering.",fx:"mirror",positions:{hero:[360,455],echo:[430,455]}},
+{speaker:"ECHO",text:"Every reflection here is a choice you almost made. Every shard is a life that might have been. And one of them is not a possibility. It is a memory.",fx:"mirror",positions:{hero:[380,455],echo:[410,455]}},
+{speaker:"NARRATOR",text:"The mirror does not reflect your face. It reflects the place where your shadow should be.",fx:"mirror",positions:{hero:[385,455],echo:[405,455],shadow:[405,455]}}
+]},
 7:{start:{hero:[-80,455],shadow:[720,455],mask:[920,455]},beats:[
-{speaker:"THE SHADOW",text:"So the corridor sent you here. It always sends someone when it can no longer bear to look at itself.",fx:"shadow",positions:{hero:[250,455],shadow:[620,455],mask:[920,455]}},
-{speaker:"THE MASK",text:"Do not mistake distance for safety. We were not separated because we are harmless.",fx:"shadow",positions:{hero:[330,455],shadow:[520,455],mask:[760,455]}},
-{speaker:"THE SHADOW",text:"The Choir has spoken. Now you must decide what to do with the things that learned to hide behind it.",fx:"shadow",positions:{hero:[380,455],shadow:[470,455],mask:[650,455]}}]}
+{speaker:"THE SHADOW",text:"So the corridor sent you here. It always sends someone when it can no longer bear to look at itself.",fx:"shadow",positions:{hero:[230,455],shadow:[620,455],mask:[920,455]}},
+{speaker:"THE MASK",text:"Don't listen to it. The Shadow thinks every wound is a doorway. It has never learned the difference.",fx:"shadow",positions:{hero:[285,455],shadow:[560,455],mask:[820,455]}},
+{speaker:"HERO",text:"Why are you hiding from each other?",fx:"shadow",positions:{hero:[330,455],shadow:[510,455],mask:[760,455]}},
+{speaker:"THE SHADOW",text:"Because one of us remembers what happened. The other remembers what it cost.",fx:"shadow",positions:{hero:[355,455],shadow:[480,455],mask:[700,455]}},
+{speaker:"THE MASK",text:"And neither remembers how to be a person without the other.",fx:"shadow",positions:{hero:[380,455],shadow:[455,455],mask:[650,455]}},
+{speaker:"THE SHADOW",text:"The Choir has spoken. Now decide what you will do with the things that learned to hide behind it.",fx:"shadow",positions:{hero:[390,455],shadow:[450,455],mask:[620,455]}}
+]}
 };
 function beginRoomCutscene(roomIndex){
  const key="seen_cutscene_"+roomIndex, scene=roomCutscenes[roomIndex];
@@ -366,21 +393,23 @@ function drawCutscene(){
  ctx.textAlign="right";ctx.fillStyle="#8f8b96";ctx.fillText("Z / ENTER  CONTINUE     ESC  SKIP",770,28);
  ctx.fillStyle="#080a12";ctx.fillRect(34,458,732,112);ctx.strokeStyle="#f0eee7";ctx.lineWidth=3;ctx.strokeRect(34,458,732,112);
  ctx.fillStyle="#e7c98e";ctx.font="bold 15px monospace";ctx.textAlign="left";ctx.fillText(entry.speaker,58,485);
- ctx.fillStyle="#f4f1e8";ctx.font="19px Georgia";const shown=Math.min(entry.text.length,Math.floor(cutscene.age*42)),visible=entry.text.slice(0,shown),lines=wrapTextFixed(visible,675,"19px Georgia");
- lines.slice(0,2).forEach((line,i)=>ctx.fillText(line,58,520+i*25));
+ ctx.fillStyle="#f4f1e8";ctx.font="17px Georgia";const shown=Math.min(entry.text.length,Math.floor(cutscene.age*42)),visible=entry.text.slice(0,shown),lines=wrapTextFixed(visible,675,"17px Georgia");
+ lines.slice(0,3).forEach((line,i)=>ctx.fillText(line,58,516+i*22));
  ctx.fillStyle="#b8b2a5";ctx.font="11px monospace";ctx.textAlign="right";ctx.fillText((cutscene.index+1)+" / "+scene.beats.length,744,552);
  if(shown>=entry.text.length&&Math.floor(worldTime*2.5)%2===0){ctx.fillStyle="#f2d89b";ctx.fillText("▼",744,538);}
 }
 
 function startDialog(lines, portrait = "elias", returnState = "world", onEnd = null) {
-  const lineArray = Array.isArray(lines) ? lines : [lines];
+  const rawLines = Array.isArray(lines) ? lines : [lines];
+  const parsed = rawLines.map(value => {
+    const match = String(value).match(/^([A-Z][A-Z ']+):\s*(.*)$/);
+    return match ? { speaker: match[1], text: match[2] } : { speaker: "NARRATOR", text: String(value) };
+  });
   dialog = {
-    lines: lineArray,
-    pagesByLine: lineArray.map(line => paginateText(line)),
-    index: 0,
-    page: 0,
-    portrait,
-    onEnd
+    lines: parsed.map(line => line.text),
+    speakers: parsed.map(line => line.speaker),
+    pagesByLine: parsed.map(line => paginateText(line.text)),
+    index: 0, page: 0, reveal: 0, portrait, onEnd
   };
   dialogReturnState = returnState;
   state = "dialog";
@@ -395,11 +424,12 @@ function finishDialog() {
 function advanceDialog() {
   if (!dialog) return;
   const pages = dialog.pagesByLine[dialog.index] || [[""]];
-  if (dialog.page < pages.length - 1) dialog.page++;
-  else if (dialog.index < dialog.lines.length - 1) {
-    dialog.index++;
-    dialog.page = 0;
-  } else finishDialog();
+  const currentPage = pages[dialog.page] || [""];
+  const pageLength = currentPage.join("\n").length;
+  if (dialog.reveal < pageLength) { dialog.reveal = pageLength; return; }
+  if (dialog.page < pages.length - 1) { dialog.page++; dialog.reveal = 0; }
+  else if (dialog.index < dialog.lines.length - 1) { dialog.index++; dialog.page = 0; dialog.reveal = 0; }
+  else finishDialog();
 }
 function drawPortrait(id, x, y, width, height) {
   // The hero and Elias use their actual pixel sprites, never the generic bald fallback.
@@ -1461,33 +1491,56 @@ function interact(object) {
     case "elias":
       if (!flags.lantern) {
         startDialog([
-          "ELIAS: Ah. Someone has finally arrived. I was beginning to think the platform had forgotten how to receive visitors.",
-          "ELIAS: My name is Elias. I used to be the keeper of this station. Used to be. That distinction matters more than you might think.",
-          "ELIAS: You have no lantern. That is dangerous here. The darkness does not simply hide things. It gives them permission to exist.",
-          "ELIAS: Take this. It is not particularly bright, but it remembers every hand that has carried it.",
-          "ELIAS: And listen carefully. The doors ahead are not locked. They are waiting for you to understand why they should open.",
-          "ELIAS: One last thing. If you hear someone calling your name from behind a wall, do not answer. Especially if it sounds like you."
+          "ELIAS: Ah. There you are. I was beginning to suspect the station had invented you to keep me company.",
+          "ELIAS: Don't look so alarmed. If I were a ghost, I would be considerably better dressed.",
+          "ELIAS: Elias. Once the keeper of this platform, its clocks, its lost property, and—on particularly miserable evenings—its stray cats.",
+          "ELIAS: You have no light. That is a problem. In Vespera, darkness is not an absence. It is a rather ambitious tenant. It moves in, rearranges the furniture, and starts answering questions nobody asked.",
+          "ELIAS: Here. Take my lantern. Its flame is small, but it remembers every person who has trusted it.",
+          "ELIAS: No, I am not giving it away because I have another one. I am giving it away because it has been waiting for you longer than I have.",
+          "ELIAS: The doors ahead will open when their rooms are ready to let you go. Solve what they ask. Listen to the people you meet. And please—do not mistake silence for safety.",
+          "ELIAS: One final rule. If you hear your own voice calling from somewhere you cannot see... let it finish talking to itself."
         ], "elias", "world", () => {
           flags.lantern = true; inventory.push("Elias's Lantern"); addMemory(0); notify("You received Elias's Lantern.");
         });
-      } else startDialog([
-        "ELIAS: The lantern is still burning. That means it has not given up on you.",
-        "ELIAS: I envy it. I have forgotten how to believe in things that do not speak."
+      } else if (flags.done_mask) startDialog([
+        "ELIAS: You faced the Mask. I wondered whether you would recognise what it was hiding.",
+        "ELIAS: Don't ask me what was beneath it. I have spent a very long time refusing to look.",
+        "ELIAS: There are things I should have told you at the beginning. I keep arranging the words. They never seem to fit."
+      ], "elias");
+      else if (memories.length >= 4) startDialog([
+        "ELIAS: Four memories already. The lantern is growing warmer.",
+        "ELIAS: It used to do that when the station was full. People arguing over seats, children losing mittens, someone always arriving at the last possible second.",
+        "ELIAS: I used to complain about the noise. Funny, isn't it? You spend years wishing for quiet, and then the quiet arrives."
+      ], "elias");
+      else startDialog([
+        "ELIAS: Still burning. Good. I was afraid it might have developed my talent for giving up.",
+        "ELIAS: If you meet someone who remembers a detail that seems unimportant, listen anyway. Vespera has lost whole lives because somebody decided a little thing did not matter.",
+        "ELIAS: And if you find a memory that feels familiar... don't force it. Some doors open more easily when you stop pushing."
       ], "elias");
       break;
 
     case "mira":
       if (!flags.met_mira) startDialog([
-        "MIRA: Stop there! The floor is slippery, the water is dishonest, and I am not in the mood to rescue another stranger.",
-        "MIRA: Oh. You have a lantern. That makes you slightly less suspicious.",
-        "MIRA: I am Mira. I came here looking for my brother. The water took his reflection first. Then it took the rest.",
-        "MIRA: The Tide Dial controls the gallery. It responds to a sequence of rising and falling currents.",
-        "MIRA: Do not rush. The water has all the time in the world. You do not.",
-        "MIRA: If you find anything that looks like a silver button, do not touch it. I am still not sure what it does."
+        "MIRA: Stop! Unless you have learned to walk on water, that patch is deeper than it looks.",
+        "MIRA: ...You have a lantern. All right. You may continue being suspicious, but from a safer distance.",
+        "MIRA: I'm Mira. I came looking for my brother. He was standing by that railing when the water changed.",
+        "MIRA: First his reflection stayed behind after he moved. Then it started doing things he hadn't done. It waved at me. He didn't.",
+        "MIRA: I know how that sounds. I have rehearsed the story a hundred times, and it still sounds like a lie.",
+        "MIRA: The Tide Dial controls the floodgate. The currents follow a pattern—five rises, five chances to get it right. I can show you the mechanism, but I cannot make the water behave.",
+        "MIRA: If you find a silver button, don't press it. I found one yesterday. It made a noise like a tiny man falling down a staircase.",
+        "MIRA: ...I laughed. Then I felt awful for laughing. That's been happening a lot lately."
       ], "mira", "world", () => { flags.met_mira = true; addMemory(1); });
+      else if (flags.done_tide) startDialog([
+        "MIRA: Listen. No rushing water. No groaning pipes. I thought the silence would feel like a victory.",
+        "MIRA: It does, a little. But now I can hear the space where my brother's voice used to be.",
+        "MIRA: I keep thinking I should remember his laugh. I can remember that I loved it. I just can't remember the sound.",
+        "MIRA: If you find him—or whatever is left of him—please don't promise to bring him back. Just promise you'll look."
+      ], "mira");
       else startDialog([
-        "MIRA: The water is quieter now. I do not know whether that is good news.",
-        "MIRA: Keep your lantern close. The reflections are beginning to look hungry."
+        "MIRA: You're getting better at this. Either that, or the water has decided you're too much trouble.",
+        "MIRA: I used to count ripples when I was nervous. One, two, three... It gave my hands something to do.",
+        "MIRA: Now I count reflections. There are always more than there should be.",
+        "MIRA: Be careful near the dial. The current likes to change its mind just when you start feeling clever."
       ], "mira");
       break;
 
@@ -1498,15 +1551,23 @@ function interact(object) {
 
     case "archivist":
       if (!flags.met_archivist) startDialog([
-        "ARCHIVIST: Please do not touch the shelves. They are arranged by regret, not alphabetically.",
-        "ARCHIVIST: I am the Archivist. I preserve unfinished things: letters never sent, apologies never spoken, promises made by people who vanished.",
-        "ARCHIVIST: You are carrying several unfinished things yourself. I can hear them rattling.",
-        "ARCHIVIST: The Index is a test of order. It will show you fragments. You must place them in the sequence that makes the least sense at first glance.",
-        "ARCHIVIST: Do not confuse a memory with a fact. Memories are excellent liars."
+        "ARCHIVIST: Stop. That shelf is organised by regret. You are standing in the section for people who touched things without asking.",
+        "ARCHIVIST: I am the Archivist. I preserve unfinished business: unsent letters, unasked questions, apologies that arrived after the person who needed them had gone.",
+        "ARCHIVIST: No, I do not alphabetise them. Alphabetical order is an excellent way to make a tragedy look tidy.",
+        "ARCHIVIST: You have several loose memories about you. They make a dreadful noise. Like cutlery in a drawer being carried down a staircase.",
+        "ARCHIVIST: The Index will ask you to restore a sequence. Do not arrange the records by the dates printed on them. Dates are merely numbers wearing respectable clothes.",
+        "ARCHIVIST: Look for what causes what. A key cannot be used before it exists; an echo cannot precede the sound. Usually.",
+        "ARCHIVIST: And should you find a page in your own handwriting, do not assume you wrote it. The dead are very good at borrowing a living person's pen."
       ], "archivist", "world", () => { flags.met_archivist = true; addMemory(3); });
+      else if (flags.done_archive) startDialog([
+        "ARCHIVIST: The Index is in order. I confess I expected to feel triumphant.",
+        "ARCHIVIST: Instead, I found a blank space where a name used to be. It is astonishing how much room one absence can occupy.",
+        "ARCHIVIST: I have catalogued thousands of regrets. I have yet to find one that improves with age."
+      ], "archivist");
       else startDialog([
-        "ARCHIVIST: The shelves have stopped whispering your name.",
-        "ARCHIVIST: That is either a good sign or a very bad one."
+        "ARCHIVIST: You again. Good. I was beginning to worry the shelves had become more interesting company.",
+        "ARCHIVIST: A memory is not a recording. It is an argument between what happened and what we can bear to remember.",
+        "ARCHIVIST: The Index is waiting. Try not to take its criticism personally. It has no manners, but it is usually correct."
       ], "archivist");
       break;
 
@@ -1517,15 +1578,23 @@ function interact(object) {
 
     case "actor":
       if (!flags.met_actor) startDialog([
-        "ACTOR: Ladies, gentlemen, ghosts, and those who have not yet decided! Welcome!",
-        "ACTOR: You are late. The performance began before the theatre was built.",
-        "ACTOR: I am the Actor. I have played kings, fools, monsters, and once, quite convincingly, a chair.",
-        "ACTOR: The Stage Mechanism requires perfect timing. The sequence is not difficult. The pressure is.",
-        "ACTOR: The audience hates hesitation. It loves mistakes. Give it neither."
+        "ACTOR: Places! Places, you beautiful collection of unfinished disasters!",
+        "ACTOR: Ah. A visitor. And not even wearing a costume. How refreshingly literal.",
+        "ACTOR: I am the Actor. I have played a king, a fool, a thunderstorm, and a very convincing ornamental vase. The vase received the best reviews.",
+        "ACTOR: This theatre has no audience, which is unfortunate. I have prepared three bows and everything.",
+        "ACTOR: The Stage Mechanism is our final act. Ten movements, no improvisation. The rhythm is simple; the terror of being watched is the difficult part.",
+        "ACTOR: You feel those eyes, don't you? The seats are empty. They have been empty for years. And yet, whenever I make a mistake, someone applauds.",
+        "ACTOR: If you hear laughter, darling, do not turn around. The audience hates being acknowledged."
       ], "actor", "world", () => { flags.met_actor = true; addMemory(4); });
+      else if (flags.done_stage) startDialog([
+        "ACTOR: The curtain has fallen. At last, a performance with an ending.",
+        "ACTOR: I should be relieved. Instead, I keep waiting for the applause.",
+        "ACTOR: Do you think an actor exists when nobody is watching? Don't answer too quickly. I have spent a century avoiding that question."
+      ], "actor");
       else startDialog([
-        "ACTOR: Still here? Wonderful! The second act is always more interesting.",
-        "ACTOR: Unless it is a tragedy. Then it is merely longer."
+        "ACTOR: Still here? Splendid. I was afraid you had abandoned the production.",
+        "ACTOR: The audience is restless. Or perhaps that is only the seats creaking. One learns not to distinguish the two.",
+        "ACTOR: Remember: confidence is simply panic that has learned to stand up straight."
       ], "actor");
       break;
 
@@ -1536,15 +1605,23 @@ function interact(object) {
 
     case "clockkeeper":
       if (!flags.met_clockkeeper) startDialog([
-        "CLOCKKEEPER: You are early. Or late. The distinction has become decorative.",
-        "CLOCKKEEPER: I am the Clockkeeper. I used to measure time. Now I measure what time leaves behind.",
-        "CLOCKKEEPER: The chapel mechanism is broken. Its hands no longer agree on what comes next.",
-        "CLOCKKEEPER: You must restore its sequence. The mechanism will punish careless answers.",
-        "CLOCKKEEPER: Remember this: a clock does not tell you what time it is. It tells you what time it has decided to show."
+        "CLOCKKEEPER: You are early. Or late. I have stopped using those words without supervision.",
+        "CLOCKKEEPER: I am the Clockkeeper. I once repaired watches for people who believed punctuality could save a marriage.",
+        "CLOCKKEEPER: It cannot. I have tried. Repeatedly. With diagrams.",
+        "CLOCKKEEPER: The chapel clock is broken. Its hands disagree about what happened, what is happening, and what ought to happen next.",
+        "CLOCKKEEPER: Restore the sequence and do not rush. The mechanism is precise, but it is not patient.",
+        "CLOCKKEEPER: One tick for a promise. One tock for the moment it is broken. There used to be a third sound for forgiveness. I cannot remember what it was.",
+        "CLOCKKEEPER: If you hear the clock strike thirteen, do not count the next one."
       ], "clockkeeper", "world", () => { flags.met_clockkeeper = true; addMemory(5); });
+      else if (flags.done_clock) startDialog([
+        "CLOCKKEEPER: Listen to it. A steady beat. I had forgotten that time could move without dragging something behind it.",
+        "CLOCKKEEPER: I should be pleased. Instead, I keep checking my pocket for a watch I threw away.",
+        "CLOCKKEEPER: Habit is a clock with no hands. It continues long after the reason has gone."
+      ], "clockkeeper");
       else startDialog([
-        "CLOCKKEEPER: Every second you spend here is already gone.",
-        "CLOCKKEEPER: I would advise you to hurry, but I have never trusted advice."
+        "CLOCKKEEPER: Another second spent talking. Another second irretrievable.",
+        "CLOCKKEEPER: I do not mean that as a criticism. I mean it as a confession.",
+        "CLOCKKEEPER: The chapel is waiting. Please do not let the mechanism decide that you are part of its collection."
       ], "clockkeeper");
       break;
 
@@ -1555,22 +1632,33 @@ function interact(object) {
 
     case "whisper":
       if (!flags.met_whisper) startDialog([
-        "WHISPER: You came all this way carrying a light.",
-        "WHISPER: That is a brave thing to do. Light makes it easier for the dark to find you.",
-        "WHISPER: I remember a room with a blue door. There was a song behind it. I cannot remember the words.",
-        "WHISPER: Perhaps you can remember for me."
+        "WHISPER: Oh. A light.",
+        "WHISPER: I had forgotten they could be carried. I thought they only happened at the end of stories.",
+        "WHISPER: There was a blue door. Behind it, someone sang while they worked. I remember the rhythm, but not the words.",
+        "WHISPER: I tried to follow the song once. The corridor grew longer every time I took a step.",
+        "WHISPER: You have gathered memories from the rooms. Do you ever wonder whether they belong to the people who gave them to you... or to the person who is listening?",
+        "WHISPER: I am not asking you to answer. I am asking you to keep the question warm."
       ], "whisper", "world", () => { flags.met_whisper = true; addMemory(6); });
-      else startDialog(["WHISPER: The blue door is still waiting. It always waits."], "whisper");
+      else startDialog([
+        "WHISPER: The blue door is still there.",
+        "WHISPER: I think the song has changed. Or perhaps I have finally remembered the part that was missing.",
+        "WHISPER: If you hear it, do not sing along unless you know whose voice you are borrowing."
+      ], "whisper");
       break;
 
     case "murmur":
       if (!flags.met_murmur) startDialog([
-        "MURMUR: Do not listen to Whisper. Whisper remembers the beginning.",
-        "MURMUR: I remember the end. There was a door, a song, and someone who decided not to leave.",
-        "MURMUR: You can call that courage if you like. I call it being afraid of what comes next.",
-        "MURMUR: Still, a memory is a memory. Take it."
+        "MURMUR: Whisper tells you about beginnings. Whisper always does.",
+        "MURMUR: I remember the end. A blue door. A song that stopped halfway through a note. Someone standing on the wrong side of it.",
+        "MURMUR: You call it courage when someone stays. You call it cowardice when someone leaves. Convenient words. They make grief sound like a verdict.",
+        "MURMUR: I do not know who stayed. I only know the door was closed when I arrived.",
+        "MURMUR: Take the memory. It is heavy, but not because it is mine."
       ], "murmur", "world", () => { flags.met_murmur = true; addMemory(6); });
-      else startDialog(["MURMUR: You have enough memories. The difficult part is deciding which ones to keep."], "murmur");
+      else startDialog([
+        "MURMUR: Whisper says the song is returning.",
+        "MURMUR: I hope it does. I am tired of remembering the silence around it.",
+        "MURMUR: You have enough fragments now. The hard part is deciding whether the truth deserves to be whole."
+      ], "murmur");
       break;
 
     case "choir":
@@ -1621,24 +1709,75 @@ function interact(object) {
       break;
 
     case "drawer":
-      if(flags[object.key]){notify("The drawer is empty.");break;}
-      flags[object.key]=true;
-      if(!inventory.includes(object.item))inventory.push(object.item);
-      if(object.item==="The Broken Glass Fragment"){flags.echo_fragment=true;notify("Hidden secret found: The Broken Glass Fragment!");tone(820,.24,"sine");}
-      else notify("You found: "+object.item);
+      if (flags[object.key]) { startDialog(["NARRATOR: The drawer is empty now. A faint outline remains where something rested for years."], "hero"); break; }
+      flags[object.key] = true;
+      if (!inventory.includes(object.item)) inventory.push(object.item);
+      if (object.item === "The Broken Glass Fragment") {
+        flags.echo_fragment = true; tone(820, .24, "sine");
+        startDialog([
+          "NARRATOR: Beneath the folded cloth lies a shard of mirror glass. It is cold, but a tiny pulse moves through it like a heartbeat.",
+          "NARRATOR: Your reflection appears in the shard. For a moment, it is not looking at you. It is looking past you.",
+          "ECHO: You kept it.",
+          "NARRATOR: The voice is gone before you can turn around. The fragment feels heavier than glass should."
+        ], "echo");
+      } else {
+        const drawerLines = {
+          drawer_8: ["NARRATOR: A brass luggage token rests beneath a layer of coal dust.", "NARRATOR: Someone scratched a name into its back, then tried very hard to scratch the name away.", "NARRATOR: The token is warm. Somewhere far off, a train gives a single, lonely whistle."],
+          drawer_9: ["NARRATOR: A silver button lies in the waterlogged cabinet. It is perfectly dry.", "MIRA: That's the button I told you about. I was hoping it had gone away.", "MIRA: Don't ask me why I kept looking for it. I suppose I wanted proof that I hadn't imagined the noise."],
+          drawer_10: ["NARRATOR: The folded note is addressed to 'the person who remembers'.", "THE ARCHIVIST: The handwriting is mine. The sentence is not.", "THE ARCHIVIST: It says: 'If you find this, do not put the last page back.' I would very much like to know who gave me that instruction."],
+          drawer_11: ["NARRATOR: A faded ticket stub is tucked inside the prop cabinet.", "THE ACTOR: Ah! A ticket. Someone once paid to see the final performance.", "THE ACTOR: I have been telling myself there was no audience. Apparently, I was wrong. How embarrassing. How wonderful."],
+          drawer_12: ["NARRATOR: The drawer gives way with a soft wooden sigh. Inside, something catches the moonlight.", "THE CLOCKKEEPER: That drawer was empty yesterday. I know because I checked it. Three times.", "THE CLOCKKEEPER: ...No. I checked it tomorrow. This place is making a fool of me."]
+        };
+        startDialog(drawerLines[object.key] || ["NARRATOR: You find " + object.item + ".", "NARRATOR: It has been waiting here for someone to notice."], object.key === "drawer_9" ? "mira" : object.key === "drawer_10" ? "archivist" : object.key === "drawer_11" ? "actor" : object.key === "drawer_12" ? "clockkeeper" : "hero");
+      }
       break;
     case "shelf":
-      if(room===12) startDialog(["The clockmaker's shelves are covered in dust, except for one narrow space.","A book lies upside down. Behind it, a tiny reflection flashes like a piece of broken glass.","The light seems to point toward the drawer. Someone hid something here."],"hero");
-      else if(room===10) startDialog(["The shelves are indexed by regret, not by title.","One book has been turned upside down. Its spine is marked with a small silver line."],"hero");
-      else if(room===11) startDialog(["Costumes, props and old scripts are packed tightly together.","A little paper star has been pinned to the back board. It looks newer than everything else."],"hero");
-      else if(room===9) startDialog(["The books have swollen from the damp.","A few pages cling together, and something metallic glints between them."],"hero");
-      else startDialog(["The shelves are crowded with forgotten objects.","Most are ordinary. One book has been placed upside down, as if someone wanted it to be noticed."],"hero");
+      if (room === 12) startDialog([
+        "NARRATOR: The clockmaker's shelves are covered in dust, except for one narrow space where the wood is clean.",
+        "NARRATOR: A book lies upside down. Its pages have been cut out, leaving a hollow just large enough for a shard of glass.",
+        "THE CLOCKKEEPER: Someone wanted the drawer found. They simply did not want it found too quickly."
+      ], "clockkeeper");
+      else if (room === 10) startDialog([
+        "NARRATOR: The shelves are indexed by regret, not by title. The labels grow smaller toward the back.",
+        "THE ARCHIVIST: That book is upside down. Either someone is trying to tell us something, or they have a very poor understanding of gravity."
+      ], "archivist");
+      else if (room === 11) startDialog([
+        "NARRATOR: Costumes, props and old scripts are packed tightly together. A paper star has been pinned to the back board.",
+        "THE ACTOR: A star! At last, a review. I was beginning to think the critics had all died.",
+        "THE ACTOR: It is newer than the dust. Someone has been here recently. Someone who wanted to be remembered."
+      ], "actor");
+      else if (room === 9) startDialog([
+        "NARRATOR: The books have swollen from the damp. A few pages cling together like hands that refuse to part.",
+        "MIRA: I used to dry books on the windowsill. My brother said I was murdering them slowly.",
+        "MIRA: He was right. Don't tell him I said that."
+      ], "mira");
+      else startDialog([
+        "NARRATOR: The shelves are crowded with forgotten objects: a cracked cup, a glove, a train timetable with no destinations.",
+        "ELIAS: People leave the strangest things behind. Usually the thing they meant to come back for.",
+        "ELIAS: I used to keep a box for lost property. Eventually, the box became larger than the station."
+      ], "elias");
       break;
     case "window":
-      if(room===12) startDialog(["Beyond the chapel glass, the moon looks fractured.","For one second, a thin line of light crosses the floor and ends at the old drawer."],"hero");
-      else if(room===9) startDialog(["Rain crawls upward across the blue glass.","The water outside seems to be falling toward the sky."],"hero");
-      else if(room===11) startDialog(["The curtain barely moves, though the window is closed.","Somewhere beyond it, an audience applauds a performance you cannot hear."],"hero");
-      else startDialog(["You look through the glass.","The world outside does not match the weather in this place. For a moment, you see a light moving between the trees."],"hero");
+      if (room === 12) startDialog([
+        "NARRATOR: Beyond the chapel glass, the moon looks fractured into seven pale pieces.",
+        "THE CLOCKKEEPER: That is not the moon. It is the reflection of a clock face that no longer exists.",
+        "NARRATOR: A thin line of light crosses the floor and ends at the old drawer."
+      ], "clockkeeper");
+      else if (room === 9) startDialog([
+        "NARRATOR: Rain crawls upward across the blue glass. The drops gather at the top as if the sky were beneath the floor.",
+        "MIRA: My brother used to draw faces in steamed-up windows. I keep looking for one that looks like him.",
+        "MIRA: I haven't found it. I don't know whether I'd be relieved or terrified if I did."
+      ], "mira");
+      else if (room === 11) startDialog([
+        "NARRATOR: The curtain barely moves, though the window is closed. Beyond it, rows of seats vanish into darkness.",
+        "THE ACTOR: Listen. Applause. A little uneven, but enthusiastic.",
+        "THE ACTOR: ...You didn't hear it? Never mind. One must learn to accept one's own standing ovation."
+      ], "actor");
+      else startDialog([
+        "NARRATOR: You look through the glass. The world outside does not match the weather in this place.",
+        "ELIAS: That is the old road. It used to lead out of Vespera. Or perhaps it led in. I have told the story both ways.",
+        "ELIAS: The lanterns along it went dark one by one. I remember the last one. I wish I did not."
+      ], "elias");
       break;
     case "corridor_back":
     case "corridor_forward": room=object.target;player.x=object.id==="corridor_back"?735:70;player.y=455;state="world";notify(object.id==="corridor_back"?"You return to the previous room.":"You continue through the passage.");tone(330,.12);if(object.target===5)beginRoomCutscene(5);break;
@@ -1701,14 +1840,17 @@ function completePuzzle() {
   if (id === "stage") { flags.done_stage = true; inventory.push("The Actor's Ticket"); }
   if (id === "clock") { flags.done_clock = true; inventory.push("Broken Clock Hand"); }
   addXP(15);
-  startDialog([
-    "The mechanism shudders.",
-    "For a moment, every sound in the room stops.",
-    "Then something clicks into place. The way forward is open."
-  ], "hero");
+  const rewardLines = {
+    tide: ["MIRA: Did you hear that? The water has stopped arguing.", "MIRA: I used to think the tide was taking something from us. Maybe it was trying to return it.", "MIRA: Thank you. I know that is a small word for what you did. I don't have a larger one yet."],
+    archive: ["THE ARCHIVIST: The records are in order. I confess I dislike admitting that someone else has done a thing correctly.", "THE ARCHIVIST: This letter was never sent. The ink is still wet in places.", "THE ARCHIVIST: Perhaps the past is not asking to be repaired. Perhaps it is asking to be read."],
+    stage: ["THE ACTOR: And... scene!", "THE ACTOR: No applause? Honestly, this audience is impossible to please.", "THE ACTOR: You were magnificent. Not polished, perhaps, but magnificently alive. That is rarer."],
+    clock: ["THE CLOCKKEEPER: The hands agree. I had forgotten what that sounded like.", "THE CLOCKKEEPER: For one moment, every second belongs to the same present.", "THE CLOCKKEEPER: Take the broken hand. It is not useless simply because it no longer tells time."]
+  };
+  startDialog(rewardLines[id] || ["NARRATOR: The mechanism settles. The way forward is open."], id === "tide" ? "mira" : id === "archive" ? "archivist" : id === "stage" ? "actor" : "clockkeeper");
 }
 function failPuzzle() {
   if (!puzzle) return;
+  const failedId = puzzle.id;
   puzzle.time = Math.max(0, puzzle.time - 5);
   puzzle.index = 0;
   puzzle.flash = 0.4;
@@ -1717,11 +1859,14 @@ function failPuzzle() {
   if (puzzle.time <= 0) {
     puzzle = null; state = "world";
     player.hp = Math.max(1, player.hp - 3);
-    startDialog([
-      "The mechanism rejects your attempt.",
-      "The pressure fades, but the room seems less patient than before.",
-      "You can try the mechanism again. It has not been permanently sealed."
-    ], "hero");
+    const warnings = {
+      tide: ["MIRA: The current slipped away. Don't fight it—watch it. It always gives you another chance.", "MIRA: Breathe. I know, I know. Terrible advice when you're standing in a flooded room."],
+      archive: ["THE ARCHIVIST: Incorrect. The records are not offended, merely disappointed. I, however, am both.", "THE ARCHIVIST: Read the relationships, not the labels. The order is hiding in the consequences."],
+      stage: ["THE ACTOR: A missed cue! A dramatic disaster! Fortunately, the theatre has survived worse performances.", "THE ACTOR: Again. And this time, try not to let the audience smell your panic."],
+      clock: ["THE CLOCKKEEPER: The sequence is broken. The clock has taken five seconds from you. It is a petty thief.", "THE CLOCKKEEPER: Start again. Slowly in your head, quickly with your hands."]
+    };
+    const portrait = failedId === "tide" ? "mira" : failedId === "archive" ? "archivist" : failedId === "stage" ? "actor" : "clockkeeper";
+    startDialog(warnings[failedId] || ["NARRATOR: The mechanism rejects your attempt. You may try again."], portrait);
   }
 }
 function puzzleUpdate(dt) {
@@ -1859,11 +2004,13 @@ function startBattle(id) {
     message: "", messageTimer: 0
   };
   state = "battle";
-  startDialog([
-    base.name + ": You have come a long way.",
-    "The air tightens. The room seems to hold its breath.",
-    "You may fight, speak, or show mercy. The choice is yours."
-  ], base.portrait, "battle", () => { if (battle) battle.action = "menu"; });
+  const openings = {
+    choir: ["THE CHOIR: One voice came here to be heard. Another came to be forgotten. We have become very bad at telling them apart.", "THE CHOIR: If you listen closely, you can hear us disagreeing about which one of us is afraid.", "NARRATOR: The voices gather into a single trembling note."],
+    shadow: ["THE SHADOW: You brought a light. How inconsiderate. I had almost grown comfortable with the shape of things.", "THE SHADOW: Do you know what a shadow is? The part of you that stays when you walk away.", "NARRATOR: It stretches toward your feet, then recoils."],
+    mask: ["THE MASK: At last. Someone who has come to look rather than simply pass through.", "THE MASK: Tell me—when you remember a face, do you remember the person, or the expression they wore for you?", "THE MASK: Choose carefully. I have worn every answer."],
+    echo: ["ECHO: You took your time.", "ECHO: I have rehearsed this meeting so often that I no longer know which version of you I was waiting for.", "ECHO: Please. Don't make me explain what you already know."]
+  };
+  startDialog(openings[id] || [base.name + ": You have come a long way."], base.portrait, "battle", () => { if (battle) battle.action = "menu"; });
 }
 function battleMessage(message) { if (!battle) return; battle.message = message; battle.messageTimer = 2.1; }
 function chooseBattle() {
@@ -1877,18 +2024,45 @@ function chooseBattle() {
     battle.action = "enemy"; battle.timer = 0; battle.attackSpawned = false;
   } else if (choice === "ACT") {
     battle.mercy++;
-    const lines = {
-      choir: "You listen to the voices. One of them is crying.",
-      shadow: "You admit that you are afraid. The Shadow hesitates.",
-      mask: "You ask what lies beneath the mask. It has no answer.",
-      echo: "You remember the room before the darkness. Echo looks away."
+    const acts = {
+      choir: [
+        ["THE CHOIR: Stop listening to the loudest voice. One of us has been trying to speak for years.", "THE CHOIR: ...Thank you. We had forgotten what it felt like to be heard separately."],
+        ["THE CHOIR: There are names beneath the noise. Say one, and perhaps we will remember the rest.", "THE CHOIR: We were not meant to become one thing."],
+        ["THE CHOIR: We can hear ourselves again. It hurts. It is wonderful."]
+      ],
+      shadow: [
+        ["THE SHADOW: You admit you're afraid? How disappointing. I had prepared a much grander accusation.", "THE SHADOW: I am afraid too. I simply learned to make it look like anger."],
+        ["THE SHADOW: You are not trying to outrun me. That is new.", "THE SHADOW: Perhaps I only wanted someone to stop and look."],
+        ["THE SHADOW: I remember now. I was never chasing you. I was trying to keep up."]
+      ],
+      mask: [
+        ["THE MASK: You ask what is beneath me. An excellent question. A dreadful one.", "THE MASK: I wore this so nobody would recognise the face. Then I forgot which face I meant."],
+        ["THE MASK: You are still here, even after seeing the cracks.", "THE MASK: I thought being seen would be the end of me."],
+        ["THE MASK: I don't know how to take it off. Will you wait while I try?"]
+      ],
+      echo: [
+        ["ECHO: You remembered the room. Not the story you tell about it—the room itself.", "ECHO: The dust. The cold floor. The little scratch beside the door. You remember."],
+        ["ECHO: I thought you would blame me for staying.", "ECHO: I thought you would blame yourself for leaving."],
+        ["ECHO: I am tired of being the part of you that waits. I want to come home."]
+      ]
     };
-    battleMessage(lines[battle.id]); tone(350, 0.2);
-    battle.action = "enemy"; battle.timer = 0; battle.attackSpawned = false;
+    const exchange = acts[battle.id] || [["NARRATOR: You choose to listen."]];
+    const lines = exchange[Math.min(battle.mercy - 1, exchange.length - 1)];
+    tone(350, 0.2);
+    startDialog(lines, battle.portrait, "battle", () => {
+      if (battle) { battle.action = "enemy"; battle.timer = 0; battle.attackSpawned = false; }
+    });
+    return;
   } else {
     if (battle.mercy >= battle.mercyNeeded) finishBattle(true);
     else {
-      battleMessage("It is not ready to be spared.");
+      const refusals = {
+        choir: "THE CHOIR: We are still too tangled to let go.",
+        shadow: "THE SHADOW: Not yet. I still mistake you for the person who left.",
+        mask: "THE MASK: Not until I can look at you without borrowing a face.",
+        echo: "ECHO: Not yet. There is still one thing you have not remembered."
+      };
+      battleMessage(refusals[battle.id] || "It is not ready to be spared.");
       battle.action = "enemy"; battle.timer = 0; battle.attackSpawned = false;
     }
   }
@@ -1911,11 +2085,13 @@ function finishBattle(spare) {
       ], "echo", "world", finishSecretEnding);
       return;
     }
-    startDialog([
-      "The enemy lowers its guard.",
-      "For the first time, the silence feels peaceful.",
-      "You choose not to destroy what you do not understand."
-    ], id);
+    const sparedScenes = {
+      choir: ["THE CHOIR: We can be many voices again. We do not have to agree to exist.", "NARRATOR: The voices separate, each becoming a small, trembling light.", "THE CHOIR: Thank you for hearing the spaces between us."],
+      shadow: ["THE SHADOW: I thought you would try to erase me.", "NARRATOR: It folds itself at your feet, no longer reaching for your ankles.", "THE SHADOW: I can walk beside you. I don't have to walk ahead."],
+      mask: ["THE MASK: I have worn so many faces that I cannot tell which one is mine.", "NARRATOR: The Mask rests on the floor. Beneath it is not a monster, only a frightened silence.", "THE MASK: Stay until I learn how to be looked at."],
+      echo: ["ECHO: You remembered me.", "ECHO: I thought you would forget. Everyone forgets eventually.", "ECHO: There is nothing left to fight. Only something left to understand."]
+    };
+    startDialog(sparedScenes[id] || ["NARRATOR: The room grows quiet. The silence no longer feels like a threat."], id);
   } else {
     defeated++; addXP(18);
     if (id === "choir") flags.done_choir = true;
@@ -1930,10 +2106,12 @@ function finishBattle(spare) {
       ], "echo", "world", () => beginEnding());
       return;
     }
-    startDialog([
-      "The room grows quiet.",
-      "Something has ended, but the silence does not feel like peace."
-    ], id);
+    const defeatedScenes = {
+      choir: ["NARRATOR: The voices fall silent one by one. The last note remains in the air long after its singer is gone.", "NARRATOR: You have won. You cannot tell whether anyone heard you."],
+      shadow: ["THE SHADOW: At least... now I don't have to follow.", "NARRATOR: It collapses into the shape of an ordinary shadow. Yours is the only one left."],
+      mask: ["NARRATOR: The Mask falls. Its empty face turns toward the ceiling.", "NARRATOR: There is no triumph in the room. Only the sound of something that will never be asked its name."]
+    };
+    startDialog(defeatedScenes[id] || ["NARRATOR: The room grows quiet. Something has ended, but the silence does not feel like peace."], id);
   }
 }
 function spawnBullet(x, y, vx, vy, size = 10) { battle.bullets.push({ x, y, vx, vy, size }); }
@@ -2104,8 +2282,9 @@ function drawEnding() {
       "The lantern shines without casting a shadow."
     ]
   }[endingType];
-  ctx.fillStyle = "#d5d0c4"; ctx.font = "18px Georgia";
-  endings.forEach((line, index) => ctx.fillText(line, 400, 240 + index * 39));
+  ctx.fillStyle = "#d5d0c4"; ctx.font = "16px Georgia";
+  const endingLines = endings.flatMap(line => wrapTextFixed(line, 680, "16px Georgia"));
+  endingLines.slice(0, 8).forEach((line, index) => ctx.fillText(line, 400, 205 + index * 34));
   ctx.fillStyle = "#bcae83"; ctx.font = "15px Arial";
   ctx.fillText("PRESS ENTER TO RETURN TO THE TITLE", 400, 520);
 }
@@ -2379,6 +2558,11 @@ function update(dt) {
     }
   } else if (state === "dialog") {
     if (toastTimer > 0) toastTimer = Math.max(0, toastTimer - dt);
+    if (dialog) {
+      const pages = dialog.pagesByLine[dialog.index] || [[""]];
+      const pageLength = (pages[dialog.page] || [""]).join("\n").length;
+      dialog.reveal = Math.min(pageLength, dialog.reveal + dt * 54);
+    }
     if (pressed("escape")) openPause();
     else if (pressed("z", "enter")) advanceDialog();
   } else if (state === "puzzle") puzzleUpdate(dt);
@@ -2408,18 +2592,32 @@ function update(dt) {
 
 /* --------------------------- RENDER ------------------------ */
 function drawDialog() {
-  if (dialogReturnState === "battle" && battle) drawBattle();
-  else drawWorld();
-  ctx.fillStyle = "rgba(0,0,0,.84)"; ctx.fillRect(22, 390, 756, 188);
+  if (dialogReturnState === "battle" && battle) drawBattle(); else drawWorld();
+  ctx.fillStyle = "rgba(0,0,0,.88)"; ctx.fillRect(22, 390, 756, 188);
   ctx.strokeStyle = "#ddd8bd"; ctx.lineWidth = 3; ctx.strokeRect(22, 390, 756, 188);
-  drawPortrait(dialog.portrait, 43, 415, 125, 145);
-  ctx.fillStyle = "#fff"; ctx.font = "19px Georgia"; ctx.textAlign = "left";
+  ctx.fillStyle = "rgba(220,194,139,.10)"; ctx.fillRect(34, 402, 145, 162);
+  drawPortrait(dialog.portrait, 43, 415 + Math.sin(worldTime * 2.4) * 1.5, 125, 145);
   const pages = dialog.pagesByLine[dialog.index] || [[""]];
-  const visible = pages[dialog.page] || [""];
-  visible.forEach((line, index) => ctx.fillText(line, 190, 438 + index * 29));
-  ctx.fillStyle = "#c7c2a8"; ctx.font = "13px Arial"; ctx.fillText("Z / ENTER  —  CONTINUE", 575, 558);
+  const page = pages[dialog.page] || [""];
+  const fullText = page.join("\n");
+  const visibleLines = fullText.slice(0, Math.floor(dialog.reveal)).split("\n");
+  const speaker = dialog.speakers[dialog.index] || "NARRATOR";
+  const colours = {
+    ELIAS:"#f1cb83", MIRA:"#e5a9c5", ARCHIVIST:"#c5b2df", "THE ARCHIVIST":"#c5b2df",
+    ACTOR:"#e8a1a1", "THE ACTOR":"#e8a1a1", CLOCKKEEPER:"#d9c58d", "THE CLOCKKEEPER":"#d9c58d",
+    WHISPER:"#a9c8e7", MURMUR:"#c5a9db", ECHO:"#a9dce7", HERO:"#ded6c9",
+    "THE SHADOW":"#b9a9d5", "THE MASK":"#d8c6a9", "THE CHOIR":"#b6b0ce", NARRATOR:"#c7c2a8"
+  };
+  ctx.textAlign = "left"; ctx.fillStyle = colours[speaker] || "#e8d8b8";
+  ctx.font = "bold 13px monospace"; ctx.fillText(speaker, 190, 424);
+  ctx.fillStyle = "#fff"; ctx.font = "19px Georgia";
+  visibleLines.forEach((line, index) => ctx.fillText(line, 190, 454 + index * 27));
+  const complete = dialog.reveal >= fullText.length;
+  ctx.fillStyle = complete ? "#e5d19c" : "#aaa"; ctx.font = "12px Arial";
+  ctx.fillText(complete ? "Z / ENTER — CONTINUE" : "Z / ENTER — REVEAL", 575, 558);
   if (pages.length > 1) {
-    ctx.textAlign = "right"; ctx.fillText("PAGE " + (dialog.page + 1) + " / " + pages.length, 750, 558); ctx.textAlign = "left";
+    ctx.textAlign = "right"; ctx.fillStyle = "#c7c2a8";
+    ctx.fillText("PAGE " + (dialog.page + 1) + " / " + pages.length, 750, 558);
   }
 }
 function drawGameOver() {
