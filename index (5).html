@@ -266,7 +266,7 @@ function advanceDialog() {
 }
 function drawPortrait(id, x, y, width, height) {
   // The hero and Elias use their actual pixel sprites, never the generic bald fallback.
-  if (id === "hero" || id === "elias") {
+  if (id === "hero" || id === "elias" || id === "shadow" || id === "mask") {
     const sprite = makePixelCharacter(id, 0);
     const scale = Math.min(width / sprite.width, height / sprite.height);
     const drawWidth = sprite.width * scale;
