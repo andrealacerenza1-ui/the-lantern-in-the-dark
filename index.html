@@ -17,6 +17,6 @@ const fullButton=document.getElementById("fullscreen");
 fullButton.addEventListener("click",async()=>{try{if(!document.fullscreenElement){await document.getElementById("wrap").requestFullscreen();}else{await document.exitFullscreen();}}catch(error){fullButton.textContent="FULL SCREEN UNAVAILABLE";}});
 document.addEventListener("fullscreenchange",()=>{fullButton.textContent=document.fullscreenElement?"EXIT FULL SCREEN ⤢":"FULL SCREEN ⛶";});
 </script>
-<script type="module" src="js/game.js?v=2d4dfd4"></script>
+<script type="module" src="js/game.js?v=lantern-light-shelf-20261220"></script>
 </body>
 </html>
