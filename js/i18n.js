@@ -645,4 +645,5 @@ let currentLanguage=getLanguage();
 export function setLanguage(language){currentLanguage=language==="it"?"it":"en";try{localStorage.setItem("lantern_dark_language",currentLanguage)}catch(e){}return currentLanguage}
 PREFIX.push(["You find ","Trovi "],["The actor's rhythm: ","Il ritmo dell'Attore: "],["The hands move against the hour: ","Le lancette si muovono contro il tempo: "]);
 PREFIX.push(["You find ","Trovi "],["The actor's rhythm: ","Il ritmo dell'Attore: "],["The hands move against the hour: ","Le lancette si muovono contro il tempo: "],["Z / ENTER  —  ","Z / INVIO  —  "],["You strike. ","Colpisci. "],["CHAPTER 0","CAPITOLO 0"],["LV ","LIV "],["MEMORIES ","RICORDI "]);
+PREFIX.push(["CHAPTER ","CAPITOLO "]);
 export function t(value){const s=String(value);if(currentLanguage!=="it")return s;if(IT[s]!==undefined)return IT[s];for(const [a,b] of PREFIX)if(s.startsWith(a))return b+s.slice(a.length);return s}
