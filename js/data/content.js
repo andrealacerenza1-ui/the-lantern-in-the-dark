@@ -189,35 +189,35 @@ export const roomObjects = {
     { id: "corridor_back", name: "Back to the Platform", x: 55, y: 455, target: 0 },
     { id: "drawer", name: "Old station drawer", x: 260, y: 455, key: "drawer_8", item: "A brass luggage token" },
     { id: "shelf", name: "Dusty station shelves", x: 475, y: 455 },
-    { id: "window", name: "Rain-streaked station window", x: 625, y: 340 },
+    { id: "window", name: "Rain-streaked station window", x: 655, y: 340 },
     { id: "corridor_forward", name: "Passage to the Flooded Gallery", x: 750, y: 455, target: 1 }
   ],
   9: [
     { id: "corridor_back", name: "Back to the Gallery", x: 55, y: 455, target: 1 },
     { id: "drawer", name: "Waterlogged cabinet", x: 245, y: 455, key: "drawer_9", item: "A silver button" },
     { id: "shelf", name: "Soggy bookcase", x: 455, y: 455 },
-    { id: "window", name: "Blue glass window", x: 625, y: 340 },
+    { id: "window", name: "Blue glass window", x: 655, y: 340 },
     { id: "corridor_forward", name: "Passage to the Archive", x: 750, y: 455, target: 2 }
   ],
   10: [
     { id: "corridor_back", name: "Back to the Archive", x: 55, y: 455, target: 2 },
     { id: "drawer", name: "Archivist's drawer", x: 245, y: 455, key: "drawer_10", item: "A folded note" },
     { id: "shelf", name: "Regret-indexed shelves", x: 455, y: 455 },
-    { id: "window", name: "Dusty reading-room window", x: 625, y: 340 },
+    { id: "window", name: "Dusty reading-room window", x: 655, y: 340 },
     { id: "corridor_forward", name: "Passage to the Theatre", x: 750, y: 455, target: 3 }
   ],
   11: [
     { id: "corridor_back", name: "Back to the Theatre", x: 55, y: 455, target: 3 },
     { id: "drawer", name: "Prop cabinet", x: 245, y: 455, key: "drawer_11", item: "A faded ticket stub" },
     { id: "shelf", name: "Costume shelves", x: 455, y: 455 },
-    { id: "window", name: "Curtained theatre window", x: 625, y: 340 },
+    { id: "window", name: "Curtained theatre window", x: 655, y: 340 },
     { id: "corridor_forward", name: "Passage to the Chapel", x: 750, y: 455, target: 4 }
   ],
   12: [
     { id: "corridor_back", name: "Back to the Chapel", x: 55, y: 455, target: 4 },
     { id: "drawer", name: "Locked-looking wooden drawer", x: 245, y: 455, key: "drawer_12", item: "The Broken Glass Fragment" },
     { id: "shelf", name: "Clockmaker's shelves", x: 455, y: 455 },
-    { id: "window", name: "Moonlit chapel window", x: 625, y: 340 },
+    { id: "window", name: "Moonlit chapel window", x: 655, y: 340 },
     { id: "corridor_forward", name: "Passage to the Last Corridor", x: 750, y: 455, target: 5 }
   ]
 };
