@@ -478,8 +478,14 @@ function beginRoomCutscene(roomIndex){
  state="cutscene";return true;
 }
 function currentCutscenePositions(){
- const beat=roomCutscenes[cutscene.room].beats[cutscene.index],t=Math.max(0,Math.min(1,cutscene.age/.72)),e=t*t*(3-2*t),out={};
- for(const id of Object.keys(beat.positions)){const to=cutscene.to[id]||beat.positions[id],from=cutscene.from[id]||to;out[id]=[from[0]+(to[0]-from[0])*e,from[1]+(to[1]-from[1])*e];}
+ const beat=roomCutscenes[cutscene.room].beats[cutscene.index],t=Math.max(0,Math.min(1,cutscene.age/.92)),e=t*t*(3-2*t),out={};
+ for(const id of Object.keys(beat.positions)){
+  const to=cutscene.to[id]||beat.positions[id],from=cutscene.from[id]||to;
+  const dx=to[0]-from[0],dy=to[1]-from[1];
+  // Each arrival has a little cinematic arc instead of a flat, identical slide.
+  const arc=Math.sin(e*Math.PI)*(cutscene.room===1?15:cutscene.room===3?-10:cutscene.room===6?12:7);
+  out[id]=[from[0]+dx*e,from[1]+dy*e+arc];
+ }
  return out;
 }
 function finishCutscene(){if(!cutscene){state="world";return;}flags["seen_cutscene_"+cutscene.room]=true;cutscene=null;state="world";tone(520,.08);}
@@ -500,6 +506,58 @@ function drawCutsceneEffect(kind,age){
  else if(kind==="mirror"){for(let i=0;i<9;i++){const a=age*.4+i*Math.PI*2/9,x=400+Math.cos(a)*(120+i%3*28),y=265+Math.sin(a)*(75+i%2*24);ctx.save();ctx.translate(x,y);ctx.rotate(a);polygon([[0,-16],[9,0],[0,18],[-8,2]],"rgba(174,222,239,.58)");ctx.restore();}}
  ctx.restore();
 }
+function drawRoomArrivalMoment(roomIndex,age){
+ const t=Math.max(0,Math.min(1,age/2.4)),ease=t*t*(3-2*t);
+ ctx.save();
+ // Each chamber gets its own entrance event, not the same generic fade.
+ if(roomIndex===0){
+  const beamX=800-((age*260)%1180);
+  const beam=ctx.createLinearGradient(beamX-110,0,beamX+90,0);
+  beam.addColorStop(0,"rgba(170,205,225,0)");beam.addColorStop(.5,"rgba(210,230,240,.12)");beam.addColorStop(1,"rgba(170,205,225,0)");
+  ctx.fillStyle=beam;ctx.fillRect(beamX-110,90,200,340);
+  for(let i=0;i<5;i++){const x=(i*173-age*(85+i*9)+1800)%900;ctx.fillStyle="rgba(220,232,238,"+(.07+(i%2)*.04)+")";ctx.fillRect(x,330+i*17,90,2);}
+  ctx.fillStyle="rgba(255,218,153,"+(Math.max(0,1-Math.abs(((age*240)%800)-beamX)/95)*.18)+")";ctx.beginPath();ctx.arc(beamX,286,42,0,Math.PI*2);ctx.fill();
+ }else if(roomIndex===1){
+  // A submerged doorway: waterline rises, then breaks into rings and bubbles.
+  const waterY=410-125*ease;
+  ctx.fillStyle="rgba(68,164,183,"+(.10+.10*Math.sin(age*3))+")";ctx.fillRect(0,waterY,800,600-waterY);
+  for(let i=0;i<9;i++){const x=55+i*91+Math.sin(age*1.7+i)*13,y=waterY+18+i%3*21;ctx.strokeStyle="rgba(169,239,239,"+(.18+.22*(.5+.5*Math.sin(age*2+i)))+")";ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(x,y,18+(age*26+i*7)%46,4+i%3,0,0,Math.PI*2);ctx.stroke();}
+  for(let i=0;i<18;i++){const x=(i*47+Math.sin(age+i)*14)%800,y=390-((age*48+i*29)%300);ctx.fillStyle="rgba(190,245,245,.35)";ctx.beginPath();ctx.arc(x,y,1+i%3,0,Math.PI*2);ctx.fill();}
+ }else if(roomIndex===2){
+  // Loose archive pages spiral inward as if pulled toward an invisible index.
+  for(let i=0;i<22;i++){const a=age*(.8+i%4*.12)+i*2.399,radius=35+(i*29)%260*(1-ease*.55),x=400+Math.cos(a)*radius,y=265+Math.sin(a)*radius*.62;
+   ctx.save();ctx.translate(x,y);ctx.rotate(a*.55);ctx.globalAlpha=.18+.35*(1-ease*.35);ctx.fillStyle=i%4===0?"#d9c18c":"#eee4c9";ctx.fillRect(-5,-8,10,16);ctx.strokeStyle="rgba(94,71,55,.6)";ctx.strokeRect(-5,-8,10,16);ctx.restore();}
+  ctx.globalAlpha=.12*(1-ease);ctx.strokeStyle="#e9d8ae";ctx.lineWidth=2;ctx.beginPath();ctx.arc(400,265,50+age*38,0,Math.PI*2);ctx.stroke();
+ }else if(roomIndex===3){
+  // Theatre curtains pull apart while a searching follow-spot finds the stage.
+  const opening= Math.min(1,age/1.6),curtain=290*(1-opening);
+  ctx.fillStyle="rgba(62,20,43,.78)";ctx.fillRect(0,75,curtain,355);ctx.fillRect(800-curtain,75,curtain,355);
+  for(let i=0;i<7;i++){ctx.strokeStyle="rgba(211,143,158,.18)";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(i*42,75);ctx.lineTo(i*42+curtain*.25,430);ctx.stroke();ctx.beginPath();ctx.moveTo(800-i*42,75);ctx.lineTo(800-i*42-curtain*.25,430);ctx.stroke();}
+  const sx=400+Math.sin(age*1.25)*175;ctx.fillStyle="rgba(255,232,177,.075)";polygon([[sx-12,80],[sx+12,80],[sx+185,430],[sx-185,430]],"rgba(255,232,177,.075)");
+  ctx.fillStyle="rgba(255,229,170,.18)";ctx.beginPath();ctx.ellipse(sx,432,120,10,0,0,Math.PI*2);ctx.fill();
+ }else if(roomIndex===4){
+  // Clockwork chapel: pendulum sweeps across the room, gears pulse in sequence.
+  drawGear(150,185,54,12,age*.6,"rgba(190,165,116,.27)");drawGear(660,175,84,16,-age*.42,"rgba(212,185,130,.28)");
+  drawGear(575,355,43,10,age*.82,"rgba(156,139,112,.25)");
+  const swing=Math.sin(age*1.8)*.58;ctx.translate(400,115);ctx.rotate(swing);ctx.strokeStyle="rgba(220,198,150,.6)";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,230);ctx.stroke();ctx.fillStyle="#c7ad79";ctx.beginPath();ctx.arc(0,230,17,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#f1dfb8";ctx.lineWidth=2;ctx.stroke();
+ }else if(roomIndex===5){
+  // The four spirits appear as separate pools of darkness and light.
+  for(let i=0;i<4;i++){const x=[145,330,535,710][i],phase=age*1.4+i*1.7,r=32+Math.sin(phase)*12;
+   const g=ctx.createRadialGradient(x,270,2,x,270,r*2.4);g.addColorStop(0,i===2?"rgba(226,208,156,.22)":"rgba(122,133,170,.18)");g.addColorStop(1,"rgba(18,16,31,0)");ctx.fillStyle=g;ctx.fillRect(x-r*2.4,270-r*2.4,r*4.8,r*4.8);}
+  for(let i=0;i<12;i++){const x=400+Math.sin(age*.7+i)*((i*37)%260),y=100+((i*61+age*30)%310);ctx.strokeStyle="rgba(175,177,212,.18)";ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.sin(age+i)*24,y+36);ctx.stroke();}
+ }else if(roomIndex===6){
+  // Mirror fragments orbit the visitor, then align into a broken halo.
+  for(let i=0;i<13;i++){const a=age*.75+i*Math.PI*2/13,r=210-ease*70+(i%3)*16,x=400+Math.cos(a)*r,y=260+Math.sin(a)*r*.58;
+   ctx.save();ctx.translate(x,y);ctx.rotate(a+age*.3);polygon([[0,-17],[7,-2],[2,17],[-7,4]],"rgba(177,224,238,.48)");ctx.strokeStyle="rgba(235,247,247,.7)";ctx.stroke();ctx.restore();}
+  const flash=Math.max(0,1-Math.abs(age-1.15)*2.6);ctx.fillStyle="rgba(205,240,246,"+(flash*.10)+")";ctx.fillRect(0,75,800,360);
+ }else if(roomIndex===7){
+  // Shadow and Mask are announced by opposing red and blue pulses.
+  for(let i=0;i<5;i++){const radius=40+i*48+((age*70)%48);ctx.strokeStyle=i%2?"rgba(172,70,102,.14)":"rgba(171,199,218,.14)";ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(400,280,radius,radius*.48,0,0,Math.PI*2);ctx.stroke();}
+  const pulse=.5+.5*Math.sin(age*3.2);ctx.fillStyle="rgba(121,33,61,"+(.07*pulse)+")";ctx.fillRect(0,75,800,360);
+ }
+ ctx.restore();
+}
+
 function drawCinematicCharacter(id,x,y,moving,facing="down"){
  const frame=moving?Math.floor(worldTime*10)%2:Math.floor(worldTime*1.8+x*.01)%2,baseSprite=makePixelCharacter(id,frame),sprite=getDirectionalSprite(id,frame,baseSprite,facing),height=id==="hero"?116:136,width=height*(sprite.width/sprite.height),bob=moving?0:Math.round(Math.sin(worldTime*2.2+x*.02)*1.5),drawX=Math.round(x-width/2),drawY=Math.round(y-height+bob);
  ctx.fillStyle="rgba(0,0,0,.35)";ctx.beginPath();ctx.ellipse(x,y-2,width*.24,5,0,0,Math.PI*2);ctx.fill();
@@ -511,7 +569,7 @@ function drawCinematicCharacter(id,x,y,moving,facing="down"){
 function drawCutscene(){
  if(!cutscene){drawWorld();return;}
  const scene=roomCutscenes[cutscene.room],entry=scene.beats[cutscene.index];
- drawBackground();drawCutsceneEffect(entry.fx,cutscene.age);
+ drawBackground();drawCutsceneEffect(entry.fx,cutscene.age);drawRoomArrivalMoment(cutscene.room,cutscene.age);
  const positions=currentCutscenePositions(),ids=Object.keys(positions).sort((a,b)=>positions[a][1]-positions[b][1]);
  for(const id of ids){const from=cutscene.from[id]||positions[id],to=cutscene.to[id]||positions[id],vx=to[0]-from[0],vy=to[1]-from[1],moving=Math.hypot(vx,vy)>8&&cutscene.age<.78,facing=Math.abs(vx)>Math.abs(vy)?(vx<0?"left":"right"):(vy<0?"up":"down");drawCinematicCharacter(id,positions[id][0],positions[id][1],moving,facing);}
  ctx.fillStyle="rgba(3,4,10,.94)";ctx.fillRect(0,0,W,45);ctx.fillRect(0,438,W,162);
