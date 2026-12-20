@@ -1,6 +1,7 @@
 "use strict";
 
 import { rooms, roomCutscenes, puzzleData, bosses, introScenes, musicThemes, bossMusicThemes, roomObjects } from "./data/content.js";
+import { t, getLanguage, setLanguage } from "./i18n.js";
 
 /* =========================================================
    THE LANTERN IN THE DARK
@@ -9,7 +10,11 @@ import { rooms, roomCutscenes, puzzleData, bosses, introScenes, musicThemes, bos
 
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
+const nativeFillText = ctx.fillText.bind(ctx);
+ctx.fillText = (value, ...args) => nativeFillText(t(value), ...args);
 const W = 800, H = 600;
+const helpElement=document.getElementById("help");
+if(helpElement)helpElement.textContent=getLanguage()==="it"?"MENU: ↑ / ↓ + INVIO O CLIC · MOVIMENTO: WASD / FRECCE · INTERAGISCI: Z / INVIO · INVENTARIO: X · STATO: C · SALVA: P · PAUSA: ESC":"MENU: ↑ / ↓ + ENTER OR CLICK · MOVE: WASD / ARROWS · INTERACT: Z / ENTER · INVENTORY: X · STATUS: C · SAVE: P · PAUSE: ESC";
 ctx.imageSmoothingEnabled = false;
 
 const PLAYER_HEIGHT = 1.6;
@@ -212,7 +217,7 @@ let cutscene = null;
 
 /* The normal exit in room 5 is separate from the optional mirror. */
 
-function notify(message) { toast = message; toastTimer = 2.8; }
+function notify(message) { toast = t(message); toastTimer = 2.8; }
 function addMemory(number) {
   if (!memories.includes(number)) {
     memories.push(number);
@@ -684,7 +689,7 @@ function startDialog(lines, portrait = "elias", returnState = "world", onEnd = n
   dialog = {
     lines: parsed.map(line => line.text),
     speakers: parsed.map(line => line.speaker),
-    pagesByLine: parsed.map(line => paginateText(line.text)),
+    pagesByLine: parsed.map(line => paginateText(t(line.text))),
     index: 0, page: 0, reveal: 0, portrait, onEnd
   };
   dialogReturnState = returnState;
@@ -1997,7 +2002,7 @@ function drawPuzzle() {
   ctx.textAlign = "center"; ctx.fillStyle = "#f0dfb0"; ctx.font = "27px Georgia";
   ctx.fillText(puzzle.title, 400, 140);
   ctx.fillStyle = "#ddd"; ctx.font = "17px Georgia";
-  const clueLines = wrapTextFixed(puzzle.clue, 620, "17px Georgia");
+  const clueLines = wrapTextFixed(t(puzzle.clue), 620, "17px Georgia");
   clueLines.forEach((line, index) => ctx.fillText(line, 400, 185 + index * 25));
 
   if (puzzle.type === "timing") {
@@ -3294,12 +3299,12 @@ function update(dt) {
     else if(pressed("o"))activateTitleMenu(2);
   } else if (state === "settings") {
     if (pressed("escape", "enter", "o")) state = settingsReturnState;
-    else if (pressed("arrowup", "w")) settingsSelection = (settingsSelection + 2) % 3;
-    else if (pressed("arrowdown", "s")) settingsSelection = (settingsSelection + 1) % 3;
-    else if (pressed("arrowleft", "a")) changeAudioVolume(settingsSelection, -5);
-    else if (pressed("arrowright", "d")) changeAudioVolume(settingsSelection, 5);
-    else if (pressed("home")) changeAudioVolume(settingsSelection, -100);
-    else if (pressed("end")) changeAudioVolume(settingsSelection, 100);
+    else if (pressed("arrowup", "w")) settingsSelection = (settingsSelection + 3) % 4;
+    else if (pressed("arrowdown", "s")) settingsSelection = (settingsSelection + 1) % 4;
+    else if (pressed("arrowleft", "a")) { if(settingsSelection===0)setLanguage(getLanguage()==="it"?"en":"it"); else changeAudioVolume(settingsSelection-1, -5); }
+    else if (pressed("arrowright", "d")) { if(settingsSelection===0)setLanguage(getLanguage()==="it"?"en":"it"); else changeAudioVolume(settingsSelection-1, 5); }
+    else if (pressed("home")&&settingsSelection>0) changeAudioVolume(settingsSelection-1, -100);
+    else if (pressed("end")&&settingsSelection>0) changeAudioVolume(settingsSelection-1, 100);
   }
 }
 
@@ -3329,7 +3334,7 @@ function drawDialog() {
     "THE SHADOW":"#b9a9d5", "THE MASK":"#d8c6a9", "THE CHOIR":"#b6b0ce", NARRATOR:"#c7c2a8"
   };
   ctx.textAlign = "left"; ctx.fillStyle = colours[speaker] || "#e8d8b8";
-  ctx.font = "bold 13px monospace"; ctx.fillText(speaker, 190, 424);
+  ctx.font = "bold 13px monospace"; ctx.fillText(t(speaker), 190, 424);
   ctx.fillStyle = "#fff"; ctx.font = "19px Georgia";
   visibleLines.forEach((line, index) => ctx.fillText(line, 190, 454 + index * 27));
   const complete = dialog.reveal >= fullText.length;
@@ -3343,27 +3348,32 @@ function drawDialog() {
 function drawSettings() {
   drawTitle();
   ctx.fillStyle="rgba(3,5,12,.78)";ctx.fillRect(0,0,W,H);
-  ctx.fillStyle="rgba(9,12,25,.97)";ctx.fillRect(145,82,510,435);
-  ctx.strokeStyle="#c4a36d";ctx.lineWidth=2;ctx.strokeRect(145,82,510,435);
-  ctx.strokeStyle="rgba(196,163,109,.28)";ctx.lineWidth=1;ctx.strokeRect(153,90,494,419);
-  ctx.textAlign="center";ctx.fillStyle="#f2dfb7";ctx.font="bold 29px Georgia";ctx.fillText("AUDIO SETTINGS",400,132);
-  ctx.fillStyle="#b9a98e";ctx.font="12px monospace";ctx.fillText("MAKE THE NIGHT SOUND THE WAY YOU LIKE",400,157);
+  ctx.fillStyle="rgba(9,12,25,.97)";ctx.fillRect(145,72,510,455);
+  ctx.strokeStyle="#c4a36d";ctx.lineWidth=2;ctx.strokeRect(145,72,510,455);
+  ctx.strokeStyle="rgba(196,163,109,.28)";ctx.lineWidth=1;ctx.strokeRect(153,80,494,439);
+  ctx.textAlign="center";ctx.fillStyle="#f2dfb7";ctx.font="bold 29px Georgia";ctx.fillText("AUDIO SETTINGS",400,119);
+  ctx.fillStyle="#b9a98e";ctx.font="12px monospace";ctx.fillText("MAKE THE NIGHT SOUND THE WAY YOU LIKE",400,143);
+  const languageSelected=settingsSelection===0;
+  if(languageSelected){ctx.fillStyle="rgba(210,178,121,.10)";ctx.fillRect(178,157,444,43);ctx.strokeStyle="rgba(210,178,121,.55)";ctx.strokeRect(178,157,444,43);}
+  ctx.textAlign="left";ctx.fillStyle=languageSelected?"#ffe4ad":"#d8cbb6";ctx.font="bold 13px monospace";ctx.fillText((languageSelected?"›  ":"   ")+"LANGUAGE",194,184);
+  ctx.textAlign="right";ctx.fillStyle="#f3dfb8";ctx.font="bold 14px monospace";ctx.fillText(getLanguage()==="it"?"ITALIANO":"ENGLISH",606,184);
+  ctx.fillStyle="#8e8790";ctx.font="10px monospace";ctx.textAlign="left";ctx.fillText("LEFT / RIGHT TO CHANGE",194,197);
   const rows=[
     {label:"MUSIC VOLUME",value:musicVolume,detail:"Background music and melodies"},
     {label:"SOUND EFFECTS",value:effectsVolume,detail:"Dialog blips, footsteps and effects"},
     {label:"ARRANGEMENT LAYERS",value:narratorVolume,detail:"Harmony, bass and answering melodies"}
   ];
   rows.forEach((row,i)=>{
-    const y=220+i*88,selected=settingsSelection===i;
-    if(selected){ctx.fillStyle="rgba(210,178,121,.10)";ctx.fillRect(178,y-39,444,72);ctx.strokeStyle="rgba(210,178,121,.55)";ctx.strokeRect(178,y-39,444,72);}
-    ctx.textAlign="left";ctx.fillStyle=selected?"#ffe4ad":"#d8cbb6";ctx.font="bold 13px monospace";ctx.fillText((selected?"›  ":"   ")+row.label,194,y-14);
-    ctx.textAlign="right";ctx.fillStyle="#f3dfb8";ctx.font="bold 14px monospace";ctx.fillText(row.value+"%",606,y-14);
-    ctx.fillStyle="#302b35";ctx.fillRect(194,y,410,10);
-    ctx.fillStyle="#d0a967";ctx.fillRect(194,y,410*row.value/100,10);
-    ctx.fillStyle="#8e8790";ctx.font="10px monospace";ctx.textAlign="left";ctx.fillText(row.detail,194,y+29);
+    const y=258+i*75,selected=settingsSelection===i+1;
+    if(selected){ctx.fillStyle="rgba(210,178,121,.10)";ctx.fillRect(178,y-34,444,65);ctx.strokeStyle="rgba(210,178,121,.55)";ctx.strokeRect(178,y-34,444,65);}
+    ctx.textAlign="left";ctx.fillStyle=selected?"#ffe4ad":"#d8cbb6";ctx.font="bold 13px monospace";ctx.fillText((selected?"›  ":"   ")+row.label,194,y-12);
+    ctx.textAlign="right";ctx.fillStyle="#f3dfb8";ctx.font="bold 14px monospace";ctx.fillText(row.value+"%",606,y-12);
+    ctx.fillStyle="#302b35";ctx.fillRect(194,y+2,410,8);
+    ctx.fillStyle="#d0a967";ctx.fillRect(194,y+2,410*row.value/100,8);
+    ctx.fillStyle="#8e8790";ctx.font="10px monospace";ctx.textAlign="left";ctx.fillText(row.detail,194,y+27);
   });
-  ctx.textAlign="center";ctx.fillStyle="#e9d8b7";ctx.font="13px monospace";ctx.fillText("UP / DOWN  SELECT     LEFT / RIGHT  ADJUST 5%",400,493);
-  ctx.fillStyle="#b8aa96";ctx.font="11px monospace";ctx.fillText("HOME  0%     END  100%     ENTER / ESC  BACK",400,510);
+  ctx.textAlign="center";ctx.fillStyle="#e9d8b7";ctx.font="12px monospace";ctx.fillText("UP / DOWN SELECT     LEFT / RIGHT CHANGE",400,496);
+  ctx.fillStyle="#b8aa96";ctx.font="11px monospace";ctx.fillText("HOME 0%   END 100%   ENTER / ESC BACK",400,514);
   ctx.textAlign="left";
 }
 function drawGameOver() {
@@ -3443,8 +3453,8 @@ canvas.addEventListener("pointermove",event=>{
   const y=(event.clientY-rect.top)*H/rect.height;
   if(state==="title"&&x>=52&&x<=378&&y>=321&&y<=540){
     menuSelection=Math.max(0,Math.min(5,Math.floor((y-321)/38)));
-  }else if(state==="settings"&&x>=178&&x<=622&&y>=181&&y<=455){
-    settingsSelection=Math.max(0,Math.min(2,Math.floor((y-181)/88)));
+  }else if(state==="settings"&&x>=178&&x<=622&&y>=157&&y<=465){
+    settingsSelection=y<205?0:Math.max(1,Math.min(3,Math.floor((y-220)/75)+1));
   }else{canvas.style.cursor="default";}
 });
 canvas.addEventListener("pointerdown", event=>{
@@ -3468,13 +3478,10 @@ canvas.addEventListener("pointerdown", event=>{
     return;
   }
   if(state==="settings"){
-    if(y>=181&&y<=455){
-      const index=Math.max(0,Math.min(2,Math.floor((y-181)/88)));
-      settingsSelection=index;
-      if(x>=194&&x<=604){
-        const value=Math.round(Math.max(0,Math.min(100,(x-194)/410*100)));
-        const current=[musicVolume,effectsVolume,narratorVolume][index];
-        changeAudioVolume(index,value-current);
+    if(y>=157&&y<=465){
+      if(y<205){settingsSelection=0;if(x>=194&&x<=604)setLanguage(getLanguage()==="it"?"en":"it");}
+      else{const index=Math.max(1,Math.min(3,Math.floor((y-220)/75)+1));settingsSelection=index;
+        if(x>=194&&x<=604){const value=Math.round(Math.max(0,Math.min(100,(x-194)/410*100)));const current=[musicVolume,effectsVolume,narratorVolume][index-1];changeAudioVolume(index-1,value-current);}
       }
     }else if(x>=145&&x<=655&&y>=470&&y<=530){state=settingsReturnState;}
     return;
