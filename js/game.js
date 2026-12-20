@@ -2889,6 +2889,36 @@ function drawIntro() {
   ctx.restore();
   ctx.fillStyle="#03050a";ctx.fillRect(0,0,W,35);ctx.fillRect(0,H-35,W,35);
   ctx.globalAlpha=.08;for(let i=0;i<55;i++){const x=(i*137+t*9)%W,y=(i*71+t*17)%H;ctx.fillStyle="#f4e7ce";ctx.fillRect(x,y,1,1);}ctx.globalAlpha=1;
+  // Velvet theatre curtains frame the prologue: they part at the beginning
+  // and draw together again for the final blackout, following the soundtrack clock.
+  {
+    const total=getPrologueTotalDuration();
+    const smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};
+    const opening=smooth(introAge/2.35);
+    const closing=smooth((introAge-(total-2.55))/2.55);
+    const openness=Math.min(opening,1-closing);
+    const panel=Math.max(0,(1-openness)*414);
+    const drawVelvet=(left)=>{
+      if(panel<1)return;
+      ctx.save();ctx.beginPath();
+      if(left){ctx.moveTo(0,0);ctx.lineTo(panel+18,0);ctx.quadraticCurveTo(panel-8,155,panel+12,300);ctx.quadraticCurveTo(panel+34,465,panel-6,H);ctx.lineTo(0,H);}
+      else{ctx.moveTo(W,0);ctx.lineTo(W-panel-18,0);ctx.quadraticCurveTo(W-panel+8,155,W-panel-12,300);ctx.quadraticCurveTo(W-panel-34,465,W-panel+6,H);ctx.lineTo(W,H);}
+      ctx.closePath();
+      const edge=left?panel:W-panel,grad=ctx.createLinearGradient(left?0:W-panel,0,left?panel:W,0);
+      if(left){grad.addColorStop(0,"#210914");grad.addColorStop(.28,"#6e1730");grad.addColorStop(.68,"#9b2940");grad.addColorStop(1,"#3a1023");}
+      else{grad.addColorStop(0,"#3a1023");grad.addColorStop(.32,"#9b2940");grad.addColorStop(.72,"#6e1730");grad.addColorStop(1,"#210914");}
+      ctx.fillStyle=grad;ctx.fill();ctx.save();ctx.clip();
+      for(let f=0;f<7;f++){const x=left?panel*(f/7):W-panel+panel*(f/7);ctx.strokeStyle=f%2===0?"rgba(238,164,137,.16)":"rgba(15,3,12,.28)";ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(x,0);ctx.bezierCurveTo(x+(left?10:-10),170,x+(left?-13:13),390,x,H);ctx.stroke();}
+      ctx.restore();ctx.strokeStyle="rgba(226,184,111,.8)";ctx.lineWidth=3;ctx.beginPath();
+      if(left){ctx.moveTo(edge+8,0);ctx.quadraticCurveTo(edge-15,210,edge+3,H);}else{ctx.moveTo(edge-8,0);ctx.quadraticCurveTo(edge+15,210,edge-3,H);}ctx.stroke();
+      if(openness>.28){const tx=left?Math.min(panel-18,104):Math.max(W-panel+18,W-104),ty=365;ctx.strokeStyle="#d5ad68";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(tx,ty-22);ctx.quadraticCurveTo(tx+(left?18:-18),ty,tx,ty+18);ctx.stroke();ctx.fillStyle="#e4c27e";ctx.beginPath();ctx.arc(tx,ty+20,5,0,Math.PI*2);ctx.fill();}
+      ctx.restore();
+    };
+    drawVelvet(true);drawVelvet(false);
+    ctx.save();const pelmet=ctx.createLinearGradient(0,0,0,31);pelmet.addColorStop(0,"#310d20");pelmet.addColorStop(.55,"#81223a");pelmet.addColorStop(1,"#3b1024");ctx.fillStyle=pelmet;ctx.fillRect(0,0,W,24);
+    ctx.strokeStyle="rgba(226,190,119,.85)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,23);ctx.lineTo(W,23);ctx.stroke();
+    for(let x=14;x<W;x+=28){ctx.fillStyle="rgba(235,196,126,.65)";ctx.beginPath();ctx.arc(x,25,2,0,Math.PI*2);ctx.fill();}ctx.restore();
+  }
   // Subtitles trail the scene clock slightly because the recorded vocal enters
   // later than the current caption reveal. Keep text from getting ahead of the singer.
   const PROLOGUE_SUBTITLE_DELAY = 2.4;
