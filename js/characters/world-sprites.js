@@ -495,7 +495,7 @@ export function getDirectionalSprite(id, walkFrame, sourceSprite, facing) {
     if(flip){ctx.translate(24,0);ctx.scale(-1,1);}
     const d="#211b22",g="#e6bd69",r="#8b5d2c";
     const c="#f4e3b0",w="#fff0c8",b="#493329";
-    const m="#76513a",q="#a07850",p="#17151e",shoe="#100f15";
+    const m="#76513a",q="#a07850",leg="#17151e",shoe="#100f15";
     if(facing==="up"){
       // Rear view: tall, narrow shade, same proportions as the front.
       p(8,0,8,1,d); p(7,1,10,1,r); p(5,2,14,1,d);
@@ -509,28 +509,27 @@ export function getDirectionalSprite(id, walkFrame, sourceSprite, facing) {
       p(9,20,2,6,m); p(13,20,2,6,m); p(11,20,2,7,q);
       p(6,20,2,7,d); p(16,20,2,7,d);
     }else{
-      // Extreme slim profile: tall lampshade, only 7-8 pixels wide.
-      // Keep the shade visibly taller than its width; no square/boxy side head.
-      p(10,0,4,1,d); p(9,1,6,1,r);
-      p(9,2,7,1,d); p(8,3,8,1,d);
-      p(8,4,8,8,d); p(9,12,7,1,d);
-      p(10,1,4,1,g); p(9,2,6,1,c);
-      p(9,3,7,1,g); p(9,4,7,3,w);
-      p(9,7,7,3,c); p(9,10,7,2,w);
-      p(9,12,7,1,g); p(10,13,5,1,r);
-      // Pull-chain sits on the far edge and does not widen the lamp itself.
-      p(16,8,1,4,d); p(16,12,1,2,g); p(15,14,2,1,d);
-      // Tiny dark socket and an exceptionally narrow, tall body.
+      // Slim profile of a table-lamp shade: tall, with a gently stepped flare at its lower rim.
+      // The top is narrower than the base, so it reads as a lampshade rather than a box.
+      p(11,0,2,1,d); p(10,1,4,1,d); p(9,2,6,1,d);
+      p(9,3,6,1,d); p(9,4,6,5,d); p(8,9,8,2,d);
+      p(8,11,8,1,d); p(9,12,6,1,d);
+      p(11,1,2,1,g); p(10,2,4,1,c);
+      p(10,3,4,1,g); p(10,4,4,3,w);
+      p(10,7,4,2,c); p(9,9,6,2,w);
+      p(9,11,6,1,g); p(10,12,4,1,r);
+      // A tiny pull-chain hangs at the outer edge, without widening the shade.
+      p(15,8,1,3,d); p(15,11,1,2,g); p(14,13,2,1,d);
+      // Small socket and a narrow, fitted side-on body.
       p(10,14,5,1,g); p(11,15,3,2,d); p(10,17,5,1,d);
-      // Side-on coat is a narrow column; arms stay close to the torso.
-      p(10,18,6,1,d); p(10,19,6,8,d); p(11,19,4,8,b);
+      p(10,18,5,1,d); p(10,19,5,8,d); p(11,19,3,8,b);
       p(12,20,2,6,m); p(13,20,1,7,q);
-      p(9,20,1,6,d); p(16,20,1,6,d);
-      p(10,27,6,2,d);
+      p(9,20,1,6,d); p(15,20,1,6,d);
+      p(10,27,5,2,d);
     }
     const st=step;
-    p(9,28,2,5,p); p(13,28,2,5,p);
-    p(9,32+st,2,1,p); p(13,32+(1-st),2,1,p);
+    p(9,28,2,5,leg); p(13,28,2,5,leg);
+    p(9,32+st,2,1,leg); p(13,32+(1-st),2,1,leg);
     p(7,33+st,5,2,shoe); p(12,33+(1-st),5,2,shoe);
     p(7,33+st,4,1,d); p(13,33+(1-st),4,1,d);
     if(facing==="up"){p(11,22,2,1,g);p(11,25,2,1,g);}
