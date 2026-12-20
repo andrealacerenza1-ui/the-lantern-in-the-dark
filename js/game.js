@@ -1258,10 +1258,14 @@ function drawCharacter(id, x, y, isPlayer = false) {
   drawCharacterSignature(id,x + motion.x,y + motion.y,width,height,phase,moving,isPlayer);
   if (isPlayer && flags.lantern) {
     const glow = .12 + .07 * (.5 + .5 * Math.sin(worldTime * 5));
+    // The hand-held lantern is mirrored with the heroine's side-facing sprite.
+    const lanternSide = facing === "left" ? -1 : 1;
+    const lanternX = Math.round(x + motion.x + width * .23 * lanternSide);
+    const lanternY = Math.round(y - height * .39 + motion.y);
     ctx.fillStyle = `rgba(255,211,125,${glow})`;
-    ctx.fillRect(Math.round(x + motion.x + width * .23), Math.round(y - height * .39 + motion.y), 14, 14);
+    ctx.fillRect(lanternX - 2, lanternY, 14, 14);
     ctx.fillStyle="rgba(255,232,174,"+(.35+.35*Math.abs(Math.sin(worldTime*9)))+")";
-    ctx.fillRect(Math.round(x+motion.x+width*.23+5),Math.round(y-height*.39+motion.y-5-Math.abs(Math.sin(worldTime*9))*3),3,5);
+    ctx.fillRect(lanternX + 3, lanternY - 5 - Math.abs(Math.sin(worldTime*9))*3, 3, 5);
   }
 }
 function drawObject(object) {
@@ -1287,13 +1291,26 @@ function drawObject(object) {
       ctx.fillStyle=roomPalette[0];ctx.fillRect(x-42,y-105,84,100);
       ctx.strokeStyle=roomPalette[1];ctx.lineWidth=4;ctx.strokeRect(x-44,y-107,88,104);
       for(let r=0;r<3;r++){
-        const yy=y-83+r*32;ctx.fillStyle=roomPalette[1];ctx.fillRect(x-39,yy+22,78,5);
+        const yy=y-83+r*32;
+        const shelfTop=yy+22;
+        // A dark contact shadow makes every book visibly rest on the board.
+        ctx.fillStyle="rgba(8,7,13,.48)";ctx.fillRect(x-37,shelfTop-1,74,3);
         for(let i=0;i<6;i++){
           const book=["#8a6a55","#9c8b70","#596d79","#b39a6a","#7b5267","#71836e"][(i+r+room)%6];
-          ctx.fillStyle="#211923";ctx.fillRect(x-35+i*12,yy+(i%2)*2,9,22+(i%3)*3);
-          ctx.fillStyle=book;ctx.fillRect(x-34+i*12,yy+(i%2)*2,7,20+(i%3)*3);
-          ctx.fillStyle="rgba(255,235,190,.28)";ctx.fillRect(x-33+i*12,yy+5,1,10);
+          const bookH=16+((i+r)%3)*2;
+          const bookX=x-35+i*12+(i%2);
+          const bookY=shelfTop-bookH;
+          // Dark page edge, coloured spine, cap and small title bands.
+          ctx.fillStyle="#17131d";ctx.fillRect(bookX-1,bookY,10,bookH+1);
+          ctx.fillStyle=book;ctx.fillRect(bookX,bookY,7,bookH);
+          ctx.fillStyle="rgba(255,235,190,.34)";ctx.fillRect(bookX+1,bookY+3,1,Math.max(4,bookH-7));
+          ctx.fillStyle="rgba(20,14,20,.5)";ctx.fillRect(bookX+5,bookY+2,1,bookH-3);
+          ctx.fillStyle="rgba(230,205,157,.55)";ctx.fillRect(bookX+1,shelfTop-3,5,1);
         }
+        // Thick front lip and side brackets anchor the row to the bookcase.
+        ctx.fillStyle=roomPalette[1];ctx.fillRect(x-40,shelfTop,80,5);
+        ctx.fillStyle="rgba(18,13,20,.7)";ctx.fillRect(x-40,shelfTop+5,80,2);
+        ctx.fillStyle=roomPalette[2];ctx.fillRect(x-39,shelfTop,2,5);ctx.fillRect(x+37,shelfTop,2,5);
       }
       if(room===12){ctx.save();ctx.translate(x+27,y-78);ctx.rotate(-0.2);ctx.fillStyle="#d9e8e4";ctx.fillRect(-5,-8,10,16);ctx.fillStyle="#8cc6d0";ctx.fillRect(-2,-5,4,10);ctx.restore();}
     } else {
@@ -1381,14 +1398,17 @@ function drawLanternAtmosphere() {
   const colour = colours[room] || colours[0];
   const pulse = 0.5 + 0.5 * Math.sin(worldTime * 2.15);
   const radius = (room === 6 || room === 7 ? 112 : 138) * (1 + Math.sin(worldTime * 1.35) * 0.055);
+  // Keep the large pool of light centred on the hand holding the lantern.
+  const lanternLightX = player.x + (playerFacing === "left" ? -18 : 18);
+  const lanternLightY = player.y - 25;
   ctx.save();
   ctx.globalCompositeOperation = "screen";
-  const glow = ctx.createRadialGradient(player.x, player.y - 22, 5, player.x, player.y - 22, radius);
+  const glow = ctx.createRadialGradient(lanternLightX, lanternLightY, 5, lanternLightX, lanternLightY, radius);
   glow.addColorStop(0, "rgba(" + colour + "," + (0.13 + pulse * 0.045) + ")");
   glow.addColorStop(0.42, "rgba(" + colour + ",0.055)");
   glow.addColorStop(1, "rgba(" + colour + ",0)");
   ctx.fillStyle = glow;
-  ctx.fillRect(player.x - radius, player.y - 22 - radius, radius * 2, radius * 2);
+  ctx.fillRect(lanternLightX - radius, lanternLightY - radius, radius * 2, radius * 2);
   ctx.restore();
   // Slow motes drift through the pool of light, with a different tint in every room.
   for (let i = 0; i < 30; i++) {
