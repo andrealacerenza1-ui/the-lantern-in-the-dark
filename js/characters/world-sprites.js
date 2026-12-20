@@ -495,16 +495,19 @@ export function getDirectionalSprite(id, walkFrame, sourceSprite, facing) {
 
   if (id === "elias") {
     if (facing === "up") {
-      // Rear view: the same broad fabric shade, with a quiet back seam.
-      p(9,0,6,1,"#241d24"); p(8,1,8,1,"#241d24");
-      p(7,2,10,2,"#241d24"); p(6,4,12,2,"#241d24");
-      p(5,6,14,2,"#241d24"); p(4,8,16,2,"#241d24");
-      p(3,10,18,2,"#241d24"); p(2,12,20,1,"#241d24");
-      p(9,1,6,1,"#f5df9b"); p(8,2,8,2,"#f0d58b");
-      p(7,4,10,2,"#f5df9b"); p(6,6,12,2,"#e8c66f");
-      p(5,8,14,2,"#f5df9b"); p(4,10,16,2,"#e4bd63");
-      p(8,3,2,8,"#e8c66f"); p(14,3,2,8,"#d4a94f");
-      p(11,3,2,8,"#fff0bd"); p(10,13,4,4,"#29212d");
+      // Rear of the broad fabric lampshade, with a flat cap and strong lower rim.
+      p(10,0,4,1,"#241d24"); p(9,1,6,1,"#241d24");
+      p(8,2,8,1,"#241d24"); p(7,3,10,1,"#241d24");
+      p(6,4,12,1,"#241d24"); p(5,5,14,1,"#241d24");
+      p(4,6,16,1,"#241d24"); p(3,7,18,1,"#241d24");
+      p(2,8,20,3,"#241d24"); p(2,11,20,2,"#241d24");
+      p(11,0,2,1,"#d4a94f"); p(9,2,6,1,"#f5df9b");
+      p(8,3,8,1,"#f0d58b"); p(7,4,10,1,"#f5df9b");
+      p(6,5,12,1,"#e8c66f"); p(5,6,14,1,"#f5df9b");
+      p(4,7,16,1,"#e8c66f"); p(3,8,18,1,"#f5df9b");
+      p(3,9,18,1,"#e8c66f"); p(3,10,18,1,"#d4a94f");
+      p(3,11,18,1,"#e6bd69"); p(10,13,4,1,"#d4a94f");
+      p(10,14,4,3,"#29212d");
       p(9,16,6,2,"#241d24");
       p(5,18,14,11,"#241d24"); p(6,19,12,9,"#786071");
       p(8,20,3,7,"#947b83"); p(13,20,3,7,"#62505f");
@@ -518,19 +521,24 @@ export function getDirectionalSprite(id, walkFrame, sourceSprite, facing) {
     } else {
       const flip = facing === "left";
       if (flip) { ctx.translate(24,0); ctx.scale(-1,1); }
-      // Profile: a thin flared lampshade silhouette, not a lantern or a face.
-      p(10,0,5,1,"#241d24"); p(9,1,7,2,"#241d24");
-      p(8,3,9,2,"#241d24"); p(7,5,11,2,"#241d24");
-      p(6,7,13,2,"#241d24"); p(5,9,15,2,"#241d24");
-      p(4,11,17,2,"#241d24"); p(6,13,13,1,"#241d24");
-      p(10,1,5,1,"#f5df9b"); p(9,3,7,2,"#f2dc98");
-      p(8,5,9,2,"#f5df9b"); p(7,7,11,2,"#e8c66f");
-      p(6,9,13,2,"#f5df9b"); p(5,11,15,1,"#d4a94f");
-      // The small pull-chain hangs from the shade's rim in profile too.
+      // Side view: broad trapezoid cloth shade, unmistakable lower metal rim.
+      p(10,0,4,1,"#241d24"); p(9,1,6,1,"#241d24");
+      p(8,2,8,1,"#241d24"); p(7,3,10,1,"#241d24");
+      p(6,4,12,1,"#241d24"); p(5,5,14,1,"#241d24");
+      p(4,6,16,1,"#241d24"); p(3,7,18,1,"#241d24");
+      p(2,8,20,2,"#241d24"); p(2,10,20,2,"#241d24");
+      p(11,0,2,1,"#d4a94f"); p(9,2,6,1,"#f5df9b");
+      p(8,3,8,1,"#f2dc98"); p(7,4,10,1,"#f5df9b");
+      p(6,5,12,1,"#e8c66f"); p(5,6,14,1,"#f5df9b");
+      p(4,7,16,1,"#e8c66f"); p(3,8,18,1,"#f5df9b");
+      p(3,9,18,1,"#e8c66f"); p(3,10,18,1,"#d4a94f");
+      p(3,11,18,1,"#e6bd69");
+      // Pull chain is attached to the rim, not floating beside a candle.
       p(20,11,1,3,"#241d24"); p(20,14,1,2,"#e6bd69");
       p(19,16,3,2,"#241d24"); p(20,16,1,1,"#f2d17b");
-      // Socket and short dark neck connect the shade to the coat.
-      p(12,13,3,4,"#29212d"); p(11,16,6,2,"#241d24");
+      // Obvious lamp socket and short vertical stem beneath the shade.
+      p(11,13,5,1,"#e6bd69"); p(12,14,3,3,"#29212d");
+      p(11,16,6,2,"#241d24");
       p(9,18,10,11,"#241d24"); p(10,19,8,9,"#786071");
       p(11,20,2,7,"#947b83"); p(15,20,2,7,"#62505f");
       p(13,19,2,9,"#e6bd69");
