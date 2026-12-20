@@ -2703,9 +2703,10 @@ function drawIntro() {
   sky.addColorStop(0,palettes[0]);sky.addColorStop(.58,palettes[1]);sky.addColorStop(1,palettes[2]);
   ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
   // Slow dolly, subtle tracking and a restrained handheld tremor for the catastrophe.
-  const cameraZoom=1.025+0.052*Math.sin(Math.min(1,local)*Math.PI*.5)+(scene===2?local*.018:0);
-  const cameraX=scene===2?Math.sin(t*31)*3.8:scene===5?-local*25:scene===7?Math.sin(t*.7)*4:Math.sin(t*.22+scene)*7;
-  const cameraY=scene===2?Math.cos(t*27)*2.5:scene===6?-local*13:Math.sin(t*.18+scene)*3;
+  const cameraZoom=1.035+0.078*Math.sin(Math.min(1,local)*Math.PI*.5)+(scene===2?local*.026:0);
+  const cameraDrift=Math.sin(local*Math.PI*2+scene*.8)*13;
+  const cameraX=scene===2?Math.sin(t*31)*4.8:scene===5?-local*42:scene===7?Math.sin(t*.7)*6:cameraDrift+Math.sin(t*.22+scene)*5;
+  const cameraY=scene===2?Math.cos(t*27)*3.2:scene===6?-local*21:Math.sin(t*.18+scene)*4;
   ctx.save();ctx.translate(W/2+cameraX,H/2+cameraY);ctx.scale(cameraZoom,cameraZoom);ctx.translate(-W/2,-H/2);
   // Distant stars and drifting atmospheric particles.
   for(let i=0;i<88;i++){
@@ -2817,6 +2818,45 @@ function drawIntro() {
   }
   // End the moving shot before applying screen-space film effects.
   ctx.restore();
+  // Cinematic transition package: sweeping light, sliding shutters and impact flashes.
+  // All timing is derived from the soundtrack-locked scene clock, so the music stays aligned.
+  const transitionIn=Math.max(0,1-Math.min(1,local/.72));
+  const transitionOut=introSceneExitElapsed>=0?Math.min(1,introSceneExitElapsed/.85):0;
+  const sweepPhase=(local*1.35+scene*.173)%1.65;
+  if(transitionIn>0){
+    ctx.save();
+    const shutter=transitionIn*92;
+    const shutterShade=ctx.createLinearGradient(0,0,W,0);
+    shutterShade.addColorStop(0,"rgba(3,5,12,.9)");shutterShade.addColorStop(.5,"rgba(3,5,12,0)");shutterShade.addColorStop(1,"rgba(3,5,12,.9)");
+    ctx.fillStyle=shutterShade;ctx.fillRect(0,0,shutter,H);ctx.fillRect(W-shutter,0,shutter,H);
+    ctx.restore();
+  }
+  if(sweepPhase<.62){
+    const sx=-260+(sweepPhase/.62)*(W+520),strength=Math.sin((sweepPhase/.62)*Math.PI)*.22*fade;
+    ctx.save();ctx.globalCompositeOperation="screen";
+    const streak=ctx.createLinearGradient(sx-115,0,sx+115,0);
+    streak.addColorStop(0,"rgba(255,221,166,0)");streak.addColorStop(.5,"rgba(255,221,166,"+strength+")");streak.addColorStop(1,"rgba(255,221,166,0)");
+    ctx.fillStyle=streak;ctx.fillRect(sx-115,0,230,H);ctx.fillStyle="rgba(255,231,190,"+(strength*.7)+")";ctx.fillRect(sx-2,0,4,H);
+    ctx.restore();
+  }
+  if(scene===2||scene===3||scene===4||scene===6||scene===7){
+    ctx.save();ctx.globalCompositeOperation="screen";
+    if(scene===2){
+      const pulse=(local*2.4)%1,rad=35+pulse*520;
+      ctx.globalAlpha=(1-pulse)*.25*fade;ctx.strokeStyle="#d7c6a4";ctx.lineWidth=2+8*(1-pulse);ctx.beginPath();ctx.arc(400,226,rad,0,Math.PI*2);ctx.stroke();
+      for(let i=0;i<18;i++){const a=i*2.399+t*.12,d=70+((i*37+t*22)%340);ctx.globalAlpha=.35*fade;ctx.fillStyle="#e8d7b6";ctx.fillRect(400+Math.cos(a)*d,226+Math.sin(a)*d,2,7);}
+    }else if(scene===3){
+      for(let i=0;i<22;i++){const x=(i*91+t*(13+i%4*5))%W,y=(i*47+t*(22+i%5*7))%H;ctx.save();ctx.translate(x,y);ctx.rotate(t*.7+i);ctx.globalAlpha=.28*fade;ctx.fillStyle=i%3===0?"#d6c6a8":"#9eabc4";ctx.fillRect(-3,-7,6,14);ctx.restore();}
+    }else if(scene===4){
+      const beamX=548+Math.sin(t*1.7)*75,beam=ctx.createLinearGradient(beamX-70,0,beamX+70,0);beam.addColorStop(0,"rgba(255,199,112,0)");beam.addColorStop(.5,"rgba(255,199,112,.12)");beam.addColorStop(1,"rgba(255,199,112,0)");ctx.fillStyle=beam;ctx.fillRect(beamX-70,90,140,430);
+    }else{
+      for(let i=0;i<12;i++){const a=i*Math.PI/6+t*(scene===6?.18:-.12),d=125+Math.sin(t*1.4+i)*35;ctx.save();ctx.translate(400+Math.cos(a)*d,300+Math.sin(a)*d);ctx.rotate(a);ctx.globalAlpha=.2*fade;ctx.strokeStyle=scene===6?"#9bb4d1":"#ffd18d";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-5,-12);ctx.lineTo(5,12);ctx.stroke();ctx.restore();}
+    }
+    ctx.restore();
+  }
+  const flashAt=scene===2?1.18:scene===5?1.02:scene===7?1.34:scene===8?1.1:-1;
+  if(flashAt>=0){const flash=Math.max(0,1-Math.abs(introSceneElapsed-flashAt)/.19);if(flash>0){ctx.fillStyle="rgba(255,224,177,"+(flash*.2*fade)+")";ctx.fillRect(0,0,W,H);}}
+  if(transitionOut>0){ctx.fillStyle="rgba(3,5,12,"+(transitionOut*.22)+")";ctx.fillRect(0,H-34-transitionOut*10,W,34);}
   // Every shot fades through true black, not just its subtitles.
   ctx.globalAlpha=1-fade;ctx.fillStyle="#02040a";ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;
   // Fine rain and drifting ash make the abandoned city feel alive.
