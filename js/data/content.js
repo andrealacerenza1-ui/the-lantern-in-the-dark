@@ -15,26 +15,26 @@ export const rooms = [
 ];
 
 export const musicThemes = [
-  {name:"platform",notes:[196,246.94,293.66,246.94,174.61,220,261.63,220,164.81,196,246.94,196],beat:430,wave:"sine"},
-  {name:"flooded",notes:[146.83,174.61,220,261.63,220,174.61,164.81,196,246.94,220,174.61,146.83],beat:510,wave:"triangle"},
-  {name:"archive",notes:[220,261.63,329.63,392,329.63,293.66,261.63,196,220,293.66,349.23,329.63],beat:390,wave:"sine"},
-  {name:"theatre",notes:[164.81,246.94,329.63,293.66,220,329.63,392,329.63,196,293.66,349.23,246.94],beat:350,wave:"triangle"},
-  {name:"chapel",notes:[130.81,164.81,196,233.08,196,164.81,146.83,174.61,220,196,164.81,130.81],beat:560,wave:"sine"},
-  {name:"last corridor",notes:[174.61,207.65,246.94,311.13,246.94,207.65,185,220,277.18,246.94,207.65,174.61],beat:470,wave:"triangle"},
-  {name:"mirror room",notes:[233.08,277.18,349.23,415.3,369.99,311.13,277.18,246.94,311.13,369.99,415.3,349.23],beat:420,wave:"sine"},
-  {name:"faces",notes:[155.56,196,233.08,293.66,261.63,233.08,196,174.61,220,261.63,293.66,233.08],beat:440,wave:"triangle"},
-  {name:"service hall",notes:[196,220,261.63,293.66,261.63,220,185,220,246.94,293.66,246.94,196],beat:490,wave:"sine"},
-  {name:"drowned passage",notes:[138.59,164.81,207.65,246.94,207.65,185,164.81,146.83,174.61,220,207.65,164.81],beat:530,wave:"triangle"},
-  {name:"paper gallery",notes:[207.65,246.94,311.13,369.99,311.13,277.18,246.94,220,261.63,311.13,349.23,277.18],beat:380,wave:"sine"},
-  {name:"backstage",notes:[185,220,277.18,329.63,293.66,246.94,220,196,246.94,293.66,369.99,329.63],beat:360,wave:"triangle"},
-  {name:"clockmaker walk",notes:[123.47,155.56,185,220,185,155.56,138.59,164.81,196,233.08,196,164.81],beat:500,wave:"sine"}
+  {name:"platform",mood:"melancholy",lead:"piano",pad:"strings",counter:"bell",notes:[196,220,246.94,293.66,261.63,220,196,174.61,196,220,261.63,293.66,329.63,293.66,261.63,220],beat:520,wave:"sine"},
+  {name:"flooded",mood:"dream",lead:"flute",pad:"pad",counter:"bell",notes:[146.83,174.61,196,220,261.63,220,196,174.61,164.81,196,220,261.63,293.66,261.63,220,196],beat:590,wave:"triangle"},
+  {name:"archive",mood:"mystery",lead:"pluck",pad:"strings",counter:"bell",notes:[220,261.63,293.66,329.63,392,329.63,293.66,261.63,220,246.94,293.66,349.23,329.63,293.66,261.63,220],beat:430,wave:"sine"},
+  {name:"theatre",mood:"uneasy",lead:"piano",pad:"strings",counter:"bell",notes:[164.81,196,246.94,293.66,329.63,293.66,246.94,220,196,233.08,277.18,329.63,311.13,277.18,233.08,196],beat:390,wave:"triangle"},
+  {name:"chapel",mood:"solemn",lead:"strings",pad:"pad",counter:"flute",notes:[130.81,155.56,174.61,196,233.08,196,174.61,155.56,146.83,174.61,196,220,261.63,220,196,174.61],beat:650,wave:"sine"},
+  {name:"last corridor",mood:"dread",lead:"piano",pad:"strings",counter:"bell",notes:[174.61,196,207.65,246.94,277.18,246.94,207.65,196,185,207.65,233.08,277.18,311.13,277.18,233.08,207.65],beat:510,wave:"triangle"},
+  {name:"mirror room",mood:"wonder",lead:"bell",pad:"pad",counter:"flute",notes:[233.08,277.18,311.13,369.99,415.3,369.99,311.13,277.18,246.94,293.66,349.23,415.3,466.16,415.3,349.23,293.66],beat:460,wave:"sine"},
+  {name:"faces",mood:"uneasy",lead:"pluck",pad:"strings",counter:"bell",notes:[155.56,185,196,233.08,261.63,233.08,196,185,174.61,207.65,233.08,277.18,293.66,277.18,233.08,207.65],beat:470,wave:"triangle"},
+  {name:"service hall",mood:"nostalgia",lead:"piano",pad:"pad",counter:"bell",notes:[196,220,261.63,293.66,329.63,293.66,261.63,220,185,220,246.94,293.66,311.13,293.66,246.94,220],beat:540,wave:"sine"},
+  {name:"drowned passage",mood:"dream",lead:"flute",pad:"strings",counter:"bell",notes:[138.59,164.81,185,207.65,246.94,207.65,185,164.81,146.83,174.61,196,220,261.63,220,196,174.61],beat:600,wave:"triangle"},
+  {name:"paper gallery",mood:"curiosity",lead:"pluck",pad:"pad",counter:"bell",notes:[207.65,246.94,277.18,311.13,369.99,311.13,277.18,246.94,220,261.63,293.66,349.23,392,349.23,293.66,261.63],beat:420,wave:"sine"},
+  {name:"backstage",mood:"playful",lead:"piano",pad:"strings",counter:"bell",notes:[185,220,246.94,277.18,329.63,277.18,246.94,220,196,233.08,277.18,329.63,369.99,329.63,277.18,233.08],beat:400,wave:"triangle"},
+  {name:"clockmaker walk",mood:"solemn",lead:"pluck",pad:"strings",counter:"bell",notes:[123.47,146.83,164.81,185,220,185,164.81,146.83,138.59,164.81,185,207.65,246.94,207.65,185,164.81],beat:570,wave:"sine"}
 ];
 
 export const bossMusicThemes = {
-  choir:{notes:[293.66,349.23,415.3,493.88,440,415.3,349.23,311.13,369.99,440,493.88,415.3],beat:245,wave:"sawtooth"},
-  shadow:{notes:[110,164.81,146.83,220,130.81,196,123.47,185,146.83,220,164.81,246.94],beat:275,wave:"sawtooth"},
-  mask:{notes:[233.08,277.18,369.99,311.13,415.3,369.99,277.18,246.94,311.13,415.3,369.99,277.18],beat:225,wave:"triangle"},
-  echo:{notes:[261.63,311.13,392,466.16,415.3,349.23,311.13,277.18,349.23,415.3,466.16,392],beat:205,wave:"sawtooth"}
+  choir:{name:"boss choir",mood:"dread",lead:"strings",pad:"pad",counter:"bell",notes:[293.66,349.23,415.3,493.88,523.25,493.88,415.3,349.23,311.13,369.99,440,523.25,587.33,523.25,440,369.99],beat:245,wave:"sawtooth"},
+  shadow:{name:"boss shadow",mood:"dread",lead:"strings",pad:"pad",counter:"bell",notes:[110,130.81,164.81,196,220,196,164.81,130.81,123.47,146.83,185,220,246.94,220,185,146.83],beat:275,wave:"sawtooth"},
+  mask:{name:"boss mask",mood:"uneasy",lead:"pluck",pad:"strings",counter:"bell",notes:[233.08,277.18,311.13,369.99,415.3,369.99,311.13,277.18,246.94,293.66,349.23,415.3,466.16,415.3,349.23,293.66],beat:225,wave:"triangle"},
+  echo:{name:"boss echo",mood:"mystery",lead:"strings",pad:"pad",counter:"bell",notes:[261.63,311.13,369.99,440,466.16,440,369.99,311.13,277.18,329.63,392,466.16,523.25,466.16,392,329.63],beat:205,wave:"sawtooth"}
 };
 
 export const roomCutscenes = {
