@@ -526,6 +526,10 @@ export function getDirectionalSprite(id, walkFrame, sourceSprite, facing) {
       p(10,1,5,1,"#f5df9b"); p(9,3,7,2,"#f2dc98");
       p(8,5,9,2,"#f5df9b"); p(7,7,11,2,"#e8c66f");
       p(6,9,13,2,"#f5df9b"); p(5,11,15,1,"#d4a94f");
+      // The small pull-chain hangs from the shade's rim in profile too.
+      p(20,11,1,3,"#241d24"); p(20,14,1,2,"#e6bd69");
+      p(19,16,3,2,"#241d24"); p(20,16,1,1,"#f2d17b");
+      // Socket and short dark neck connect the shade to the coat.
       p(12,13,3,4,"#29212d"); p(11,16,6,2,"#241d24");
       p(9,18,10,11,"#241d24"); p(10,19,8,9,"#786071");
       p(11,20,2,7,"#947b83"); p(15,20,2,7,"#62505f");
