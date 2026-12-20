@@ -198,15 +198,63 @@ function tone(frequency, duration = 0.12, type = "sine", volume = 0.035) {
     oscillator.stop(audioCtx.currentTime + duration);
   } catch (error) { /* Audio is optional; gameplay must continue. */ }
 }
+function playInstrumentNote(frequency, duration, instrument, volume) {
+  if (!audioReady()) return;
+  try {
+    const now = audioCtx.currentTime;
+    const oscillator = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    const filter = audioCtx.createBiquadFilter();
+    oscillator.frequency.setValueAtTime(frequency, now);
+    if (instrument === "violin") {
+      oscillator.type = "sawtooth";
+      filter.type = "lowpass"; filter.frequency.setValueAtTime(1900, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(volume, now + 0.16);
+      gain.gain.setTargetAtTime(volume * 0.72, now + 0.18, 0.35);
+      gain.gain.setTargetAtTime(0.001, now + duration - 0.12, 0.18);
+    } else if (instrument === "flute") {
+      oscillator.type = "sine";
+      filter.type = "lowpass"; filter.frequency.setValueAtTime(2600, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(volume, now + 0.09);
+      gain.gain.setTargetAtTime(0.001, now + duration - 0.08, 0.12);
+    } else {
+      oscillator.type = "triangle";
+      filter.type = "lowpass"; filter.frequency.setValueAtTime(1500, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(volume, now + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    }
+    oscillator.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+    oscillator.start(now); oscillator.stop(now + duration + 0.03);
+  } catch (error) { /* Audio is optional; gameplay must continue. */ }
+}
 function startMusic() {
   if (musicTimer || !musicEnabled) return;
   if (!audioReady()) return;
-  const notes = [196, 246.94, 293.66, 246.94, 174.61, 220, 261.63, 220, 164.81, 196, 246.94, 196];
+  // Original instrumental theme: warm piano, lyrical strings and a clear flute.
+  // No narration, spoken samples or vocal track.
+  const flute = [659.25, 587.33, 523.25, 587.33, 493.88, 523.25, 587.33, 659.25,
+                 783.99, 659.25, 587.33, 523.25, 587.33, 493.88, 440.00, 493.88];
+  const violin = [392.00, 440.00, 392.00, 349.23, 329.63, 392.00, 440.00, 392.00,
+                  349.23, 392.00, 440.00, 493.88, 440.00, 392.00, 349.23, 329.63];
+  const pianoChords = [
+    [261.63, 329.63, 392.00], [220.00, 261.63, 329.63],
+    [174.61, 220.00, 261.63], [196.00, 246.94, 293.66]
+  ];
+  musicStep = 0;
   musicTimer = setInterval(() => {
-    if (!musicEnabled || state === "title") return;
-    tone(notes[musicStep % notes.length], 0.42, "sine", 0.012);
+    if (!musicEnabled) { stopMusic(); return; }
+    const step = musicStep % flute.length;
+    playInstrumentNote(flute[step], 0.62, "flute", 0.018);
+    playInstrumentNote(violin[step], 0.88, "violin", 0.009);
+    if (step % 4 === 0) {
+      const chord = pianoChords[(musicStep / 4) % pianoChords.length];
+      chord.forEach((note, index) => playInstrumentNote(note, index === 0 ? 0.9 : 0.72, "piano", 0.025));
+    }
     musicStep++;
-  }, 470);
+  }, 520);
 }
 function stopMusic() {
   if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
