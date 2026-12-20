@@ -374,22 +374,28 @@ function orchestralNote(frequency,duration,instrument,volume) {
 }
 function orchestralChoir(frequency,duration,volume) {
   if(!audioReady()||musicVolume<=0)return;
+  // Bring the choir forward in the mix: it must be clearly audible above piano and flute.
   const now=audioCtx.currentTime, level=volume*musicVolume/100*narratorVolume/100;
+  if(level<=0)return;
   try {
     const master=audioCtx.createGain();
     master.gain.setValueAtTime(.0001,now);
-    master.gain.linearRampToValueAtTime(level,now+.65);
-    master.gain.setValueAtTime(level*.82,now+Math.max(.7,duration-.55));
+    master.gain.linearRampToValueAtTime(level,now+.42);
+    master.gain.setValueAtTime(level*.9,now+Math.max(.5,duration-.45));
     master.gain.exponentialRampToValueAtTime(.0001,now+duration);
     master.connect(audioCtx.destination);
-    // Three softly detuned voices through vowel-like formants create an ethereal choir pad.
-    [-9,0,8].forEach((cents,index)=>{
+    // A warm three-part "ah" choir: layered harmonics, gentle detuning and slow vibrato.
+    [-11,0,10].forEach((cents,index)=>{
       const osc=audioCtx.createOscillator(),formant=audioCtx.createBiquadFilter(),voice=audioCtx.createGain();
+      const vibrato=audioCtx.createOscillator(),vibratoGain=audioCtx.createGain();
       osc.type="sawtooth";osc.frequency.value=frequency;osc.detune.value=cents;
-      formant.type="bandpass";formant.frequency.value=index===0?720:index===1?980:1320;formant.Q.value=1.15;
-      voice.gain.value=index===1?1:.62;
+      formant.type="lowpass";formant.frequency.value=index===0?1550:index===1?2050:2450;formant.Q.value=.7;
+      voice.gain.value=index===1?1:.78;
+      vibrato.frequency.value=4.2+index*.25;vibratoGain.gain.value=frequency*.002;
+      vibrato.connect(vibratoGain);vibratoGain.connect(osc.frequency);
       osc.connect(formant);formant.connect(voice);voice.connect(master);
-      osc.start(now);osc.stop(now+duration+.04);
+      vibrato.start(now);osc.start(now);
+      vibrato.stop(now+duration+.05);osc.stop(now+duration+.05);
     });
   } catch(error) {}
 }
@@ -403,7 +409,9 @@ function playOrchestralPrologue(step) {
   if(beat%4===0){
     chords[bar].forEach((n,i)=>orchestralNote(n,2.25,"violin",i===0?.018:.013));
     orchestralNote(chords[bar][0]/2,2.8,"violin",.012);
-    chords[bar].forEach((n,i)=>orchestralChoir(n,3.8,i===0?.009:.007));
+    // Sustained, deliberately prominent choir chords; the low harmony anchors the lyric.
+    chords[bar].forEach((n,i)=>orchestralChoir(n,4.2,i===0?.052:.041));
+    orchestralChoir(chords[bar][0]/2,4.2,.032);
   }
   if(beat%2===0)orchestralNote(flute[beat],1.05,"flute",.019);
 }
