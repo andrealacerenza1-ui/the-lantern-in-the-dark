@@ -76,6 +76,7 @@ let defeated = 0;
 let musicEnabled = true;
 let musicVolume = 72, effectsVolume = 78, narratorVolume = 100;
 let settingsReturnState = "title", settingsSelection = 0;
+let menuSelection = 0;
 try {
   const savedAudio = JSON.parse(localStorage.getItem("lantern_dark_audio_settings") || "null");
   if (savedAudio) {
@@ -2898,6 +2899,29 @@ function drawIntro() {
 }
 
 /* -------------------------- TITLE -------------------------- */
+function activateTitleMenu(index) {
+  switch(index){
+    case 0:
+      newGame();
+      break;
+    case 1:
+      if(loadGame()){notify("Memory restored. Welcome back.");startMusic();}
+      else notify("No saved journey yet. Begin a new journey first.");
+      break;
+    case 2:
+      settingsReturnState="title";settingsSelection=0;state="settings";
+      break;
+    case 3:
+      toggleMusic();
+      break;
+    case 4:
+      toggleSoundEffects();
+      break;
+    case 5:
+      endingType="neutral";creditsAge=0;state="credits";
+      break;
+  }
+}
 function drawTitle() {
   // A new illustrated title screen: a forgotten railway at blue hour.
   const sky = ctx.createLinearGradient(0, 0, 0, H);
@@ -2988,37 +3012,51 @@ function drawTitle() {
   ctx.fillStyle = "#c8bfbd"; ctx.font = "italic 16px Georgia";
   ctx.fillText("Some lights remember the way home.", 49, 232);
 
-  // Ornamental divider and a properly aligned menu panel.
+  // The menu is a real, keyboard- and mouse-driven list with clear focus states.
+  const saveInfo = lastSaveInfo || readSaveInfo();
+  const menuItems = [
+    {label:"BEGIN JOURNEY",hint:"NEW GAME",enabled:true},
+    {label:"CONTINUE JOURNEY",hint:"LOAD MEMORY",enabled:!!saveInfo},
+    {label:"SETTINGS",hint:"AUDIO & CONTROLS",enabled:true},
+    {label:"MUSIC",hint:musicEnabled?"ON":"OFF",enabled:true},
+    {label:"SOUND EFFECTS",hint:soundEffectsEnabled?"ON":"OFF",enabled:true},
+    {label:"CREDITS",hint:"THE PEOPLE OF VESPERA",enabled:true}
+  ];
   ctx.strokeStyle = "#b99560"; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(49, 259); ctx.lineTo(355, 259); ctx.stroke();
-  ctx.fillStyle = "rgba(8,11,24,.88)";
-  ctx.fillRect(42, 278, 350, 260);
-  ctx.strokeStyle = "rgba(190,158,105,.78)"; ctx.lineWidth = 1;
-  ctx.strokeRect(42, 278, 350, 260);
-  ctx.strokeStyle = "rgba(190,158,105,.22)";
-  ctx.strokeRect(48, 284, 338, 248);
+  ctx.fillStyle = "rgba(8,11,24,.94)";
+  ctx.fillRect(42, 278, 350, 280);
+  ctx.strokeStyle = "rgba(220,184,119,.9)"; ctx.lineWidth = 1.5;
+  ctx.strokeRect(42, 278, 350, 280);
+  ctx.strokeStyle = "rgba(190,158,105,.24)";
+  ctx.strokeRect(48, 284, 338, 268);
   ctx.textAlign = "left";
   ctx.fillStyle = "#e8d5ae"; ctx.font = "bold 12px monospace";
   ctx.fillText("CHOOSE YOUR PATH", 62, 306);
   ctx.fillStyle = "rgba(211,183,124,.55)"; ctx.fillRect(62, 319, 300, 1);
-  const menuPulse = .65 + .35 * Math.sin(worldTime * 3.2);
-  ctx.globalAlpha = menuPulse;
-  ctx.fillStyle = "#f4d18e"; ctx.font = "bold 20px Georgia";
-  ctx.fillText("›", 62, 354);
-  ctx.globalAlpha = 1;
-  ctx.fillStyle = "#fff0cf"; ctx.font = "bold 19px Georgia";
-  ctx.fillText("BEGIN JOURNEY", 84, 354);
-  ctx.fillStyle = "#ded6c9"; ctx.font = "16px Georgia";
-  ctx.fillText("L     LOAD MEMORY", 84, 391);
-  ctx.fillStyle = "#b8b0b4"; ctx.font = "14px monospace";
-  ctx.fillText("M   MUSIC       " + (musicEnabled ? "ON" : "OFF"), 84, 425);
-  ctx.fillText("S   EFFECTS     " + (soundEffectsEnabled ? "ON" : "OFF"), 84, 475);
-  ctx.fillStyle = "#fff0cf"; ctx.font = "bold 15px Georgia";
-  ctx.fillText("O   SETTINGS", 84, 505);
-  ctx.fillStyle = "#b8a98f"; ctx.font = "10px monospace";
-  ctx.fillText("Z / ENTER  BEGIN     L  LOAD", 48, 521);
-  ctx.fillText("O  AUDIO SETTINGS", 48, 533);
-
+  menuItems.forEach((item,index)=>{
+    const y=344+index*38,selected=index===menuSelection;
+    if(selected){
+      const pulse=.88+.12*Math.sin(worldTime*4);
+      ctx.fillStyle="rgba(213,174,105,"+(.12*pulse)+")";
+      ctx.fillRect(57,y-23,316,31);
+      ctx.strokeStyle="rgba(223,190,130,.72)";ctx.lineWidth=1;
+      ctx.strokeRect(57,y-23,316,31);
+      ctx.fillStyle="#f5d99e";ctx.font="bold 20px Georgia";ctx.fillText("›",66,y);
+    }
+    ctx.globalAlpha=item.enabled?1:.42;
+    ctx.textAlign="left";
+    ctx.fillStyle=selected?"#fff0cf":"#d7cbbb";
+    ctx.font=selected?"bold 16px Georgia":"15px Georgia";
+    ctx.fillText(item.label,selected?88:82,y);
+    ctx.textAlign="right";
+    ctx.fillStyle=selected?"#e5c58d":"#a99d91";
+    ctx.font="9px monospace";
+    ctx.fillText(item.hint,357,y-2);
+    ctx.globalAlpha=1;
+  });
+  ctx.textAlign="left";ctx.fillStyle="#b8a98f";ctx.font="9px monospace";
+  ctx.fillText("↑ / ↓ SELECT     ENTER CONFIRM",58,548);
   // Low foreground mist stays behind the interface, never washing out the save details.
   const mist = ctx.createLinearGradient(0, 485, 0, 600);
   mist.addColorStop(0, "rgba(34,29,47,0)");
@@ -3026,7 +3064,6 @@ function drawTitle() {
   ctx.fillStyle = mist; ctx.fillRect(0, 485, W, 115);
 
   // Last save card: clear, compact and fully above the foreground mist.
-  const saveInfo = lastSaveInfo || readSaveInfo();
   ctx.fillStyle = "rgba(8,11,24,.94)";
   ctx.fillRect(425, 480, 345, 86);
   ctx.strokeStyle = "rgba(190,158,105,.82)"; ctx.lineWidth = 1;
@@ -3049,7 +3086,7 @@ function drawTitle() {
     ctx.fillStyle = "#c5bdc0"; ctx.font = "12px monospace";
     ctx.fillText("NO MEMORY FOUND", 442, 527);
     ctx.fillStyle = "#a9a0a8"; ctx.font = "11px monospace";
-    ctx.fillText("Your first save will appear here.", 442, 546);
+    ctx.fillText("BEGIN A JOURNEY TO CREATE A MEMORY.", 442, 546);
   }
 }
 function resetFlags() {
@@ -3178,13 +3215,13 @@ function update(dt) {
     if (creditsAge >= 3 && pressed("enter", "z", " ")) { state = "title"; flags.ending = null; }
     else if (creditsAge >= 72) { state = "title"; flags.ending = null; }
   } else if (state === "title") {
-    if (pressed("enter", "z")) newGame();
-    else if (pressed("l")) {
-      if (loadGame()) { notify("Game loaded."); startMusic(); }
-      else notify("No saved game found.");
-    } else if (pressed("m")) toggleMusic();
-    else if (pressed("s")) toggleSoundEffects();
-    else if (pressed("o")) { settingsReturnState = "title"; settingsSelection = 0; state = "settings"; }
+    if(pressed("arrowup","w"))menuSelection=(menuSelection+5)%6;
+    else if(pressed("arrowdown","s")&&!held("shift"))menuSelection=(menuSelection+1)%6;
+    else if(pressed("enter"))activateTitleMenu(menuSelection);
+    else if(pressed("z"))newGame();
+    else if(pressed("l"))activateTitleMenu(1);
+    else if(pressed("m"))toggleMusic();
+    else if(pressed("o"))activateTitleMenu(2);
   } else if (state === "settings") {
     if (pressed("escape", "enter", "o")) state = settingsReturnState;
     else if (pressed("arrowup", "w")) settingsSelection = (settingsSelection + 2) % 3;
@@ -3327,6 +3364,17 @@ function unlockGameAudio() {
   }).catch(()=>{});
   if(musicEnabled&&!musicTimer)startMusic();
 }
+canvas.addEventListener("pointermove",event=>{
+  if(state!=="title"&&state!=="settings")return;
+  const rect=canvas.getBoundingClientRect();
+  const x=(event.clientX-rect.left)*W/rect.width;
+  const y=(event.clientY-rect.top)*H/rect.height;
+  if(state==="title"&&x>=52&&x<=378&&y>=321&&y<=540){
+    menuSelection=Math.max(0,Math.min(5,Math.floor((y-321)/38)));
+  }else if(state==="settings"&&y>=181&&y<=455){
+    settingsSelection=Math.max(0,Math.min(2,Math.floor((y-181)/88)));
+  }
+});
 canvas.addEventListener("pointerdown", event=>{
   const rect=canvas.getBoundingClientRect();
   const x=(event.clientX-rect.left)*W/rect.width;
@@ -3338,6 +3386,27 @@ canvas.addEventListener("pointerdown", event=>{
     return;
   }
 
+  // Main-menu entries respond to mouse/touch as well as keyboard.
+  if(state==="title"){
+    if(x>=52&&x<=378&&y>=321&&y<=540){
+      const index=Math.max(0,Math.min(5,Math.floor((y-321)/38)));
+      menuSelection=index;
+      activateTitleMenu(index);
+    }
+    return;
+  }
+  if(state==="settings"){
+    if(y>=181&&y<=455){
+      const index=Math.max(0,Math.min(2,Math.floor((y-181)/88)));
+      settingsSelection=index;
+      if(x>=194&&x<=604){
+        const value=Math.round(Math.max(0,Math.min(100,(x-194)/410*100)));
+        const current=[musicVolume,effectsVolume,narratorVolume][index];
+        changeAudioVolume(index,value-current);
+      }
+    }else if(y>=470){state=settingsReturnState;}
+    return;
+  }
   // The first later click only unlocks browser audio; it must never also skip the intro.
   if(state==="intro"&&audioUnlocked&&introAge>3&&x>560&&y>535){introSkipRequested=true;return;}
   if(state==="cutscene"){if(x>555&&y<48)cutsceneSkipRequested=true;else if(y>=438)cutsceneAdvanceRequested=true;}
