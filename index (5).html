@@ -1557,30 +1557,64 @@ function makePixelCharacter(id, walkFrame = 0) {
   return canvasSprite;
 }
 
-// A small cached rear-view variant prevents the heroine from appearing to walk backwards.
-const heroBackSpriteCache = Object.create(null);
-function getBackFacingSprite(id, walkFrame, sourceSprite) {
-  if (id !== "hero") return sourceSprite;
-  const key = id + ":" + walkFrame;
-  if (heroBackSpriteCache[key]) return heroBackSpriteCache[key];
-  const back = document.createElement("canvas");
-  back.width = sourceSprite.width;
-  back.height = sourceSprite.height;
-  const backCtx = back.getContext("2d");
-  backCtx.imageSmoothingEnabled = false;
-  backCtx.drawImage(sourceSprite, 0, 0);
-  // Cover the face with the back of her chestnut bob; keep the original body and walk frame.
-  backCtx.fillStyle = "#392331";
-  backCtx.fillRect(6, 5, 12, 8);
-  backCtx.fillStyle = "#4a2b36";
-  backCtx.fillRect(8, 3, 8, 3);
-  backCtx.fillStyle = "#70452f";
-  backCtx.fillRect(7, 7, 2, 5);
-  backCtx.fillRect(15, 7, 2, 5);
-  backCtx.fillStyle = "#211827";
-  backCtx.fillRect(7, 12, 10, 2);
-  heroBackSpriteCache[key] = back;
-  return back;
+// Directional pixel variants: front, back and profile views are cached per walk frame.
+const directionalSpriteCache = Object.create(null);
+function getDirectionalSprite(id, walkFrame, sourceSprite, facing) {
+  if (facing === "down") return sourceSprite;
+  const key = id + ":" + walkFrame + ":" + facing;
+  if (directionalSpriteCache[key]) return directionalSpriteCache[key];
+
+  const directional = document.createElement("canvas");
+  directional.width = sourceSprite.width;
+  directional.height = sourceSprite.height;
+  const face = directional.getContext("2d");
+  face.imageSmoothingEnabled = false;
+  face.drawImage(sourceSprite, 0, 0);
+
+  const style = pixelCharacterStyle[id] || pixelCharacterStyle.hero;
+  if (facing === "up") {
+    // Hide the face completely and reveal the back of the hairstyle.
+    face.fillStyle = style.hair;
+    face.fillRect(6, 5, 12, 8);
+    face.fillRect(8, 3, 8, 3);
+    face.fillRect(5, 8, 3, 5);
+    face.fillRect(16, 8, 3, 5);
+    face.fillStyle = style.outline;
+    face.fillRect(7, 12, 10, 2);
+    if (id === "hero") {
+      face.fillStyle = "#392331";
+      face.fillRect(6, 5, 12, 8);
+      face.fillStyle = "#4a2b36";
+      face.fillRect(8, 3, 8, 3);
+      face.fillStyle = "#70452f";
+      face.fillRect(7, 7, 2, 5);
+      face.fillRect(15, 7, 2, 5);
+      face.fillStyle = "#211827";
+      face.fillRect(7, 12, 10, 2);
+    }
+  } else {
+    // A profile keeps the sprite upright while showing only the eye on the
+    // side it is looking toward. The hair masks the far side of the face.
+    face.fillStyle = style.hair;
+    if (facing === "right") {
+      face.fillRect(7, 6, 4, 7);
+      face.fillStyle = style.skin;
+      face.fillRect(11, 7, 5, 5);
+      face.fillStyle = style.outline;
+      face.fillRect(14, 9, 2, 2);
+      face.fillRect(11, 12, 4, 1);
+    } else {
+      face.fillRect(13, 6, 4, 7);
+      face.fillStyle = style.skin;
+      face.fillRect(8, 7, 5, 5);
+      face.fillStyle = style.outline;
+      face.fillRect(9, 9, 2, 2);
+      face.fillRect(9, 12, 4, 1);
+    }
+  }
+
+  directionalSpriteCache[key] = directional;
+  return directional;
 }
 
 function drawCharacterSignature(id,x,y,width,height,phase,moving,isPlayer){
@@ -1647,8 +1681,18 @@ function drawCharacter(id, x, y, isPlayer = false) {
     ? Math.round(Math.sin(worldTime * (id==="whisper"?3.1:2.2) + x * 0.02) * (id==="whisper"?5:3))
     : (isPlayer || ["mira", "actor", "elias", "archivist", "clockkeeper"].includes(id))
       ? Math.round(Math.sin(worldTime * (id==="actor"?3.1:2.4) + x * 0.015) * (id==="actor"?2:1)) : 0;
+  // NPCs turn toward the heroine when she approaches, just like dialogue-ready
+  // characters in Undertale/Deltarune. The protagonist follows the last movement direction.
+  let facing = playerFacing;
+  if (!isPlayer) {
+    const towardPlayerX = player.x - x;
+    const towardPlayerY = player.y - y;
+    facing = Math.abs(towardPlayerX) > Math.abs(towardPlayerY)
+      ? (towardPlayerX < 0 ? "left" : "right")
+      : (towardPlayerY < 0 ? "up" : "down");
+  }
   const baseSprite = makePixelCharacter(id, frame);
-  const sprite = isPlayer && playerFacing === "up" ? getBackFacingSprite(id, frame, baseSprite) : baseSprite;
+  const sprite = getDirectionalSprite(id, frame, baseSprite, facing);
   // Mira is a child too, so her world sprite matches the protagonist's height.
   const height = (isPlayer || id === "mira") ? 116 : 136;
   const width = height * (sprite.width / sprite.height);
@@ -1657,24 +1701,7 @@ function drawCharacter(id, x, y, isPlayer = false) {
   ctx.imageSmoothingEnabled = false;
   const drawX = Math.round(x - width / 2);
   const drawY = Math.round(y - height + bob);
-  if (isPlayer) {
-    // Turn the walking sprite toward the direction of travel.
-    ctx.save();
-    if (playerFacing === "left") {
-      ctx.translate(drawX + width, 0);
-      ctx.scale(-1, 1);
-      ctx.drawImage(sprite, 0, drawY, Math.round(width), Math.round(height));
-    } else if (playerFacing === "up") {
-      // The sprite is front-facing; flipping it vertically turns the child upside down.
-      // Keep it upright until a dedicated back-facing sprite is available.
-      ctx.drawImage(sprite, drawX, drawY, Math.round(width), Math.round(height));
-    } else {
-      ctx.drawImage(sprite, drawX, drawY, Math.round(width), Math.round(height));
-    }
-    ctx.restore();
-  } else {
-    ctx.drawImage(sprite, drawX, drawY, Math.round(width), Math.round(height));
-  }
+  ctx.drawImage(sprite, drawX, drawY, Math.round(width), Math.round(height));
   drawCharacterSignature(id,x,y+bob,width,height,worldTime+(x*.003),moving,isPlayer);
   if (isPlayer && flags.lantern) {
     const glow = .12 + .07 * (.5 + .5 * Math.sin(worldTime * 5));
