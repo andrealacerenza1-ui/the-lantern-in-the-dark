@@ -37,7 +37,7 @@ jobs:
           cp -a css js assets dist/The-Lantern-in-the-Dark/
           cp actor.webp archivist.webp clockkeeper.webp.png fisher.webp hero.webp mira.webp npc.webp boss-mask.webp boss-shadow.webp dist/The-Lantern-in-the-Dark/
           mkdir -p dist/The-Lantern-in-the-Dark/risorsa
-          cp risorsa/2026-12-19\\ 19-32-12.mp3 dist/The-Lantern-in-the-Dark/risorsa/
+          cp "risorsa/2026-12-19 19-32-12.mp3" dist/The-Lantern-in-the-Dark/risorsa/
           test -f dist/The-Lantern-in-the-Dark/index.html
           test -f dist/The-Lantern-in-the-Dark/js/game.js
           test -f dist/The-Lantern-in-the-Dark/css/style.css
