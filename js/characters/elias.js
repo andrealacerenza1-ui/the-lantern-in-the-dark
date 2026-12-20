@@ -1,8 +1,9 @@
 import { defineCharacter } from "./shared.js";
 
-// Elias is a lamp-headed traveller. The fisherman is a separate character.
+// Elias is a complete traveller with a table-lamp for a head.
+// The fisherman is a separate character and must never be used as Elias.
 export default defineCharacter("elias", {
-  outline:"#241d24", hair:"#241d24", skin:"#f0d9a0", coat:"#786071",
+  outline:"#211b22", hair:"#211b22", skin:"#f0d9a0", coat:"#786071",
   trim:"#e6bd69", pants:"#28202e", shoes:"#17151e"
 }, {
   height:136,
@@ -10,86 +11,83 @@ export default defineCharacter("elias", {
   head:"table-lamp",
   humanFace:false,
   humanHair:false,
-  notes:"A complete traveller with a broad cream-and-gold table-lamp shade, socket, stem and pull chain."
+  notes:"Broad pleated cream lampshade, dark socket and stem, side pull-chain, mauve-brown long coat and boots."
 });
 
-/**
- * Elias: unmistakably a table lamp, not a candle or handheld lantern.
- * The broad trapezoid is a fabric lampshade; the dark socket and stem
- * visibly connect it to the traveller's body. No flame, face or hair.
- */
+// Fine-grained pixel sprite based on the original portrait.
+// No flame, eyes, mouth, hair or human head: the shade itself is his head.
 export function drawEliasSprite(pixel, rect, palette, walkFrame = 0) {
-  const { outline, coat, trim, pants, shoes } = palette;
-  const step = walkFrame ? 1 : 0;
-
-  // Small finial/cap and narrow top of the lampshade.
-  rect(10,0,4,1,outline);
-  rect(11,0,2,1,trim);
-  rect(9,1,6,1,outline);
-  rect(10,1,4,1,"#d4a94f");
-
-  // Broad fabric shade: flat top, sloping sides, wide lower rim.
-  rect(8,2,8,1,outline);
-  rect(7,3,10,1,outline);
-  rect(6,4,12,1,outline);
-  rect(5,5,14,1,outline);
-  rect(4,6,16,1,outline);
-  rect(3,7,18,1,outline);
-  rect(2,8,20,1,outline);
-  rect(2,9,20,1,outline);
-  rect(2,10,20,2,outline);
-
-  // Ivory cloth panels and warm gold piping; no candle flame.
-  rect(9,2,6,1,"#f8e8ad");
-  rect(8,3,8,1,"#f5df9b");
-  rect(7,4,10,1,"#f8e6a8");
-  rect(6,5,12,1,"#f3d889");
-  rect(5,6,14,1,"#f8e6a8");
-  rect(4,7,16,1,"#f3d889");
-  rect(3,8,18,1,"#f8e6a8");
-  rect(3,9,18,1,"#e8c66f");
-  rect(3,10,18,1,"#d4a94f");
-  rect(7,3,1,7,"#e8c66f");
-  rect(10,3,2,7,"#fff1c5");
-  rect(15,3,1,7,"#e4bd63");
-  rect(18,6,1,4,"#d4a94f");
-
-  // Distinct lower metal rim and pull chain hanging from its side.
-  rect(2,11,20,2,outline);
-  rect(3,11,18,1,"#e6bd69");
-  rect(20,12,1,3,outline);
-  rect(20,14,1,2,trim);
-  rect(19,16,3,2,outline);
-  rect(20,16,1,1,"#f2d17b");
-
-  // Clearly visible lamp socket, neck and stem above the shoulders.
-  rect(9,13,6,1,outline);
-  rect(10,14,4,1,"#d4a94f");
-  rect(10,15,4,2,"#29212d");
-  rect(9,17,6,1,outline);
-
-  // Full traveller body: long mauve coat, arms, hands and boots.
-  rect(7,18,10,2,outline);
-  rect(5,19,14,10,outline);
-  rect(6,20,12,8,coat);
-  rect(7,21,3,6,"#947b83");
-  rect(14,21,3,6,"#62505f");
-  rect(11,20,2,8,trim);
-  rect(10,23,4,2,pants);
-  rect(3,20,4,7,outline);
-  rect(4,21,2,5,coat);
-  rect(17,20,4,7,outline);
-  rect(18,21,2,5,coat);
-  rect(4,26,3,2,"#b69a91");
-  rect(17,26,3,2,"#b69a91");
-
-  rect(6,28,12,3,outline);
-  rect(7,29,4,2,coat);
-  rect(13,29,4,2,coat);
-  rect(9,30,3,4,pants);
-  rect(13,30,3,4,pants);
-  rect(7,33+step,5,2,shoes);
-  rect(12,33+(1-step),5,2,shoes);
-  rect(6,35,6,1,outline);
-  rect(12,35,6,1,outline);
+  const rows = [
+    "........................",
+    ".........GGGGGG.........",
+    "........GYYYYYYG........",
+    ".......GYYYYYYYYG.......",
+    "......GYYWWWWWWYYG......",
+    ".....GYYWWWWWWWWYYG.....",
+    "....GYYWWWWWWWWWWYYG....",
+    "...GYYWWWWWWWWWWWWYYG...",
+    "..GYYWWWWWWWWWWWWWWYYG..",
+    "..GYYWWWWWWWWWWWWWWYYG..",
+    "...GGYYYYYYYYYYYYYYGG...",
+    "......GGGGGGGGGGGG.......",
+    "..........TT............",
+    "..........TT............",
+    "..........TT............",
+    ".........TTTT...........",
+    "........TTTTTT..........",
+    ".......CCCCCCCC.........",
+    "......CCCCCCCCCC........",
+    ".....CCCCCCCCCCCC.......",
+    "....CCCCCCCCCCCCCC......",
+    "....CCCLCCCCCCLCCC......",
+    "...CCCCCCCCCCCCCCCC.....",
+    "...CCCCCCCCCCCCCCCC.....",
+    "...CCCCCCCCCCCCCCCC.....",
+    "....CCCCCCCCCCCCCC......",
+    ".....CCCCCCCCCCCC.......",
+    "......CCCCCCCCCC........",
+    "......PPPP..PPPP........",
+    "......PPPP..PPPP........",
+    "......PPPP..PPPP........",
+    ".....PPPPP..PPPPP.......",
+    "....PPPPPP..PPPPPP......",
+    "...PPPPPPP..PPPPPPP.....",
+    "...PPPPPP....PPPPPP.....",
+    "........................"
+  ];
+  const colors = {
+    G:"#211b22", Y:"#e7c56e", W:"#f7e6b2", T:"#29212d",
+    C:"#786071", L:"#a18a91", P:"#28202e"
+  };
+  const walk = walkFrame ? 1 : 0;
+  rows.forEach((row,y) => {
+    [...row].forEach((ch,x) => {
+      if (ch === ".") return;
+      let yy=y;
+      if (y >= 28 && x >= 8 && x <= 15) {
+        if ((x < 12 && walk) || (x >= 12 && !walk)) yy += 1;
+      }
+      pixel.fillStyle = colors[ch];
+      pixel.fillRect(x+1,yy,1,1);
+    });
+  });
+  const dot=(x,y,c)=>{pixel.fillStyle=c;pixel.fillRect(x,y,1,1);};
+  // Fabric folds and warm illuminated panels on the flared shade.
+  [[7,6,"#d9ad4f"],[8,7,"#fff0c7"],[9,8,"#fff0c7"],[10,9,"#fff0c7"],
+   [15,8,"#d9ad4f"],[16,7,"#c99d4d"],[17,6,"#d9ad4f"],
+   [5,10,"#c99d4d"],[18,10,"#c99d4d"],[11,10,"#fff0c7"],[12,10,"#fff0c7"]]
+    .forEach(([x,y,c])=>dot(x,y,c));
+  // Pull chain hangs from the right edge of the shade.
+  [[20,11,"#211b22"],[20,12,"#e6bd69"],[20,13,"#211b22"],[21,14,"#e6bd69"],[21,15,"#211b22"]]
+    .forEach(([x,y,c])=>dot(x,y,c));
+  // Socket/stem clearly connects the lampshade to the coat.
+  [[10,12,"#e6bd69"],[11,12,"#e6bd69"],[12,12,"#e6bd69"],
+   [11,13,"#211b22"],[12,13,"#211b22"],[11,14,"#211b22"],[12,14,"#211b22"],
+   [11,15,"#211b22"],[12,15,"#211b22"],[11,16,"#211b22"],[12,16,"#211b22"]]
+    .forEach(([x,y,c])=>dot(x,y,c));
+  // Coat lapels, buttons, cuffs and boot highlights.
+  [[10,18,"#b69aa3"],[11,19,"#b69aa3"],[14,18,"#b69aa3"],[13,19,"#b69aa3"],
+   [12,21,"#e6bd69"],[12,24,"#e6bd69"],[12,27,"#e6bd69"],
+   [5,25,"#a18a91"],[18,25,"#a18a91"],[8,33,"#5a4a59"],[15,33,"#5a4a59"]]
+    .forEach(([x,y,c])=>dot(x,y,c));
 }
