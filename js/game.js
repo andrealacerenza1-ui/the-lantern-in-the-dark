@@ -1022,189 +1022,224 @@ function makePixelCharacter(id, walkFrame = 0) {
   };
   const { outline, hair, skin, coat, trim, pants, shoes } = style;
 
-  // Map sprites are faithful low-resolution adaptations of the original character artwork.
-  // The dialogue portraits remain untouched.
+  // Cute compact chibi sprites: small heads, slim silhouettes and readable outfits.
+  // Dialogue portraits remain the original artwork.
   if (id === "hero") {
-    // Chestnut bob, heavy fringe, violet striped sweater, black skirt and purple shoes.
-    rect(9,1,6,2,"#211722"); rect(6,3,12,4,"#35202d");
-    rect(5,6,14,7,"#211722"); rect(7,6,10,8,"#4a2b36");
-    rect(8,7,8,7,"#e7c2ae"); rect(7,8,2,5,"#4a2b36"); rect(15,8,2,4,"#4a2b36");
-    rect(8,7,8,2,"#35202d"); rect(9,9,2,2,"#211827"); rect(13,9,2,2,"#211827");
-    rect(9,9,1,1,"#fff0df"); rect(13,9,1,1,"#fff0df");
-    rect(10,12,4,1,"#b77f83");
-    rect(5,12,3,4,"#35202d"); rect(16,11,3,5,"#35202d");
-    rect(7,15,10,2,"#211722");
-    rect(5,17,14,10,"#211722"); rect(6,18,12,8,"#8050a8");
-    rect(7,19,10,2,"#a879c4"); rect(7,22,10,1,"#a879c4");
-    rect(4,18,3,7,"#8050a8"); rect(17,18,3,7,"#8050a8");
-    rect(4,24,3,2,"#e7c2ae"); rect(17,24,3,2,"#e7c2ae");
-    rect(7,26,10,4,"#211827"); rect(8,29,3,3,"#e4b7cf"); rect(13,29,3,3,"#e4b7cf");
-    rect(7,32,5,2,"#35233e"); rect(12,32,5,2,"#35233e");
-    rect(6,34,6,1,"#211722"); rect(12,34,6,1,"#211722");
+    // The heroine: compact chestnut bob with stepped, tapered locks (not square slabs).
+    rect(9,1,6,1,"#211827"); rect(7,2,10,2,"#4a2b36");
+    rect(6,4,12,6,"#392331"); rect(8,5,8,7,"#e4c4ae");
+    rect(7,7,2,3,"#392331"); rect(15,7,2,3,"#392331");
+    rect(9,8,2,2,"#292033"); rect(13,8,2,2,"#292033");
+    rect(9,8,1,1,"#fff0df"); rect(13,8,1,1,"#fff0df");
+    rect(10,11,4,1,"#bd8d83");
+    // Short, staggered side strands frame the cheeks and stop above the shoulders.
+    rect(6,7,2,5,"#70452f"); rect(16,7,2,5,"#70452f");
+    rect(7,11,2,3,"#87583b"); rect(15,11,2,3,"#87583b");
+    rect(8,13,2,2,"#70452f"); rect(14,13,2,2,"#70452f");
+    rect(8,14,8,2,"#211827");
+    // Violet shirt, arms, trousers and boots.
+    rect(6,16,12,10,"#292033"); rect(7,17,10,8,"#8050a8");
+    rect(8,18,8,1,"#c99be8"); rect(8,22,8,1,"#c99be8");
+    rect(4,17,3,6,"#8050a8"); rect(17,17,3,6,"#8050a8");
+    rect(4,22,3,2,"#e4cda9"); rect(17,22,3,2,"#e4cda9");
+    rect(8,25,8,4,"#17151e"); rect(9,29,2,3,"#d5a5d7");
+    rect(13,29,2,3,"#d5a5d7"); rect(7,32,5,2,"#30233f");
+    rect(12,32,5,2,"#30233f"); rect(6,34,6,1,"#211827"); rect(12,34,6,1,"#211827");
   } else if (id === "elias") {
-    // Elias matches npc.webp: a featureless lampshade head, dangling pull and long brown coat.
-    rect(8,1,8,2,"#30251f"); rect(7,3,10,1,"#6b4828");
-    rect(5,4,14,1,"#30251f"); rect(4,5,16,5,"#30251f");
-    rect(3,6,18,3,"#d4ad63"); rect(5,9,14,2,"#30251f");
-    rect(18,9,1,5,"#d4ad63"); rect(19,13,2,2,"#d4ad63");
-    rect(9,11,6,2,"#30251f"); rect(10,13,4,2,"#30251f");
-    rect(6,15,12,15,"#30251f"); rect(7,16,10,13,"#76533a");
-    rect(8,17,2,10,"#8b6545"); rect(14,17,2,10,"#60432f");
-    rect(10,17,4,10,"#6b4a34"); rect(11,18,2,8,"#30251f");
-    rect(4,17,3,10,"#30251f"); rect(17,17,3,10,"#30251f");
-    rect(5,19,2,7,"#76533a"); rect(17,19,2,7,"#76533a");
-    rect(7,28,10,3,"#30251f"); rect(8,30,3,4,"#211d20"); rect(13,30,3,4,"#211d20");
-    rect(7,34,5,1,"#17151e"); rect(12,34,5,1,"#17151e");
+    // Elias: a complete travelling coat and boots beneath a real lantern head.
+    // The lantern has glass and a warm core, but absolutely no human face or hair.
+    rect(8,1,8,1,"#30251f"); rect(6,2,12,2,"#30251f");
+    rect(5,4,14,8,"#30251f"); rect(7,5,10,6,"#9b6b35");
+    rect(8,6,8,4,"#c18a42"); rect(10,6,4,5,"#f0b94f");
+    rect(11,5,2,1,"#fff0b0"); rect(7,4,2,2,"#e6bd68"); rect(15,4,2,2,"#e6bd68");
+    rect(6,11,12,2,"#30251f"); rect(9,13,6,2,"#49362e");
+    rect(6,15,12,12,"#30251f"); rect(7,16,10,10,"#76533a");
+    rect(8,17,3,8,"#8b6545"); rect(13,17,3,8,"#60432f");
+    rect(11,16,2,10,"#d0a15e"); rect(10,19,4,2,"#49362e");
+    rect(4,16,3,8,"#49362e"); rect(17,16,3,8,"#49362e");
+    rect(4,23,3,2,"#c18a42"); rect(17,23,3,2,"#c18a42");
+    rect(8,26,8,4,"#30251f"); rect(8,29,3,4,"#49362e");
+    rect(13,29,3,4,"#49362e"); rect(7,32,5,2,"#28211f");
+    rect(12,32,5,2,"#28211f"); rect(6,34,6,1,"#30251f"); rect(12,34,6,1,"#30251f");
   } else if (id === "mira") {
-    // Mira: warm brown bob, pink hood/scarf, diagonal satchel strap and dark skirt.
-    rect(9,1,6,2,"#49303a"); rect(6,3,12,4,"#704653");
-    rect(5,6,14,7,"#49303a"); rect(7,6,10,8,"#e9c2b1");
-    rect(6,8,3,5,"#704653"); rect(15,7,3,6,"#704653");
-    rect(8,9,2,2,"#27202b"); rect(14,9,2,2,"#27202b");
-    rect(8,9,1,1,"#fff0df"); rect(14,9,1,1,"#fff0df");
-    rect(10,12,4,1,"#b87982"); rect(6,13,12,3,"#57283f");
-    rect(5,15,14,3,"#8b4e70"); rect(6,16,12,3,"#d58aa9");
-    rect(4,18,3,7,"#d58aa9"); rect(17,18,3,7,"#d58aa9");
-    rect(5,24,3,2,"#e9c2b1"); rect(17,24,3,2,"#e9c2b1");
-    rect(7,19,2,7,"#5b354e"); rect(15,17,2,9,"#5b354e");
-    rect(8,18,2,2,"#b77c52"); rect(10,20,2,2,"#b77c52"); rect(12,22,2,2,"#b77c52");
-    rect(13,22,5,5,"#70472f"); rect(14,23,4,4,"#9a6846"); rect(13,25,5,2,"#5d3d31");
-    rect(7,26,10,4,"#292333"); rect(8,29,3,3,"#30283a"); rect(13,29,3,3,"#30283a");
-    rect(7,32,5,2,"#17151e"); rect(12,32,5,2,"#17151e");
-  } else if (id === "fisher") {
-    // The fisherman: broad brown hat, white beard, teal coat, rod and small lantern.
-    rect(8,1,8,2,"#34251f"); rect(5,3,14,2,"#76553a");
-    rect(3,5,18,3,"#34251f"); rect(5,6,14,2,"#9a7652");
-    rect(7,8,10,6,"#d7b99b"); rect(6,9,3,5,"#b8c2c4"); rect(15,9,3,5,"#b8c2c4");
-    rect(9,9,2,2,"#2b2630"); rect(13,9,2,2,"#2b2630");
-    rect(8,12,8,4,"#d8d1c5"); rect(9,13,6,3,"#eee5d7");
-    rect(6,15,12,3,"#263d43"); rect(4,17,16,12,"#263d43");
-    rect(6,18,12,10,"#527c80"); rect(7,19,3,7,"#73999a"); rect(14,19,3,7,"#3d626b");
-    rect(3,18,4,8,"#263d43"); rect(17,18,4,8,"#263d43");
-    rect(3,24,4,3,"#d8b99a"); rect(17,24,4,3,"#d8b99a");
-    rect(8,28,8,3,"#49362e"); rect(9,30,2,4,"#49362e"); rect(13,30,2,4,"#49362e");
-    rect(7,34,5,1,"#28211f"); rect(12,34,5,1,"#28211f");
-    rect(20,5,2,22,"#76553a"); rect(19,4,3,2,"#34251f");
-    rect(18,26,3,4,"#b87936"); rect(19,27,1,2,"#f0b94f");
+    // Mira: softly rounded head, chestnut/plum hair framing her face,
+    // visible eyes, and a distinct rose-coloured outfit.
+    rect(9,2,6,1,"#35222e"); rect(7,3,10,2,"#35222e");
+    rect(6,5,12,7,"#704653"); rect(8,5,8,7,"#efc7b5");
+    rect(7,7,2,4,"#704653"); rect(15,7,2,4,"#704653");
+    rect(9,8,2,2,"#27202b"); rect(13,8,2,2,"#27202b");
+    rect(9,8,1,1,"#fff0df"); rect(13,8,1,1,"#fff0df");
+    rect(10,11,4,1,"#b87982");
+    rect(5,8,3,11,"#57283f"); rect(16,7,3,12,"#57283f");
+    rect(6,13,12,2,"#4b293d");
+    rect(6,15,12,10,"#542b49"); rect(7,16,10,8,"#b45f86");
+    rect(8,17,8,2,"#e9a6bf"); rect(4,17,3,7,"#b45f86");
+    rect(17,17,3,7,"#b45f86"); rect(4,23,3,2,"#efc7b5");
+    rect(17,23,3,2,"#efc7b5"); rect(8,25,8,4,"#292333");
+    rect(9,29,2,3,"#3b2b42"); rect(13,29,2,3,"#3b2b42");
+    rect(6,32,6,2,"#17151e"); rect(12,32,6,2,"#17151e");
   } else if (id === "archivist") {
-    // Deep violet hood, pale hair/face, gold-trimmed robe and a pale-gloved hand.
-    rect(8,1,8,2,"#292236"); rect(5,3,14,4,"#51405f");
-    rect(3,6,18,10,"#292236"); rect(5,7,14,8,"#51405f");
-    rect(7,7,10,8,"#d9c2a8"); rect(8,8,8,6,"#e5c4a8");
-    rect(6,9,3,5,"#d8d1df"); rect(15,9,3,5,"#d8d1df");
-    rect(9,10,2,2,"#292033"); rect(13,10,2,2,"#292033");
-    rect(9,10,1,1,"#fff0df"); rect(13,10,1,1,"#fff0df");
-    rect(10,13,4,1,"#a77b78");
-    rect(4,14,16,16,"#292236"); rect(6,15,12,13,"#51405f");
-    rect(7,16,2,11,"#d5bbdf"); rect(15,16,2,11,"#d5bbdf");
-    rect(10,16,4,11,"#30283d"); rect(11,17,2,9,"#b99b69");
-    rect(3,17,4,9,"#292236"); rect(17,17,4,9,"#292236");
-    rect(3,24,4,3,"#d8d1df"); rect(17,24,3,3,"#e5c4a8");
-    rect(6,28,12,3,"#292236"); rect(8,31,3,3,"#d8d1df"); rect(13,31,3,3,"#d8d1df");
-    rect(7,34,5,1,"#211d30"); rect(12,34,5,1,"#211d30");
+    rect(6,2,12,8,"#211d30"); rect(7,1,10,4,"#554765"); rect(5,5,14,8,"#76658a");
+    rect(8,5,8,7,"#d8d1df"); rect(9,6,6,6,"#e5c4a8"); rect(7,8,2,5,"#e6e0e9");
+    rect(15,8,2,5,"#e6e0e9"); rect(9,8,2,2,"#292033"); rect(13,8,2,2,"#292033");
+    rect(6,12,12,3,"#292437"); rect(4,15,16,15,"#292437"); rect(6,16,12,12,"#51435f");
+    rect(5,18,3,8,"#76658a"); rect(16,18,3,8,"#76658a"); rect(8,17,2,10,"#c4a56e");
+    rect(14,17,2,10,"#c4a56e"); rect(10,17,4,10,"#30283d"); rect(11,18,2,7,"#b99b69");
+    rect(5,29,14,3,"#51435f"); rect(6,32,5,2,"#d8d1df"); rect(13,32,5,2,"#d8d1df");
   } else if (id === "actor") {
-    // Red curled hair, round spectacles and a dramatic violet stage dress.
-    rect(8,1,8,2,"#32152e"); rect(5,3,14,5,"#a52f58");
-    rect(3,7,5,10,"#a52f58"); rect(16,6,5,11,"#a52f58");
-    rect(4,4,4,5,"#c64b72"); rect(16,3,4,5,"#c64b72");
-    rect(7,7,10,7,"#efc5ae"); rect(8,8,8,6,"#f1cbb4");
-    rect(7,9,4,3,"#34213b"); rect(13,9,4,3,"#34213b");
-    rect(8,9,3,2,"#c9b5df"); rect(13,9,3,2,"#c9b5df");
-    rect(10,11,4,1,"#a77a80"); rect(6,13,12,3,"#32152e");
-    rect(5,15,14,8,"#34203f"); rect(7,16,10,7,"#5a376d");
-    rect(4,17,4,7,"#32152e"); rect(16,17,4,7,"#32152e");
-    rect(8,17,2,2,"#f0ca83"); rect(14,17,2,2,"#f0ca83");
-    rect(3,22,18,8,"#34203f"); rect(4,24,16,6,"#674477");
-    rect(2,27,5,3,"#a52f58"); rect(17,27,5,3,"#a52f58");
-    rect(7,30,10,3,"#2a2037"); rect(8,33,3,2,"#201a2a"); rect(13,33,3,2,"#201a2a");
+    rect(6,2,12,9,"#3a1c35"); rect(8,1,8,4,"#a52f58"); rect(5,5,3,12,"#a52f58");
+    rect(16,5,3,12,"#a52f58"); rect(3,12,3,8,"#7f244b"); rect(18,12,3,8,"#7f244b");
+    rect(8,5,8,7,"#efc5ae"); rect(7,7,4,3,"#34213b"); rect(13,7,4,3,"#34213b");
+    rect(8,8,2,1,"#b6a4d5"); rect(14,8,2,1,"#b6a4d5"); rect(11,8,2,1,"#3a2440");
+    rect(8,12,8,2,"#3a1c35"); rect(7,14,10,10,"#34203f"); rect(8,15,8,8,"#5a376d");
+    rect(5,15,3,8,"#3a1c35"); rect(16,15,3,8,"#3a1c35"); rect(8,22,8,3,"#30213d");
+    rect(4,24,16,7,"#34203f"); rect(6,25,12,5,"#674477"); rect(5,30,14,3,"#2a2037");
+    rect(7,33,4,2,"#201a2a"); rect(13,33,4,2,"#201a2a");
   } else if (id === "clockkeeper") {
-    // Messy silver hair, long brown/gold coat, purple cravat and pocket watch.
-    rect(8,1,8,2,"#302b3b"); rect(5,3,14,5,"#b8b4c8");
-    rect(4,5,4,5,"#d7d2df"); rect(16,4,4,6,"#d7d2df");
-    rect(7,6,10,8,"#e2c2a8"); rect(6,7,3,5,"#b8b4c8"); rect(15,7,3,5,"#b8b4c8");
-    rect(9,9,2,2,"#302437"); rect(13,9,2,2,"#302437");
-    rect(9,9,1,1,"#fff0df"); rect(13,9,1,1,"#fff0df");
-    rect(10,12,4,1,"#a87d7b"); rect(6,14,12,3,"#302b3b");
-    rect(4,16,16,14,"#30251f"); rect(6,17,12,12,"#896a45");
-    rect(7,18,3,9,"#b28a58"); rect(14,18,3,9,"#b28a58");
-    rect(10,17,4,11,"#30283a"); rect(10,18,4,3,"#9d315d");
-    rect(11,21,2,4,"#d7d2df"); rect(4,18,3,8,"#896a45"); rect(17,18,3,8,"#896a45");
-    rect(8,29,8,3,"#282332"); rect(9,31,2,3,"#25202d"); rect(13,31,2,3,"#25202d");
-    rect(7,34,5,1,"#17151e"); rect(12,34,5,1,"#17151e");
-    rect(18,22,2,5,"#e4c77c"); rect(19,25,3,3,"#e4c77c"); rect(20,26,1,1,"#fff0b0");
+    rect(7,2,10,7,"#282536"); rect(8,1,8,4,"#d7d2df"); rect(6,4,3,6,"#b8b4c8");
+    rect(15,4,3,6,"#b8b4c8"); rect(8,5,8,7,"#e2c2a8"); rect(9,7,2,2,"#302437");
+    rect(13,7,2,2,"#302437"); rect(7,11,10,3,"#d7d2df"); rect(5,14,14,16,"#2c2527");
+    rect(6,15,12,14,"#896a45"); rect(7,16,3,11,"#b28a58"); rect(14,16,3,11,"#b28a58");
+    rect(10,15,4,12,"#30283a"); rect(10,16,4,3,"#9d315d"); rect(11,19,2,3,"#c34b75");
+    rect(4,18,3,8,"#896a45"); rect(17,18,3,8,"#896a45"); rect(4,24,3,2,"#e2c2a8");
+    rect(17,24,3,2,"#e2c2a8"); rect(8,29,8,3,"#282332"); rect(9,31,2,3,"#25202d");
+    rect(13,31,2,3,"#25202d"); rect(7,34,5,1,"#17151e"); rect(12,34,5,1,"#17151e");
+    rect(18,22,2,4,"#e4c77c"); rect(19,23,1,2,"#fff0b0");
   } else if (id === "shadow") {
-    // Hooded, faceless shadow: only two yellow eyes, ragged floating robe.
-    rect(8,1,8,3,"#20192c"); rect(6,3,12,5,"#30233f");
-    rect(5,7,14,9,"#090811"); rect(7,7,10,8,"#090811");
-    rect(9,10,2,2,"#ffe36a"); rect(13,10,2,2,"#ffe36a");
-    rect(4,14,16,12,"#171321"); rect(6,14,12,12,"#30233f");
-    rect(2,17,4,8,"#211a30"); rect(18,17,4,8,"#211a30");
-    rect(5,24,14,6,"#171321"); rect(7,28,3,5,"#20192c"); rect(14,28,3,5,"#20192c");
-    rect(4,31,3,3,"#30233f"); rect(17,31,3,3,"#30233f");
-    rect(10,15,4,3,"#090811"); rect(8,4,2,3,"#51445f"); rect(14,4,2,3,"#51445f");
+    rect(8,1,8,4,"#20192c"); rect(6,4,12,7,"#30233f"); rect(8,5,8,6,"#090811");
+    rect(9,7,2,2,"#ffe36a"); rect(13,7,2,2,"#ffe36a"); rect(4,11,16,14,"#171321");
+    rect(6,12,12,12,"#30233f"); rect(3,16,3,8,"#211a30"); rect(18,16,3,8,"#211a30");
+    rect(5,24,14,7,"#1a1424"); rect(7,27,10,6,"#0b0912"); rect(5,31,4,3,"#211a30");
+    rect(15,31,4,3,"#211a30"); rect(9,11,2,4,"#49375b"); rect(13,11,2,4,"#49375b");
   } else if (id === "mask") {
-    // Floating porcelain theatre mask framed by long crimson ringlets; no body.
-    rect(10,0,4,3,"#6b2638"); rect(7,2,3,5,"#a33b50"); rect(14,2,3,5,"#a33b50");
-    rect(4,6,4,9,"#7e293f"); rect(16,6,4,9,"#7e293f");
-    rect(6,5,12,15,"#30212b"); rect(7,6,10,13,"#eee3d5");
-    rect(8,7,8,11,"#f6eadc"); rect(9,9,6,2,"#d8cbbd");
-    rect(8,11,3,3,"#191321"); rect(13,11,3,3,"#191321");
-    rect(9,12,1,1,"#08070c"); rect(14,12,1,1,"#08070c");
-    rect(8,15,2,2,"#a53b52"); rect(14,15,2,2,"#a53b52");
-    rect(10,17,4,1,"#28202b"); rect(3,14,3,7,"#a33b50"); rect(18,14,3,7,"#a33b50");
-    rect(5,19,3,8,"#6b2638"); rect(16,19,3,8,"#6b2638");
-    rect(3,24,4,5,"#a33b50"); rect(17,24,4,5,"#a33b50");
-    rect(7,28,2,5,"#a33b50"); rect(15,28,2,5,"#a33b50");
-    rect(5,31,3,3,"#6b2638"); rect(16,31,3,3,"#6b2638");
-  } else if (id === "whisper") {
-    // Whisper: tiny moth-like spirit with pale body, antennae and broad lavender wings.
-    rect(10,2,1,4,"#b7d9e7"); rect(13,2,1,4,"#b7d9e7");
-    rect(9,5,2,2,"#e3f7f2"); rect(13,5,2,2,"#e3f7f2");
-    rect(3,8,7,8,"#273448"); rect(14,8,7,8,"#273448");
-    rect(4,9,6,6,"#86b7c8"); rect(14,9,6,6,"#86b7c8");
-    rect(5,10,4,4,"#dff0ed"); rect(15,10,4,4,"#dff0ed");
-    rect(9,8,6,14,"#486b83"); rect(10,9,4,12,"#dff0ed");
-    rect(11,11,2,2,"#273448"); rect(11,15,2,5,"#86b7c8");
-    rect(10,21,2,4,"#679aaf"); rect(13,21,2,4,"#679aaf");
-    rect(7,16,3,5,"#b7d9e7"); rect(14,16,3,5,"#b7d9e7");
-    rect(8,25,2,2,"#e3f7f2"); rect(14,25,2,2,"#e3f7f2");
-  } else if (id === "murmur") {
-    // Murmur: a floating antique bell-spirit, not a human wearing a coat.
-    rect(10,1,4,2,"#4a3b59"); rect(8,3,8,3,"#4a3b59");
-    rect(6,6,12,3,"#2b2638"); rect(4,9,16,10,"#2b2638");
-    rect(5,10,14,8,"#77628a"); rect(7,11,10,6,"#bba8c4");
-    rect(8,12,2,2,"#292033"); rect(14,12,2,2,"#292033");
-    rect(9,12,1,1,"#eee0f0"); rect(15,12,1,1,"#eee0f0");
-    rect(9,17,6,1,"#eee0f0"); rect(6,19,12,3,"#4a3b59");
-    rect(8,21,8,3,"#8c76a0"); rect(10,24,4,3,"#c8b3d2");
-    rect(11,27,2,4,"#8c76a0"); rect(2,12,2,5,"#b99ac9"); rect(20,12,2,5,"#b99ac9");
-  } else if (id === "choir") {
-    // Three pale masks sharing one deep-purple robe.
-    rect(5,15,14,17,"#211f32"); rect(7,17,10,13,"#4e4b68");
-    rect(9,27,6,5,"#343247"); rect(2,19,5,9,"#211f32"); rect(17,19,5,9,"#211f32");
-    rect(6,2,12,9,"#211f32"); rect(7,3,10,7,"#aaa5bd");
-    rect(9,6,2,2,"#282638"); rect(14,6,2,2,"#282638");
-    rect(3,9,8,7,"#211f32"); rect(4,10,6,5,"#8f8aa5");
-    rect(6,12,1,1,"#282638"); rect(9,12,1,1,"#282638");
-    rect(13,9,8,7,"#211f32"); rect(14,10,6,5,"#8f8aa5");
-    rect(16,12,1,1,"#282638"); rect(19,12,1,1,"#282638");
-    rect(9,17,6,2,"#c4bfd5"); rect(10,21,4,2,"#a7a4c7");
-    rect(8,30,8,2,"#a7a4c7");
-  } else if (id === "echo") {
-    // Echo: translucent aqua apparition with a bright core and rippling lower edge.
-    rect(9,2,6,3,"#203744"); rect(7,5,10,5,"#5ca9bc");
-    rect(8,6,8,4,"#d5f1ed"); rect(9,7,2,2,"#203744"); rect(13,7,2,2,"#203744");
-    rect(5,10,14,10,"#203744"); rect(7,11,10,8,"#5ca9bc");
-    rect(9,12,6,5,"#e0ffff"); rect(10,13,4,3,"#8ed1dc");
-    rect(3,13,4,7,"#36788f"); rect(17,13,4,7,"#36788f");
-    rect(7,19,10,5,"#5ca9bc"); rect(8,23,3,4,"#8ed1dc"); rect(13,23,3,4,"#8ed1dc");
-    rect(10,27,4,3,"#36788f"); rect(11,30,2,2,"#e0ffff");
+    rect(5,5,3,10,"#70203e"); rect(16,5,3,10,"#70203e"); rect(3,11,4,11,"#a52b55");
+    rect(17,11,4,11,"#a52b55"); rect(7,3,10,14,"#211b2a"); rect(8,4,8,12,"#eee3d5");
+    rect(9,5,6,10,"#f6eadc"); rect(8,8,3,3,"#191321"); rect(13,8,3,3,"#191321");
+    rect(9,9,1,1,"#08070c"); rect(14,9,1,1,"#08070c"); rect(8,12,2,2,"#a53b52");
+    rect(14,12,2,2,"#a53b52"); rect(10,13,4,1,"#28202b"); rect(4,22,3,7,"#70203e");
+    rect(17,22,3,7,"#70203e"); rect(5,29,4,4,"#a52b55"); rect(15,29,4,4,"#a52b55");
   }
-  if (["hero","elias","mira","fisher","archivist","actor","clockkeeper","shadow","mask","whisper","murmur","choir","echo"].includes(id)) {
+  if (["hero","mira","archivist","actor","clockkeeper","elias","shadow","mask"].includes(id)) {
     pixelSpriteCache[cacheKey] = canvasSprite;
     return canvasSprite;
   }
 
+  // The Shadow is a floating, ragged silhouette with unmistakable glowing yellow eyes.
+  // It is not a humanoid with a normal face or clothes.
+  if (id === "shadow") {
+    rect(10, 1, 4, 3, "#292536");
+    rect(7, 4, 10, 3, "#201d2b");
+    rect(4, 7, 16, 11, "#171520");
+    rect(6, 8, 12, 9, "#302a3d");
+    rect(3, 12, 4, 10, "#201d2b");
+    rect(17, 11, 4, 12, "#201d2b");
+    rect(5, 17, 4, 8, "#171520");
+    rect(15, 17, 4, 9, "#171520");
+    rect(8, 9, 3, 3, "#ffe36a");
+    rect(14, 9, 3, 3, "#ffe36a");
+    rect(9, 10, 1, 2, "#fff8c4");
+    rect(15, 10, 1, 2, "#fff8c4");
+    rect(11, 14, 2, 3, "#08080e");
+    rect(2, 21, 3, 7, "#292536");
+    rect(19, 22, 3, 7, "#292536");
+    rect(7, 25, 3, 7, "#171520");
+    rect(14, 25, 3, 7, "#171520");
+    rect(4, 31, 4, 3, "#302a3d");
+    rect(16, 31, 4, 3, "#302a3d");
+    rect(9, 4, 2, 3, "#51445f");
+    rect(14, 5, 2, 2, "#51445f");
+    pixelSpriteCache[cacheKey] = canvasSprite;
+    return canvasSprite;
+  }
+
+  // The Mask is a floating theatrical mask framed by long crimson hair.
+  // The mask itself is the whole character silhouette, not a human head on a body.
+  if (id === "mask") {
+    rect(10, 0, 4, 3, "#6b2638");
+    rect(7, 2, 3, 5, "#a33b50");
+    rect(14, 2, 3, 5, "#a33b50");
+    rect(4, 6, 4, 15, "#7e293f");
+    rect(16, 6, 4, 15, "#7e293f");
+    rect(6, 8, 12, 17, "#30212b");
+    rect(7, 9, 10, 14, "#e8d4ae");
+    rect(8, 10, 8, 11, "#f3e5c5");
+    rect(5, 13, 2, 8, "#b94b5d");
+    rect(17, 13, 2, 8, "#b94b5d");
+    rect(8, 13, 3, 3, "#30212b");
+    rect(13, 13, 3, 3, "#30212b");
+    rect(9, 14, 1, 1, "#f6d67e");
+    rect(14, 14, 1, 1, "#f6d67e");
+    rect(10, 17, 4, 2, "#9d4c50");
+    rect(11, 20, 2, 2, "#6d3540");
+    rect(3, 5, 3, 4, "#a33b50");
+    rect(18, 5, 3, 4, "#a33b50");
+    rect(5, 23, 3, 7, "#6b2638");
+    rect(16, 23, 3, 7, "#6b2638");
+    rect(7, 29, 2, 4, "#a33b50");
+    rect(15, 29, 2, 4, "#a33b50");
+    rect(9, 5, 2, 2, "#d46a70");
+    rect(14, 5, 2, 2, "#d46a70");
+    pixelSpriteCache[cacheKey] = canvasSprite;
+    return canvasSprite;
+  }
+
+  // Murmur is an ancient, floating bell-spirit: no moth wings, hair or human silhouette.
+  if (id === "murmur") {
+    rect(8, 1, 8, 3, "#4a3b59");
+    rect(5, 5, 14, 4, outline);
+    rect(3, 9, 18, 12, outline);
+    rect(5, 8, 14, 12, "#77628a");
+    rect(7, 10, 10, 8, "#bba8c4");
+    rect(9, 12, 2, 2, "#292033"); rect(14, 12, 2, 2, "#292033");
+    rect(10, 16, 4, 1, "#eee0f0");
+    rect(6, 20, 12, 4, outline);
+    rect(8, 21, 8, 3, "#8c76a0");
+    rect(10, 24, 4, 3, "#c8b3d2");
+    rect(11, 27, 2, 3, "#8c76a0");
+    rect(2, 12, 2, 5, "#b99ac9"); rect(20, 12, 2, 5, "#b99ac9");
+    rect(8, 31, 2, 2, "#d8c6df"); rect(14, 31, 2, 2, "#d8c6df");
+    pixelSpriteCache[cacheKey] = canvasSprite;
+    return canvasSprite;
+  }
+
+  // The Choir is a cluster of three overlapping, faceless masks wrapped in a dark robe.
+  if (id === "choir") {
+    rect(5, 15, 14, 18, outline);
+    rect(7, 17, 10, 13, "#4e4b68");
+    rect(9, 27, 6, 6, "#343247");
+    rect(2, 19, 5, 9, outline); rect(17, 19, 5, 9, outline);
+    rect(3, 20, 3, 7, "#5e5878"); rect(18, 20, 3, 7, "#5e5878");
+    rect(6, 2, 12, 9, outline); rect(7, 3, 10, 7, "#aaa5bd");
+    rect(9, 6, 2, 2, "#282638"); rect(14, 6, 2, 2, "#282638");
+    rect(3, 9, 8, 7, outline); rect(4, 10, 6, 5, "#8f8aa5");
+    rect(6, 12, 1, 1, "#282638"); rect(9, 12, 1, 1, "#282638");
+    rect(13, 9, 8, 7, outline); rect(14, 10, 6, 5, "#8f8aa5");
+    rect(16, 12, 1, 1, "#282638"); rect(19, 12, 1, 1, "#282638");
+    rect(9, 17, 6, 2, "#c4bfd5");
+    rect(10, 21, 4, 2, "#a7a4c7");
+    rect(8, 30, 8, 2, "#a7a4c7");
+    pixelSpriteCache[cacheKey] = canvasSprite;
+    return canvasSprite;
+  }
+
+  // Elias has a featureless lantern for a head: absolutely no eyes, mouth or hair.
+  if (id === "elias") {
+    pixel.clearRect(0, 0, canvasSprite.width, canvasSprite.height);
+    rect(8,1,8,2,"#6b4828"); rect(9,0,6,2,"#e5bd69"); rect(7,3,10,2,"#3a2a20");
+    rect(5,5,14,11,"#30251f"); rect(6,6,12,9,"#b87936");
+    rect(8,7,8,7,"#f0b94f"); rect(9,8,6,5,"#ffe39a"); rect(10,7,4,2,"#fff0b0");
+    rect(4,7,2,6,"#30251f"); rect(18,7,2,6,"#30251f");
+    rect(4,8,1,4,"#e6bd68"); rect(19,8,1,4,"#e6bd68");
+    rect(7,15,10,2,"#e6bd68"); rect(9,17,6,2,"#30251f");
+    rect(6,19,12,10,"#30251f"); rect(7,20,10,8,"#76533a");
+    rect(4,20,3,7,"#30251f"); rect(17,20,3,7,"#30251f");
+    rect(5,21,2,5,"#76533a"); rect(17,21,2,5,"#76533a");
+    rect(9,20,2,7,"#a17a55"); rect(13,20,2,7,"#a17a55"); rect(11,22,2,3,"#e6bd68");
+    rect(8,29,3,4,"#28201e"); rect(13,29,3,4,"#28201e");
+    rect(7,33,5,2,"#17151e"); rect(12,33,5,2,"#17151e");
+    pixelSpriteCache[cacheKey] = canvasSprite;
+    return canvasSprite;
+  }
   const isSpirit = ["whisper", "murmur", "echo"].includes(id);
   const isDark = ["choir", "shadow"].includes(id);
   const legOffset = walkFrame ? 1 : 0;
@@ -1316,6 +1351,24 @@ function makePixelCharacter(id, walkFrame = 0) {
   }
   rect(8, 20, 2, 2, trim);
   rect(14, 20, 2, 2, trim);
+
+  if (id === "hero") {
+    // The protagonist is a girl with long chestnut-brown hair and a violet top.
+    // Longer side locks and a small back lock make her silhouette distinct.
+    rect(5, 8, 3, 12, hair);
+    rect(16, 7, 3, 13, hair);
+    rect(17, 8, 2, 8, "#87583b");
+    rect(7, 3, 10, 2, "#87583b");
+    rect(8, 4, 8, 2, hair);
+    // Violet shirt highlights remain separate from the dark trousers.
+    rect(9, 17, 6, 8, coat);
+    rect(9, 18, 2, 5, trim);
+    rect(13, 18, 2, 5, "#70418f");
+    // Small lantern carried by the protagonist.
+    rect(19, 20, 3, 5, outline);
+    rect(20, 21, 1, 3, "#f1cb75");
+    rect(19, 19, 3, 1, trim);
+  }
 
   pixelSpriteCache[cacheKey] = canvasSprite;
   return canvasSprite;
