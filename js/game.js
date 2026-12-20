@@ -1,7 +1,7 @@
 "use strict";
 
 import { rooms, roomCutscenes, puzzleData, bosses, introScenes, musicThemes, bossMusicThemes, roomObjects } from "./data/content.js";
-import { t, getLanguage, setLanguage } from "./i18n.js?v=eac2012";
+import { t, getLanguage, setLanguage } from "./i18n.js?v=it-natural-20261220";
 
 /* =========================================================
    THE LANTERN IN THE DARK
@@ -14,7 +14,13 @@ const nativeFillText = ctx.fillText.bind(ctx);
 ctx.fillText = (value, ...args) => nativeFillText(t(value), ...args);
 const W = 800, H = 600;
 const helpElement=document.getElementById("help");
-function selectLanguage(value){setLanguage(value);if(helpElement)helpElement.textContent=getLanguage()==="it"?"MENU: ↑ / ↓ + INVIO O CLIC · MOVIMENTO: WASD / FRECCE · INTERAGISCI: Z / INVIO · INVENTARIO: X · STATO: C · SALVA: P · PAUSA: ESC":"MENU: ↑ / ↓ + ENTER OR CLICK · MOVE: WASD / ARROWS · INTERACT: Z / ENTER · INVENTORY: X · STATUS: C · SAVE: P · PAUSE: ESC";}
+function selectLanguage(value) {
+  setLanguage(value);
+  if (document.documentElement) document.documentElement.lang = getLanguage();
+  if (helpElement) helpElement.textContent = getLanguage() === "it"
+    ? "MENU: ↑ / ↓ + INVIO O CLIC · MOVIMENTO: WASD / FRECCE · INTERAGISCI: Z / INVIO · INVENTARIO: X · STATO: C · SALVA: P · PAUSA: ESC"
+    : "MENU: ↑ / ↓ + ENTER OR CLICK · MOVE: WASD / ARROWS · INTERACT: Z / ENTER · INVENTORY: X · STATUS: C · SAVE: P · PAUSE: ESC";
+}
 if(helpElement)selectLanguage(getLanguage());
 ctx.imageSmoothingEnabled = false;
 
@@ -670,11 +676,15 @@ function drawCutscene(){
  ctx.fillStyle="#bba77d";ctx.font="12px monospace";ctx.textAlign="left";ctx.fillText("CHAPTER "+(cutscene.room+1),30,28);
  ctx.textAlign="right";ctx.fillStyle="#8f8b96";ctx.fillText("Z / ENTER OR CLICK BELOW · ESC OR CLICK HERE TO SKIP",770,28);
  ctx.fillStyle="#080a12";ctx.fillRect(34,458,732,112);ctx.strokeStyle="#f0eee7";ctx.lineWidth=3;ctx.strokeRect(34,458,732,112);
- ctx.fillStyle="#e7c98e";ctx.font="bold 15px monospace";ctx.textAlign="left";ctx.fillText(entry.speaker,58,485);
- ctx.fillStyle="#f4f1e8";ctx.font="17px Georgia";const shown=Math.min(entry.text.length,Math.floor(cutscene.age*42)),visible=entry.text.slice(0,shown),lines=wrapTextFixed(visible,675,"17px Georgia");
+ ctx.fillStyle="#e7c98e";ctx.font="bold 15px monospace";ctx.textAlign="left";ctx.fillText(t(entry.speaker),58,485);
+ ctx.fillStyle="#f4f1e8";ctx.font="17px Georgia";
+ const translatedText=t(entry.text);
+ const revealProgress=Math.min(1,cutscene.age*42/Math.max(1,entry.text.length));
+ const shown=Math.floor(translatedText.length*revealProgress);
+ const visible=translatedText.slice(0,shown),lines=wrapTextFixed(visible,675,"17px Georgia");
  lines.slice(0,3).forEach((line,i)=>ctx.fillText(line,58,516+i*22));
  ctx.fillStyle="#b8b2a5";ctx.font="11px monospace";ctx.textAlign="right";ctx.fillText((cutscene.index+1)+" / "+scene.beats.length,744,552);
- if(shown>=entry.text.length&&Math.floor(worldTime*2.5)%2===0){ctx.fillStyle="#f2d89b";ctx.fillText("▼",744,538);}
+ if(revealProgress>=1&&Math.floor(worldTime*2.5)%2===0){ctx.fillStyle="#f2d89b";ctx.fillText("▼",744,538);}
 }
 
 function fullTextForSound(activeDialog, characterIndex) {
@@ -1523,7 +1533,47 @@ function returnToCorridor() {
   notify("You return to the Last Corridor.");
 }
 
-const CHOICE_IT = {"ELIAS: Before you go, tell me what you believe a person owes to someone who is afraid.":"ELIAS: Prima che tu vada, dimmi cosa deve una persona a qualcuno che ha paura.","MIRA: If you found your brother changed by the water, would you still reach for his hand?":"MIRA: Se trovassi tuo fratello cambiato dall'acqua, tenderesti comunque la mano?","THE ARCHIVIST: When a painful memory belongs to someone else, should it be preserved or allowed to rest?":"L'ARCHIVISTA: Quando un ricordo doloroso appartiene a qualcun altro, va conservato o lasciato riposare?","THE ACTOR: What makes a performance real: the applause, the audience, or the feeling behind it?":"L'ATTORE: Cosa rende reale uno spettacolo: gli applausi, il pubblico o il sentimento che lo anima?","THE CLOCKKEEPER: If you could repair one moment in your past, would you change it?":"IL CUSTODE DEGLI OROLOGI: Se potessi riparare un momento del tuo passato, lo cambieresti?","That is a kinder answer than most people manage. Patience is a lantern that does not burn out quickly.":"È una risposta più gentile di quanto riescano a fare in molti. La pazienza è una lanterna che non si spegne facilmente.","Yes. Though I have learned that truth needs a gentle hand, or it becomes another weapon.":"Sì. Ma la verità ha bisogno di una mano gentile, altrimenti diventa un'altra arma.","A hard answer. I hope the world gives you more mercy than you are prepared to give it.":"Una risposta dura. Spero che il mondo ti conceda più misericordia di quanta tu sia pronta a offrirne.","Thank you. I needed to hear someone say that. Maybe love can recognise us when memory cannot.":"Grazie. Avevo bisogno di sentirmelo dire. Forse l'amore ci riconosce quando la memoria non può.","That's fair. I keep deciding what he needs without asking. Maybe I should stop doing that.":"È giusto. Continuo a decidere di cosa abbia bisogno senza chiederglielo. Forse dovrei smettere.","Neither do I. At least you didn't pretend to be certain.":"Nemmeno io. Almeno tu non hai finto di esserne certa.","A principled choice. I shall make room for it, though I will not pretend that remembering is painless.":"Una scelta di principio. Gli farò spazio, anche se ricordare non è indolore.","An unexpectedly compassionate answer. Perhaps an archive should know when to close a drawer.":"Una risposta inaspettatamente compassionevole. Forse anche un archivio dovrebbe sapere quando chiudere un cassetto.","Consent. How unfashionably wise. I shall add that to the catalogue.":"Il consenso. Che saggezza fuori moda. Lo aggiungerò al catalogo.","Bravo! At last, someone who understands the stage is built inside the heart. No ticket required.":"Bravo! Finalmente qualcuno che capisce che il palcoscenico nasce nel cuore. Non serve alcun biglietto.","Ah, an audience-minded soul! Then perhaps I have not been performing to empty seats after all.":"Ah, un'anima che pensa al pubblico! Forse non mi sono esibito davanti a sedili vuoti.","A devastating review. And yet... even an illusion can leave a real ache.":"Una recensione spietata. Eppure anche un'illusione può lasciare un dolore reale.","I understand. But beware: remove one gear and the whole clock may tell a different story.":"Capisco. Ma attenzione: basta togliere un ingranaggio e l'intero orologio potrebbe raccontare una storia diversa.","A difficult wisdom. The past remains heavy, but it need not hold the pendulum.":"Una saggezza difficile. Il passato resta pesante, ma non deve trattenere il pendolo.","You think beyond your own clock. That is rarer than you imagine.":"Pensi oltre il tuo orologio. È più raro di quanto immagini."};
+const CHOICE_IT = {"ELIAS: Before you go, tell me what you believe a person owes to someone who is afraid.":"ELIAS: Prima che tu vada, dimmi cosa deve una persona a qualcuno che ha paura.","MIRA: If you found your brother changed by the water, would you still reach for his hand?":"MIRA: Se trovassi tuo fratello cambiato dall'acqua, tenderesti comunque la mano?","THE ARCHIVIST: When a painful memory belongs to someone else, should it be preserved or allowed to rest?":"L'ARCHIVISTA: Quando un ricordo doloroso appartiene a qualcun altro, va conservato o lasciato riposare?","THE ACTOR: What makes a performance real: the applause, the audience, or the feeling behind it?":"L'ATTORE: Cosa rende reale uno spettacolo: gli applausi, il pubblico o il sentimento che lo anima?","THE CLOCKKEEPER: If you could repair one moment in your past, would you change it?":"IL CUSTODE DEGLI OROLOGI: Se potessi riparare un momento del tuo passato, lo cambieresti?","That is a kinder answer than most people manage. Patience is a lantern that does not burn out quickly.":"È una risposta più gentile di quanto riescano a fare in molti. La pazienza è una lanterna che non si spegne facilmente.","Yes. Though I have learned that truth needs a gentle hand, or it becomes another weapon.":"Sì. Ma la verità ha bisogno di una mano gentile, altrimenti diventa un'altra arma.","A hard answer. I hope the world gives you more mercy than you are prepared to give it.":"Una risposta dura. Spero che il mondo ti conceda più misericordia di quanta tu sia pronta a offrirne.","Thank you. I needed to hear someone say that. Maybe love can recognise us when memory cannot.":"Grazie. Avevo bisogno di sentirmelo dire. Forse l'amore ci riconosce quando la memoria non può.","That's fair. I keep deciding what he needs without asking. Maybe I should stop doing that.":"È giusto. Continuo a decidere di cosa abbia bisogno senza chiederglielo. Forse dovrei smettere.","Neither do I. At least you didn't pretend to be certain.":"Nemmeno io. Almeno tu non hai finto di esserne certa.","A principled choice. I shall make room for it, though I will not pretend that remembering is painless.":"Una scelta di principio. Gli farò spazio, anche se ricordare non è indolore.","An unexpectedly compassionate answer. Perhaps an archive should know when to close a drawer.":"Una risposta inaspettatamente compassionevole. Forse anche un archivio dovrebbe sapere quando chiudere un cassetto.","Consent. How unfashionably wise. I shall add that to the catalogue.":"Il consenso. Che saggezza fuori moda. Lo aggiungerò al catalogo.","Bravo! At last, someone who understands the stage is built inside the heart. No ticket required.":"Bravo! Finalmente qualcuno che capisce che il palcoscenico nasce nel cuore. Non serve alcun biglietto.","Ah, an audience-minded soul! Then perhaps I have not been performing to empty seats after all.":"Ah, un'anima che pensa al pubblico! Forse non mi sono esibito davanti a sedili vuoti.","A devastating review. And yet... even an illusion can leave a real ache.":"Una recensione spietata. Eppure anche un'illusione può lasciare un dolore reale.","I understand. But beware: remove one gear and the whole clock may tell a different story.":"Capisco. Ma attenzione: basta togliere un ingranaggio e l'intero orologio potrebbe raccontare una storia diversa.","A difficult wisdom. The past remains heavy, but it need not hold the pendulum.":"Una saggezza difficile. Il passato resta pesante, ma non deve trattenere il pendolo.","You think beyond your own clock. That is rarer than you imagine.":"Pensi oltre il tuo orologio. È più raro di quanto immagini."
+};
+Object.assign(CHOICE_IT, {
+  "ELIAS: Before you go, tell me what you believe a person owes to someone who is afraid.":"Prima di andare, dimmi: cosa deve una persona a chi ha paura?",
+  "MIRA: If you found your brother changed by the water, would you still reach for his hand?":"Se tuo fratello fosse cambiato a causa dell'acqua, gli tenderesti comunque la mano?",
+  "THE ARCHIVIST: When a painful memory belongs to someone else, should it be preserved or allowed to rest?":"Se un ricordo doloroso appartiene a un'altra persona, è giusto conservarlo o sarebbe meglio lasciarlo riposare?",
+  "THE ACTOR: What makes a performance real: the applause, the audience, or the feeling behind it?":"Che cosa rende autentico uno spettacolo: gli applausi, il pubblico o ciò che prova chi si esibisce?",
+  "THE CLOCKKEEPER: If you could repair one moment in your past, would you change it?":"Se potessi cambiare un solo momento del tuo passato, lo faresti?",
+  "That is a kinder answer than most people manage. Patience is a lantern that does not burn out quickly.":"Non capita spesso di ricevere una risposta così gentile. La pazienza è una lanterna che non si consuma in fretta.",
+  "Yes. Though I have learned that truth needs a gentle hand, or it becomes another weapon.":"Già. Ma ho imparato che la verità va maneggiata con delicatezza, altrimenti diventa un'altra arma.",
+  "A hard answer. I hope the world gives you more mercy than you are prepared to give it.":"È una risposta dura. Spero che il mondo sia più indulgente con te di quanto tu lo sia con gli altri.",
+  "Thank you. I needed to hear someone say that. Maybe love can recognise us when memory cannot.":"Grazie. Avevo bisogno che qualcuno me lo dicesse. Forse l'amore sa riconoscerci anche quando la memoria fallisce.",
+  "That's fair. I keep deciding what he needs without asking. Maybe I should stop doing that.":"Hai ragione. Continuo a decidere di cosa abbia bisogno senza nemmeno chiederglielo. Forse dovrei smetterla.",
+  "Neither do I. At least you didn't pretend to be certain.":"Nemmeno io. Ma almeno tu non hai finto di avere una certezza.",
+  "A principled choice. I shall make room for it, though I will not pretend that remembering is painless.":"Una scelta di principio. Le farò posto, anche se non fingerò che ricordare sia indolore.",
+  "An unexpectedly compassionate answer. Perhaps an archive should know when to close a drawer.":"Non mi aspettavo una risposta così compassionevole. Forse anche un archivio dovrebbe sapere quando chiudere un cassetto.",
+  "Consent. How unfashionably wise. I shall add that to the catalogue.":"Il consenso. Che idea saggia e fuori moda! Lo aggiungerò al catalogo.",
+  "Bravo! At last, someone who understands the stage is built inside the heart. No ticket required.":"Bravo! Finalmente qualcuno che capisce che il palcoscenico prende vita nel cuore. E non serve nemmeno un biglietto.",
+  "Ah, an audience-minded soul! Then perhaps I have not been performing to empty seats after all.":"Ah, qualcuno che pensa anche al pubblico! Allora forse non mi sono esibito davanti a una platea vuota, dopotutto.",
+  "A devastating review. And yet... even an illusion can leave a real ache.":"Una recensione spietata. Eppure anche un'illusione può lasciare una ferita vera.",
+  "I understand. But beware: remove one gear and the whole clock may tell a different story.":"Capisco. Ma bada bene: basta togliere un ingranaggio perché l'intero orologio racconti una storia diversa.",
+  "A difficult wisdom. The past remains heavy, but it need not hold the pendulum.":"Una lezione difficile. Il passato continua a pesare, ma non deve per forza tenere fermo il pendolo.",
+  "You think beyond your own clock. That is rarer than you imagine.":"Sai guardare oltre i tuoi interessi. È più raro di quanto immagini."
+});
+const CHOICE_LABEL_IT = {
+  "A little patience.":"Un po' di pazienza.",
+  "The truth, even when it hurts.":"La verità, anche quando fa male.",
+  "Nothing. Fear is theirs to face.":"Niente. Ognuno deve affrontare le proprie paure.",
+  "Yes. He is still my brother.":"Sì. È pur sempre mio fratello.",
+  "I would ask him what he wants.":"Gli chiederei cosa vuole lui.",
+  "I don't know if I could.":"Non so se ne sarei capace.",
+  "Preserve it. It deserves to be remembered.":"Conservalo. Merita di essere ricordato.",
+  "Let it rest. Not every wound needs a record.":"Lascia che riposi. Non tutte le ferite vanno registrate.",
+  "Ask the person it belongs to.":"Chiedilo alla persona a cui appartiene.",
+  "The feeling behind it.":"Il sentimento che ci sta dietro.",
+  "The people who witness it.":"Le persone che assistono allo spettacolo.",
+  "Nothing. It is all an illusion.":"Niente. È tutta un'illusione.",
+  "Yes. Some things should never have happened.":"Sì. Alcune cose non sarebbero mai dovute accadere.",
+  "No. I would rather learn from it.":"No. Preferisco imparare dal passato.",
+  "I would ask who else was affected.":"Chiederei chi altro ne ha subito le conseguenze."
+};
 function startChoiceDialog(id, speaker, portrait, question, options) {
   dialog = { lines:[question], speakers:[speaker], pagesByLine:[paginateText(t(question))],
     index:0,page:0,reveal:9999,portrait,onEnd:null,
@@ -1579,7 +1629,8 @@ function interact(object) {
   };
   const set=choiceSets[object.id];
   if(set?.done&&!flags["choice_"+object.id]){
-    startChoiceDialog(object.id,set.speaker,set.portrait,getLanguage()==="it"?(CHOICE_IT[set.question]||set.question):set.question,set.options.map(o=>({label:getLanguage()==="it"?(o.it||o.label):o.label,response:getLanguage()==="it"?(CHOICE_IT[o.response]||o.response):o.response,kind:o.kind})));
+    const questionText=(getLanguage()==="it"?(CHOICE_IT[set.question]||set.question):set.question).replace(/^[A-Z ']+: */,"");
+    startChoiceDialog(object.id,set.speaker,set.portrait,questionText,set.options.map(o=>({label:getLanguage()==="it"?(CHOICE_LABEL_IT[o.label]||o.it||o.label):o.label,response:getLanguage()==="it"?(CHOICE_IT[o.response]||o.response):o.response,kind:o.kind})));
     dialog.choice.speaker=set.speaker;dialog.choice.portrait=set.portrait;
     return;
   }
