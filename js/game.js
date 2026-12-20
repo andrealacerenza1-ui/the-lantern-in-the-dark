@@ -472,7 +472,7 @@ function paginateText(text, maxWidth = 550, maxLines = 4) {
 }
 /* ------------------------ CINEMATICS ------------------------ */
 function beginRoomCutscene(roomIndex){
- const key="seen_cutscene_"+roomIndex, scene=roomCutscenes[roomIndex];
+ const key="seen_cutscene_v2_"+roomIndex, scene=roomCutscenes[roomIndex];
  if(!scene||flags[key]){cutscene=null;state="world";return false;}
  cutscene={room:roomIndex,index:0,age:0,from:JSON.parse(JSON.stringify(scene.start)),to:JSON.parse(JSON.stringify(scene.beats[0].positions))};
  state="cutscene";return true;
@@ -488,7 +488,7 @@ function currentCutscenePositions(){
  }
  return out;
 }
-function finishCutscene(){if(!cutscene){state="world";return;}flags["seen_cutscene_"+cutscene.room]=true;cutscene=null;state="world";tone(520,.08);}
+function finishCutscene(){if(!cutscene){state="world";return;}flags["seen_cutscene_v2_"+cutscene.room]=true;cutscene=null;state="world";tone(520,.08);}
 function advanceCutscene(){
  if(!cutscene)return;const scene=roomCutscenes[cutscene.room];
  if(cutscene.index<scene.beats.length-1){cutscene.from=currentCutscenePositions();cutscene.index++;cutscene.to=JSON.parse(JSON.stringify(scene.beats[cutscene.index].positions));cutscene.age=0;soundEffect("advance");}
