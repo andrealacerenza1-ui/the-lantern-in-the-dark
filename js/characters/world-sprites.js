@@ -506,18 +506,15 @@ export function getDirectionalSprite(id, walkFrame, sourceSprite, facing) {
     const c="#f4e3b0",w="#fff0c8",b="#493329";
     const m="#76513a",q="#a07850",leg="#17151e",shoe="#100f15";
     if(facing==="up"){
-      // Rear view: compact 10-pixel shade, matching the reduced front silhouette.
-      p(10,0,4,1,d); p(9,1,6,1,d); p(9,2,6,1,d);
-      p(8,3,8,1,d); p(8,4,8,1,d);
-      p(7,5,10,1,d); p(7,6,10,1,d); p(7,7,10,1,d);
-      p(7,8,10,1,d); p(7,9,10,1,d);
-      p(7,10,10,1,d); p(7,11,10,1,d);
-      p(7,12,10,1,d); p(8,13,8,1,d);
-      p(10,0,4,1,g); p(10,1,4,1,c); p(10,2,4,1,r);
+      // Rear view mirrors the compact 8-pixel-wide front lampshade.
+      p(11,0,2,1,d); p(10,1,4,1,d); p(10,2,4,1,d);
+      p(9,3,6,1,d); p(9,4,6,1,d);
+      p(8,5,8,1,d); p(8,6,8,1,d); p(8,7,8,1,d);
+      p(8,8,8,1,d); p(8,9,8,1,d);
+      p(11,0,2,1,g); p(10,1,4,1,c); p(10,2,4,1,r);
       p(9,3,6,1,g); p(9,4,6,1,c); p(8,5,8,1,g);
-      p(8,6,8,1,c); p(8,7,8,1,w); p(8,8,8,1,c);
-      p(8,9,8,2,w); p(8,11,8,1,g); p(9,12,6,1,r);
-      p(9,14,6,1,g); p(10,15,4,3,d);
+      p(8,6,8,1,w); p(8,7,8,1,c); p(8,8,8,1,w); p(9,9,6,1,r);
+      p(9,11,6,1,g); p(10,12,4,3,d);
       // Narrow back of the coat, fitted waist and thin legs.
       p(8,18,8,1,d); p(7,19,10,9,d); p(8,19,8,8,b);
       p(9,20,2,6,m); p(13,20,2,6,m); p(11,20,2,7,q);
