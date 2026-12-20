@@ -137,3 +137,103 @@ export const introScenes = [
   {lines:["Elias knelt so he would not seem so tall.","For the first time in years, he did not know what to say."],choir:"A hand may guide, but cannot choose."},
   {lines:["He offered his hand. The girl looked at the light, then at him.","And somewhere, deep in Vespera, one forgotten star began to burn."],choir:"Carry the light. Remember us."}
 ];
+
+export const roomObjects = {
+  0: [
+    { id: "elias", name: "Elias", x: 430, y: 450 },
+    { id: "exit", name: "The Station Gate", x: 765, y: 455 }
+  ],
+  1: [
+    { id: "return_passage", name: "Back to the Station Corridor", x: 55, y: 455, target: 8 },
+    { id: "mira", name: "Mira", x: 270, y: 450 },
+    { id: "tide", name: "Tide Dial", x: 510, y: 455 },
+    { id: "exit", name: "The Floodgate", x: 765, y: 455 }
+  ],
+  2: [
+    { id: "return_passage", name: "Back to the Flooded Gallery", x: 55, y: 455, target: 9 },
+    { id: "archivist", name: "The Archivist", x: 260, y: 450 },
+    { id: "archive", name: "The Index", x: 510, y: 455 },
+    { id: "exit", name: "The Archive Door", x: 765, y: 455 }
+  ],
+  3: [
+    { id: "return_passage", name: "Back to the Archive Corridor", x: 55, y: 455, target: 10 },
+    { id: "actor", name: "The Actor", x: 260, y: 450 },
+    { id: "stage", name: "The Stage Mechanism", x: 510, y: 455 },
+    { id: "exit", name: "The Fire Exit", x: 765, y: 455 }
+  ],
+  4: [
+    { id: "return_passage", name: "Back to the Theatre Corridor", x: 55, y: 455, target: 11 },
+    { id: "clockkeeper", name: "The Clockkeeper", x: 260, y: 450 },
+    { id: "clock", name: "The Clockwork Device", x: 510, y: 455 },
+    { id: "exit", name: "The Chapel Door", x: 765, y: 455 }
+  ],
+  5: [
+    { id: "return_passage", name: "Back to the Chapel Corridor", x: 55, y: 455, target: 12 },
+    { id: "whisper", name: "Whisper", x: 155, y: 450 },
+    { id: "murmur", name: "Murmur", x: 350, y: 450 },
+    { id: "choir", name: "The Choir", x: 535, y: 450 },
+    { id: "mirror", name: "The Mirror", x: 650, y: 335 },
+    { id: "annex_gate", name: "The Chamber Door", x: 650, y: 455 },
+    { id: "exit", name: "The Final Door", x: 765, y: 455 }
+  ],
+  6: [
+    { id: "echo", name: "Echo", x: 390, y: 450 },
+    { id: "secret_exit", name: "The Return Mirror", x: 735, y: 455 }
+  ],
+  7: [
+    { id: "shadow", name: "The Shadow", x: 270, y: 450 },
+    { id: "mask", name: "The Mask", x: 520, y: 450 },
+    { id: "return_corridor", name: "Back to the Last Corridor", x: 745, y: 455 }
+  ],
+  8: [
+    { id: "corridor_back", name: "Back to the Platform", x: 55, y: 455, target: 0 },
+    { id: "drawer", name: "Old station drawer", x: 260, y: 455, key: "drawer_8", item: "A brass luggage token" },
+    { id: "shelf", name: "Dusty station shelves", x: 475, y: 455 },
+    { id: "window", name: "Rain-streaked station window", x: 625, y: 340 },
+    { id: "corridor_forward", name: "Passage to the Flooded Gallery", x: 750, y: 455, target: 1 }
+  ],
+  9: [
+    { id: "corridor_back", name: "Back to the Gallery", x: 55, y: 455, target: 1 },
+    { id: "drawer", name: "Waterlogged cabinet", x: 245, y: 455, key: "drawer_9", item: "A silver button" },
+    { id: "shelf", name: "Soggy bookcase", x: 455, y: 455 },
+    { id: "window", name: "Blue glass window", x: 625, y: 340 },
+    { id: "corridor_forward", name: "Passage to the Archive", x: 750, y: 455, target: 2 }
+  ],
+  10: [
+    { id: "corridor_back", name: "Back to the Archive", x: 55, y: 455, target: 2 },
+    { id: "drawer", name: "Archivist's drawer", x: 245, y: 455, key: "drawer_10", item: "A folded note" },
+    { id: "shelf", name: "Regret-indexed shelves", x: 455, y: 455 },
+    { id: "window", name: "Dusty reading-room window", x: 625, y: 340 },
+    { id: "corridor_forward", name: "Passage to the Theatre", x: 750, y: 455, target: 3 }
+  ],
+  11: [
+    { id: "corridor_back", name: "Back to the Theatre", x: 55, y: 455, target: 3 },
+    { id: "drawer", name: "Prop cabinet", x: 245, y: 455, key: "drawer_11", item: "A faded ticket stub" },
+    { id: "shelf", name: "Costume shelves", x: 455, y: 455 },
+    { id: "window", name: "Curtained theatre window", x: 625, y: 340 },
+    { id: "corridor_forward", name: "Passage to the Chapel", x: 750, y: 455, target: 4 }
+  ],
+  12: [
+    { id: "corridor_back", name: "Back to the Chapel", x: 55, y: 455, target: 4 },
+    { id: "drawer", name: "Locked-looking wooden drawer", x: 245, y: 455, key: "drawer_12", item: "The Broken Glass Fragment" },
+    { id: "shelf", name: "Clockmaker's shelves", x: 455, y: 455 },
+    { id: "window", name: "Moonlit chapel window", x: 625, y: 340 },
+    { id: "corridor_forward", name: "Passage to the Last Corridor", x: 750, y: 455, target: 5 }
+  ]
+};
+
+export const pixelCharacterStyle = {
+  hero:       { outline: "#292033", hair: "#70452f", skin: "#e4cda9", coat: "#8050a8", trim: "#c99be8", pants: "#303044", shoes: "#211d2b" },
+  // Elias is the lantern-headed man, not the fisherman.
+  elias:      { outline: "#30251f", hair: "#9b7041", skin: "#f5d98d", coat: "#76533a", trim: "#ffd879", pants: "#49362e", shoes: "#28211f" },
+  mira:       { outline: "#30202d", hair: "#57283f", skin: "#f0cbb5", coat: "#91445f", trim: "#e6a2b9", pants: "#493044", shoes: "#281e2c" },
+  archivist:  { outline: "#292437", hair: "#51405f", skin: "#d9c2a8", coat: "#765c89", trim: "#d5bbdf", pants: "#493b59", shoes: "#282336" },
+  actor:      { outline: "#321e31", hair: "#a84062", skin: "#ebc6a4", coat: "#a83f5d", trim: "#f0ca83", pants: "#58334e", shoes: "#2c2333" },
+  clockkeeper:{ outline: "#302b24", hair: "#9b8052", skin: "#d8c19d", coat: "#81704a", trim: "#e2c77c", pants: "#504735", shoes: "#2d2924" },
+  whisper:    { outline: "#273448", hair: "#b7d9e7", skin: "#dff0ed", coat: "#86b7c8", trim: "#e3f7f2", pants: "#679aaf", shoes: "#486b83" },
+  murmur:     { outline: "#2b2638", hair: "#62516f", skin: "#bba8c4", coat: "#6f5b82", trim: "#b99ac9", pants: "#45394f", shoes: "#292431" },
+  choir:      { outline: "#211f32", hair: "#38364e", skin: "#aaa5bd", coat: "#4e4b68", trim: "#a7a4c7", pants: "#343247", shoes: "#211f2d" },
+  shadow:     { outline: "#191722", hair: "#292536", skin: "#777183", coat: "#383344", trim: "#77708c", pants: "#292532", shoes: "#181720" },
+  mask:       { outline: "#30251f", hair: "#5a3b30", skin: "#d2b58a", coat: "#806047", trim: "#e6c77e", pants: "#49362e", shoes: "#28211f" },
+  echo:       { outline: "#203744", hair: "#8ed1dc", skin: "#d5f1ed", coat: "#5ca9bc", trim: "#e0ffff", pants: "#36788f", shoes: "#244e66" }
+};
