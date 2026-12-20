@@ -6,66 +6,63 @@ export default defineCharacter("hero", {
 }, {
   height:116,
   role:"protagonist",
-  notes:"Chestnut-brown bob, violet shirt, dark skirt and violet shoes."
+  notes:"Chestnut-brown bob, violet top, dark skirt and violet shoes."
 });
 
 /**
- * Heroine map sprite.
- * The design is intentionally readable at 24x36: a shaped chestnut bob,
- * a violet fitted shirt, a separate dark skirt, and small violet boots.
- * walkFrame changes the feet and arms without changing her silhouette.
+ * Compact Undertale/Deltarune-inspired overworld sprite.
+ * Keep the silhouette readable: rounded bob, small expressive face,
+ * fitted violet top, separate dark skirt and short boots.
  */
 export function drawHeroSprite(pixel, rect, palette, walkFrame = 0) {
   const { outline, hair, skin, coat, trim, shoes } = palette;
   const step = walkFrame ? 1 : 0;
 
-  // Hair cap and back edge.
+  // Rounded bob: stepped outline and layered fringe, never a square cap.
   rect(9,1,6,1,outline);
-  rect(7,2,10,2,outline);
+  rect(7,2,10,1,outline);
+  rect(6,3,12,2,outline);
+  rect(5,5,14,6,outline);
+  rect(6,4,12,2,hair);
   rect(7,3,10,2,hair);
-  rect(6,5,12,7,outline);
+  rect(8,2,8,1,"#87583b");
+  rect(6,6,2,6,hair);
+  rect(16,6,2,6,hair);
+  rect(7,10,2,3,"#80513a");
+  rect(15,10,2,3,"#80513a");
 
-  // Face: visible only on the front-facing base sprite.
+  // Small face with restrained highlights and a soft fringe.
   rect(8,5,8,7,skin);
-  rect(7,7,1,3,hair);
-  rect(16,7,1,3,hair);
-  rect(9,8,2,2,outline);
-  rect(13,8,2,2,outline);
-  rect(9,8,1,1,"#fff1dc");
-  rect(13,8,1,1,"#fff1dc");
-  rect(10,11,4,1,"#bd827d");
+  rect(8,5,3,2,hair);
+  rect(12,5,4,2,hair);
+  rect(10,8,1,2,outline);
+  rect(14,8,1,2,outline);
+  rect(10,8,1,1,"#fff1dc");
+  rect(14,8,1,1,"#fff1dc");
+  rect(11,11,2,1,"#bd827d");
 
-  // Short, layered locks frame the cheeks and stop at the shoulders.
-  rect(6,6,2,6,outline);
-  rect(7,6,2,6,hair);
-  rect(16,6,2,6,outline);
-  rect(15,6,2,6,hair);
-  rect(7,11,2,3,"#80513a");
-  rect(15,11,2,3,"#80513a");
-  rect(8,13,2,2,hair);
-  rect(14,13,2,2,hair);
-
-  // Neck and violet shirt.
-  rect(10,13,4,3,skin);
-  rect(7,15,10,1,outline);
-  rect(6,16,12,10,outline);
-  rect(7,17,10,8,coat);
-  rect(8,18,8,1,trim);
-  rect(8,22,8,1,"#653783");
-  rect(4,17,3,6,outline);
-  rect(17,17,3,6,outline);
-  rect(5,18,2,5,coat);
+  // Neck and violet sweater, with a small collar highlight.
+  rect(10,12,4,3,skin);
+  rect(7,14,10,2,outline);
+  rect(6,15,12,11,outline);
+  rect(7,16,10,9,coat);
+  rect(8,16,8,2,trim);
+  rect(8,20,2,4,"#8c5bb2");
+  rect(14,19,2,5,"#653783");
+  rect(4,16,4,8,outline);
+  rect(5,17,2,6,coat);
+  rect(16,17,4,7,outline);
   rect(17,18,2,5,coat);
   rect(5,23,2,2,skin);
   rect(17,23,2,2,skin);
 
-  // Dark skirt with a slight flared hem.
+  // Separate dark skirt with a gentle A-line shape.
   rect(8,25,8,2,outline);
   rect(7,26,10,4,outline);
-  rect(8,27,8,2,"#292333");
+  rect(8,27,8,2,"#302a3b");
   rect(7,29,10,1,"#17141e");
 
-  // Legs and alternating boots.
+  // Short legs and alternating little boots.
   rect(9,30,2,3+step,skin);
   rect(13,30,2,4-step,skin);
   rect(7,33+step,5,2,shoes);
@@ -73,7 +70,7 @@ export function drawHeroSprite(pixel, rect, palette, walkFrame = 0) {
   rect(6,35,6,1,outline);
   rect(12,35,6,1,outline);
 
-  // Small travel lantern, held at her right side.
+  // Small warm travel lantern, kept separate from her silhouette.
   rect(19,20,3,6,outline);
   rect(20,21,1,4,"#f3c96e");
   rect(19,19,3,1,trim);
