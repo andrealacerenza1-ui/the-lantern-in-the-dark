@@ -702,17 +702,22 @@ function drawCutsceneEffect(kind,age){
  else if(kind==="mirror"){for(let i=0;i<9;i++){const a=age*.4+i*Math.PI*2/9,x=400+Math.cos(a)*(120+i%3*28),y=265+Math.sin(a)*(75+i%2*24);ctx.save();ctx.translate(x,y);ctx.rotate(a);polygon([[0,-16],[9,0],[0,18],[-8,2]],"rgba(174,222,239,.58)");ctx.restore();}}
  ctx.restore();
 }
-function drawCinematicCharacter(id,x,y,moving){
- const frame=moving?Math.floor(worldTime*10)%2:Math.floor(worldTime*1.8+x*.01)%2,sprite=makePixelCharacter(id,frame),height=id==="hero"?116:136,width=height*(sprite.width/sprite.height),bob=moving?0:Math.round(Math.sin(worldTime*2.2+x*.02)*1.5);
+function drawCinematicCharacter(id,x,y,moving,facing="down"){
+ const frame=moving?Math.floor(worldTime*10)%2:Math.floor(worldTime*1.8+x*.01)%2,sprite=makePixelCharacter(id,frame),height=id==="hero"?116:136,width=height*(sprite.width/sprite.height),bob=moving?0:Math.round(Math.sin(worldTime*2.2+x*.02)*1.5),drawX=Math.round(x-width/2),drawY=Math.round(y-height+bob);
  ctx.fillStyle="rgba(0,0,0,.35)";ctx.beginPath();ctx.ellipse(x,y-2,width*.24,5,0,0,Math.PI*2);ctx.fill();
- ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(sprite,Math.round(x-width/2),Math.round(y-height+bob),Math.round(width),Math.round(height));ctx.restore();
+ ctx.save();ctx.imageSmoothingEnabled=false;
+ // Keep the pixel art crisp while characters turn toward their actual path.
+ if(facing==="left"){ctx.translate(drawX+width,0);ctx.scale(-1,1);ctx.drawImage(sprite,0,drawY,Math.round(width),Math.round(height));}
+ else if(facing==="up"){ctx.translate(0,drawY+height);ctx.scale(1,-1);ctx.drawImage(sprite,drawX,0,Math.round(width),Math.round(height));}
+ else ctx.drawImage(sprite,drawX,drawY,Math.round(width),Math.round(height));
+ ctx.restore();
 }
 function drawCutscene(){
  if(!cutscene){drawWorld();return;}
  const scene=roomCutscenes[cutscene.room],entry=scene.beats[cutscene.index];
  drawBackground();drawCutsceneEffect(entry.fx,cutscene.age);
  const positions=currentCutscenePositions(),ids=Object.keys(positions).sort((a,b)=>positions[a][1]-positions[b][1]);
- for(const id of ids){const from=cutscene.from[id]||positions[id],to=cutscene.to[id]||positions[id],moving=Math.hypot(to[0]-from[0],to[1]-from[1])>8&&cutscene.age<.78;drawCinematicCharacter(id,positions[id][0],positions[id][1],moving);}
+ for(const id of ids){const from=cutscene.from[id]||positions[id],to=cutscene.to[id]||positions[id],vx=to[0]-from[0],vy=to[1]-from[1],moving=Math.hypot(vx,vy)>8&&cutscene.age<.78,facing=Math.abs(vx)>Math.abs(vy)?(vx<0?"left":"right"):(vy<0?"up":"down");drawCinematicCharacter(id,positions[id][0],positions[id][1],moving,facing);}
  ctx.fillStyle="rgba(3,4,10,.94)";ctx.fillRect(0,0,W,45);ctx.fillRect(0,438,W,162);
  ctx.fillStyle="#bba77d";ctx.font="12px monospace";ctx.textAlign="left";ctx.fillText("CHAPTER "+(cutscene.room+1),30,28);
  ctx.textAlign="right";ctx.fillStyle="#8f8b96";ctx.fillText("Z / ENTER OR CLICK BELOW · ESC OR CLICK HERE TO SKIP",770,28);
@@ -3212,6 +3217,19 @@ function drawIntro() {
   }
   // Letterbox, subtle film grain, lens vignette and slow camera drift.
   vignette();
+  // Foreground fireflies/ash drift at a different speed from the background,
+  // giving every shot a little depth without obscuring the characters.
+  ctx.save();
+  ctx.globalCompositeOperation="screen";
+  for(let i=0;i<34;i++){
+    const x=(i*127-t*(scene===2?7:scene===5?13:4)+W*3)%(W+40)-20;
+    const y=118+((i*71+Math.sin(t*.8+i)*22)%390);
+    const pulse=.18+.38*(.5+.5*Math.sin(t*2.1+i*1.7));
+    ctx.globalAlpha=pulse*fade;
+    ctx.fillStyle=(i%5===0||scene===4||scene===7||scene===8)?"#ffd99a":"#b9c9dc";
+    ctx.fillRect(x,y,i%7===0?3:2,i%7===0?3:2);
+  }
+  ctx.restore();
   ctx.fillStyle="#03050a";ctx.fillRect(0,0,W,35);ctx.fillRect(0,H-35,W,35);
   ctx.globalAlpha=.08;for(let i=0;i<55;i++){const x=(i*137+t*9)%W,y=(i*71+t*17)%H;ctx.fillStyle="#f4e7ce";ctx.fillRect(x,y,1,1);}ctx.globalAlpha=1;
   // Cinematic story subtitles, plus the choir's lyric line, fade in with each shot.
