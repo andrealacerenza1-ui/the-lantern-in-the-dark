@@ -29,7 +29,7 @@ export function drawEliasSprite(pixel, rect, palette, walkFrame = 0) {
     "..GYYWWWWWWWWWWWWWWYYG..",
     "..GYYWWWWWWWWWWWWWWYYG..",
     "...GGYYYYYYYYYYYYYYGG...",
-    "......GGGGGGGGGGGG.......",
+    "......GGGGGGGGGGGG......",
     "..........TT............",
     "..........TT............",
     "..........TT............",
@@ -68,7 +68,7 @@ export function drawEliasSprite(pixel, rect, palette, walkFrame = 0) {
         if ((x < 12 && walk) || (x >= 12 && !walk)) yy += 1;
       }
       pixel.fillStyle = colors[ch];
-      pixel.fillRect(x+1,yy,1,1);
+      pixel.fillRect(x,yy,1,1);
     });
   });
   const dot=(x,y,c)=>{pixel.fillStyle=c;pixel.fillRect(x,y,1,1);};
