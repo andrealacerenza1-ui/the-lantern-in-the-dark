@@ -2764,21 +2764,30 @@ function drawIntro() {
   ctx.restore();
   ctx.fillStyle="#03050a";ctx.fillRect(0,0,W,35);ctx.fillRect(0,H-35,W,35);
   ctx.globalAlpha=.08;for(let i=0;i<55;i++){const x=(i*137+t*9)%W,y=(i*71+t*17)%H;ctx.fillStyle="#f4e7ce";ctx.fillRect(x,y,1,1);}ctx.globalAlpha=1;
-  // Cinematic story subtitles, plus the choir's lyric line, fade in with each shot.
+  // Subtitles use the MP3-backed scene clock. Each shot starts at a measured
+  // vocal marker (PROLOGUE_LYRIC_MARKERS), so the lyric appears with the sung phrase.
   const caption=introScenes[scene];
   if(caption){
-    const reveal=Math.max(0,Math.min(1,(introSceneElapsed-.55)/2.25));
-    const textAlpha=fade*Math.min(1,reveal*2.2);
     ctx.save();
     const band=ctx.createLinearGradient(0,466,0,556);
     band.addColorStop(0,"rgba(4,7,14,0)");
     band.addColorStop(.24,"rgba(4,7,14,.68)");
     band.addColorStop(1,"rgba(4,7,14,.82)");
     ctx.globalAlpha=fade;ctx.fillStyle=band;ctx.fillRect(70,462,660,96);
-    ctx.globalAlpha=textAlpha;ctx.textAlign="center";ctx.shadowColor="rgba(0,0,0,.9)";ctx.shadowBlur=8;
+    ctx.textAlign="center";ctx.shadowColor="rgba(0,0,0,.9)";ctx.shadowBlur=8;
     ctx.fillStyle="#f1e8d8";ctx.font="italic 18px Georgia";
-    caption.lines.forEach((line,i)=>ctx.fillText(line,400,493+i*23,630));
-    ctx.globalAlpha=fade*Math.min(1,Math.max(0,(introSceneElapsed-2.1)/1.4));
+    // The two narration lines enter separately instead of appearing as one block.
+    caption.lines.forEach((line,i)=>{
+      const lineStart=i===0?.35:2.35;
+      const lineAlpha=Math.min(1,Math.max(0,(introSceneElapsed-lineStart)/.42));
+      ctx.globalAlpha=fade*lineAlpha;
+      ctx.fillText(line,400,493+i*23,630);
+    });
+    // The lyric subtitle begins on the recorded vocal marker for this scene.
+    // Keep it visible through the opening phrase, then fade before the next shot.
+    const lyricFadeIn=Math.min(1,Math.max(0,introSceneElapsed/.28));
+    const lyricFadeOut=Math.min(1,Math.max(0,(5.0-introSceneElapsed)/.65));
+    ctx.globalAlpha=fade*lyricFadeIn*lyricFadeOut;
     ctx.fillStyle="#e4c78e";ctx.font="italic 12px Georgia";
     ctx.fillText("♪  "+caption.choir+"  ♪",400,545,620);
     ctx.restore();
