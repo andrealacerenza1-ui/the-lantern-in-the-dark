@@ -284,7 +284,7 @@ function playDialogueBlip(speaker) {
 let musicSceneKey = "";
 let musicNextAt = 0;
 function currentMusicTheme() {
-  if (state === "title") return {key:"menu",theme:{name:"main menu",notes:[146.83,220,261.63,329.63,293.66,261.63,220,196,164.81,220,246.94,293.66],beat:650,wave:"sine"}};
+  if (state === "title") return {key:"menu",theme:{name:"main menu",notes:[220,261.63,329.63,392,349.23,329.63,293.66,261.63,220,196,246.94,293.66,329.63,293.66,261.63,220],beat:720,wave:"sine"}};
   if (state === "battle" && battle) {
     const theme = bossMusicThemes[battle.id] || bossMusicThemes.shadow;
     return {key:"boss:"+battle.id,theme};
@@ -424,6 +424,32 @@ function playOrchestralPrologue(step) {
   }
   if(beat%2===0)orchestralNote(flute[beat],1.05,"flute",.019);
 }
+function playMenuMusic(step) {
+  // A lyrical violin-led title theme: A minor, opening into warmer F, C and G chords.
+  // Long bowed notes carry the melody; soft piano notes and lower strings give it depth.
+  const melody=[220,261.63,329.63,392,349.23,329.63,293.66,261.63,220,196,246.94,293.66,329.63,293.66,261.63,220];
+  const roots=[110,87.31,130.81,98];
+  const beat=.72;
+  const index=step%16;
+  const bar=Math.floor(step/4)%4;
+  const note=melody[index];
+  orchestralNote(note,1.12,"violin",.038);
+  if(index%2===0){
+    const pianoNote=melody[(index+8)%16]/2;
+    orchestralNote(pianoNote,.72,"piano",.012);
+  }
+  if(index%4===0){
+    const root=roots[bar];
+    const major=bar===1||bar===2||bar===3;
+    const chord=major?[1,1.2599,1.4983]:[1,1.1892,1.4983];
+    chord.forEach((ratio,i)=>orchestralNote(root*ratio,beat*3.85,"strings",i===0?.018:.014));
+    orchestralNote(root/2,beat*3.7,"cello",.012);
+    orchestralNote(root*2,beat*3.2,"piano",.009);
+  }
+  if(index%4===2){
+    orchestralNote(note*2,.72,"violin",.009);
+  }
+}
 function playMusicBeat(theme, step) {
   if(!theme||!theme.notes||!theme.notes.length)return;
   const beat=Math.max(.16,theme.beat/1000);
@@ -476,6 +502,8 @@ function startMusic() {
         // The uploaded MP3 soundtrack is the only prologue music source.
         // No synthesized replacement or extra choir is layered over it.
         syncPrologueAudio();
+      } else if(active.key==="menu"){
+        playMenuMusic(musicStep);
       } else {
         playMusicBeat(active.theme,musicStep);
       }
