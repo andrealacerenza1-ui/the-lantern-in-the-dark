@@ -1,0 +1,59 @@
+name: Build itch.io HTML5 package
+
+on:
+  push:
+    branches:
+      - itchio-release
+    paths:
+      - 'index.html'
+      - 'css/**'
+      - 'js/**'
+      - 'assets/**'
+      - '*.webp'
+      - '*.png'
+      - 'risorsa/**'
+      - '.github/workflows/build-itchio.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout release branch
+        uses: actions/checkout@v4
+        with:
+          ref: itchio-release
+
+      - name: Assemble HTML5 game folder
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist/The-Lantern-in-the-Dark
+          cp index.html dist/The-Lantern-in-the-Dark/
+          cp -a css js assets dist/The-Lantern-in-the-Dark/
+          cp actor.webp archivist.webp clockkeeper.webp.png fisher.webp hero.webp mira.webp npc.webp boss-mask.webp boss-shadow.webp dist/The-Lantern-in-the-Dark/
+          mkdir -p dist/The-Lantern-in-the-Dark/risorsa
+          cp risorsa/2026-12-19\ 19-32-12.mp3 dist/The-Lantern-in-the-Dark/risorsa/
+          test -f dist/The-Lantern-in-the-Dark/index.html
+          test -f dist/The-Lantern-in-the-Dark/js/game.js
+          test -f dist/The-Lantern-in-the-Dark/css/style.css
+          echo "Packaged files: $(find dist/The-Lantern-in-the-Dark -type f | wc -l)"
+          du -sh dist/The-Lantern-in-the-Dark
+
+      - name: Create itch.io ZIP
+        shell: bash
+        run: |
+          cd dist
+          zip -qr The-Lantern-in-the-Dark-itchio.zip The-Lantern-in-the-Dark
+          unzip -l The-Lantern-in-the-Dark-itchio.zip | head -40
+
+      - name: Upload package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: The-Lantern-in-the-Dark-itchio
+          path: dist/The-Lantern-in-the-Dark-itchio.zip
+          if-no-files-found: error
+          retention-days: 30
