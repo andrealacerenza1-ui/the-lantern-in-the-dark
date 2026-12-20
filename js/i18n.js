@@ -639,6 +639,34 @@ Object.assign(IT, {
   "You return to the Last Corridor.":"Torni all'Ultimo Corridoio."
 });
 
+// Final Italian copy-edit: natural phrasing, consistent terminology and feminine agreement.
+Object.assign(IT, {
+  "AN ORIGINAL PIXEL RPG": "UN GDR ORIGINALE IN PIXEL ART",
+  "WELCOME TO VESPERA": "BENVENUTA A VESPERA",
+  "THE LAST REMAINING SOUND": "L'ULTIMO SUONO CHE RESTA",
+  "THE ARCHIVE OF UNFINISHED THINGS": "L'ARCHIVIO DELLE COSE INCOMPIUTE",
+  "THE CLOCKMAKER'S WALK": "IL CORRIDOIO DELL'OROLOGIAIO",
+  "ACT": "AGISCI",
+  "TIDES CAUGHT: ": "MAREE INTERCETTATE: ",
+  "TIDES CAUGHT:": "MAREE INTERCETTATE:",
+  "SOULS SPARED: ": "ANIME RISPARMIATE: ",
+  "SOULS DEFEATED: ": "ANIME SCONFITTE: ",
+  "BEGIN A JOURNEY TO CREATE A MEMORY.": "Inizia una nuova avventura per creare il tuo primo salvataggio.",
+  "Date unavailable (older save)": "Data non disponibile (salvataggio precedente)",
+  "A faded ticket stub": "Un vecchio biglietto sbiadito",
+  "A GAME BY": "UN GIOCO DI",
+  "ARRANGEMENT LAYERS": "LIVELLI DELL'ARRANGIAMENTO",
+  "Background music and melodies": "Musiche e melodie di sottofondo",
+  "Dialog blips, footsteps and effects": "Suoni dei dialoghi, passi ed effetti",
+  "Harmony, bass and answering melodies": "Armonie, bassi e melodie di risposta",
+  "X / C / ESC TO RETURN": "X / C / ESC PER TORNARE INDIETRO",
+  "LEFT / RIGHT TO CHOOSE · Z TO CONFIRM · ESC TO PAUSE": "SINISTRA / DESTRA PER SCEGLIERE · Z PER CONFERMARE · ESC PER METTERE IN PAUSA",
+  "UP / DOWN SELECT     LEFT / RIGHT CHANGE": "SU / GIÙ PER SCEGLIERE · SINISTRA / DESTRA PER MODIFICARE",
+  "USE WASD OR ARROW KEYS · ESC TO PAUSE": "USA WASD O LE FRECCE PER MUOVERTI · ESC PER METTERE IN PAUSA",
+  "The station keeps what travellers leave behind": "La stazione custodisce ciò che i viaggiatori si lasciano alle spalle",
+  "Some lights never disappear.": "Alcune luci non si spengono mai."
+});
+
 const PREFIX=[["ROOM: ","STANZA: "],["LEVEL: ","LIVELLO: "],["EXPERIENCE: ","ESPERIENZA: "],["SOULS SPARED: ","ANIME RISPARMIATE: "],["SOULS DEFEATED: ","ANIME SCONFITTE: "],["MEMORIES: ","RICORDI: "],["TIDES CAUGHT: ","MAREE CATTURATE: "],["HP ","PV "],["MERCY ","MISERICORDIA "],["FIGHT deals ","LOTTA infligge "],["PAGE ","PAGINA "],["Memory recovered: ","Ricordo recuperato: "],["Game saved in ","Partita salvata in "],["LEVEL UP! You reached level ","NUOVO LIVELLO! Hai raggiunto il livello "]];
 export function getLanguage(){try{return localStorage.getItem("lantern_dark_language")==="it"?"it":"en"}catch(e){return "en"}}
 let currentLanguage=getLanguage();
