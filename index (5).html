@@ -123,12 +123,20 @@ function saveAudioSettings() {
   try { localStorage.setItem("lantern_dark_audio_settings", JSON.stringify({music:musicVolume,effects:effectsVolume,narrator:narratorVolume})); } catch(error) {}
 }
 function changeAudioVolume(index, delta) {
-  if(index===0) musicVolume=Math.max(0,Math.min(100,musicVolume+delta));
+  if(index===0) { musicVolume=Math.max(0,Math.min(100,musicVolume+delta)); if(prologueVideoAudio)prologueVideoAudio.volume=musicVolume/100; }
   else if(index===1) effectsVolume=Math.max(0,Math.min(100,effectsVolume+delta));
   else narratorVolume=Math.max(0,Math.min(100,narratorVolume+delta));
   saveAudioSettings();
 }
 let audioCtx = null;
+const prologueVideoAudio = document.createElement("video");
+prologueVideoAudio.src = "https://raw.githubusercontent.com/andrealacerenza1-ui/the-lantern-in-the-dark/fix/pixel-sprites-size-and-10-boss-attacks/risorsa/2026-12-19%2019-32-12.mp4";
+prologueVideoAudio.preload = "auto";
+prologueVideoAudio.loop = true;
+prologueVideoAudio.playsInline = true;
+prologueVideoAudio.volume = musicVolume / 100;
+prologueVideoAudio.style.display = "none";
+document.body.appendChild(prologueVideoAudio);
 let musicTimer = null;
 let soundEffectsEnabled = true;
 let dialogueSoundCursor = 0;
@@ -445,7 +453,7 @@ function playOrchestralPrologue(step) {
   if(beat%2===0)orchestralNote(flute[beat],1.05,"flute",.019);
 }
 function playMusicBeat(theme, step) {
-  if(theme.name==="prologue"){playOrchestralPrologue(step);return;}
+  if(theme.name==="prologue")return;
   const note=theme.notes[step%theme.notes.length];
   const duration=theme.beat/1000*.92;
   tone(note,duration,theme.wave,theme.wave==="sawtooth"?.006:.009,"music");
@@ -462,6 +470,9 @@ function startMusic() {
     if(!musicEnabled||!audioReady())return;
     const active=currentMusicTheme();
     if(!active)return;
+    const isVideoPrologue=active.key==="prologue";
+    if(isVideoPrologue){if(!prologueVideoAudio.paused){}else if(audioUnlocked&&musicEnabled){const p=prologueVideoAudio.play();if(p&&p.catch)p.catch(()=>{});}}
+    else if(!prologueVideoAudio.paused)prologueVideoAudio.pause();
     if(active.key!==musicSceneKey){musicSceneKey=active.key;musicStep=0;musicNextAt=0;}
     const now=audioCtx.currentTime;
     if(now>=musicNextAt){
@@ -472,6 +483,7 @@ function startMusic() {
 }
 function stopMusic() {
   if(musicTimer){clearInterval(musicTimer);musicTimer=null;}
+  if(prologueVideoAudio&&!prologueVideoAudio.paused)prologueVideoAudio.pause();
   musicSceneKey="";musicStep=0;musicNextAt=0;
 }
 function toggleMusic() {
@@ -3545,9 +3557,11 @@ function unlockGameAudio() {
   Promise.resolve(resume).then(()=>{
     if(!musicEnabled)return;
     musicSceneKey="";musicNextAt=0;
+    if(state==="intro"||state==="loading"){prologueVideoAudio.volume=musicVolume/100;const p=prologueVideoAudio.play();if(p&&p.catch)p.catch(()=>{});}
     if(!musicTimer)startMusic();
   }).catch(()=>{});
   if(musicEnabled&&!musicTimer)startMusic();
+  if(musicEnabled&&(state==="intro"||state==="loading")){prologueVideoAudio.volume=musicVolume/100;const p=prologueVideoAudio.play();if(p&&p.catch)p.catch(()=>{});}
 }
 canvas.addEventListener("pointerdown", event=>{
   const rect=canvas.getBoundingClientRect();
