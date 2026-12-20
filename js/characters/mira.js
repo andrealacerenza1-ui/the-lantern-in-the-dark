@@ -39,15 +39,16 @@ export function drawMiraSprite(pixel, rect, palette, walkFrame = 0) {
   rect(8,18,2,6,"#d47d9c"); rect(14,18,2,6,"#d47d9c");
   rect(10,18,4,1,trim); rect(11,20,2,2,outline);
 
-  // Cross-body strap and the small dark satchel from the portrait.
+  // Cross-body strap from her shoulder to the right hip.
   rect(8,17,1,1,gold); rect(9,18,1,1,gold); rect(10,19,1,1,gold);
   rect(11,20,1,1,gold); rect(12,21,1,1,gold); rect(13,22,1,1,gold);
-  rect(15,22,5,5,outline); rect(16,23,4,3,bag);
-  rect(16,23,4,1,"#765064"); rect(17,24,2,1,gold);
-  rect(17,25,1,1,"#f2d18a");
 
   // Pleated dark skirt, striped socks and sturdy purple boots.
   rect(7,25,10,4,outline); rect(8,26,8,2,"#292131");
+  // The satchel is drawn over the jacket/skirt so its full shape stays visible.
+  rect(15,22,5,5,outline); rect(16,23,4,3,bag);
+  rect(16,23,4,1,"#765064"); rect(17,24,2,1,gold);
+  rect(17,25,1,1,"#f2d18a");
   rect(8,28,3,3,"#e6a2b9"); rect(13,28,3,3,"#e6a2b9");
   rect(8,29+step,3,1,"#f2d5a4"); rect(13,29+(1-step),3,1,"#f2d5a4");
   rect(7,31+step,5,3,boot); rect(13,31+(1-step),5,3,boot);
