@@ -3013,7 +3013,7 @@ function drawTitle() {
   ctx.fillText("Some lights remember the way home.", 49, 232);
 
   // The menu is a real, keyboard- and mouse-driven list with clear focus states.
-  const saveInfo = lastSaveInfo || readSaveInfo();
+  const saveInfo = lastSaveInfo;
   const menuItems = [
     {label:"BEGIN JOURNEY",hint:"NEW GAME",enabled:true},
     {label:"CONTINUE JOURNEY",hint:"LOAD MEMORY",enabled:!!saveInfo},
@@ -3364,6 +3364,7 @@ function unlockGameAudio() {
   }).catch(()=>{});
   if(musicEnabled&&!musicTimer)startMusic();
 }
+canvas.addEventListener("pointerleave",()=>{canvas.style.cursor="default";});
 canvas.addEventListener("pointermove",event=>{
   if(state!=="title"&&state!=="settings"){canvas.style.cursor="default";return;}
   canvas.style.cursor="pointer";
