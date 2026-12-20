@@ -3016,8 +3016,8 @@ function speakIntroScene(index) {
   if (!scene || narrationSceneIndex === index) return;
   try {
     window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(scene.lines.join(" "));
-    utterance.lang = "en-GB"; utterance.rate = 0.74; utterance.pitch = 0.52; utterance.volume = narratorVolume / 100;
+    const utterance = new SpeechSynthesisUtterance(scene.lines[0]);
+    utterance.lang = "en-GB"; utterance.rate = 0.9; utterance.pitch = 0.52; utterance.volume = narratorVolume / 100;
     const voices = window.speechSynthesis.getVoices();
     // Prefer a mature-sounding British male voice when the browser provides one.
     // SpeechSynthesis has no standard gender/depth metadata, so use common voice-name hints.
@@ -3454,6 +3454,7 @@ function update(dt) {
         prologueVideoAudio.muted = false;
       } catch (error) {}
       syncPrologueAudio();
+      if (audioUnlocked && narratorEnabled) speakIntroScene(0);
     }
   } else if (state === "intro") {
     // Once the MP3 is actually playing, its media clock is the master clock.
@@ -3469,16 +3470,21 @@ function update(dt) {
     while (introSceneIndex < 8 && introAge >= getPrologueSceneStart(introSceneIndex+1)) {
       introSceneIndex++;
       introSceneExitElapsed = -1;
+      if (audioUnlocked && narratorEnabled) speakIntroScene(introSceneIndex);
     }
     const sceneStart = getPrologueSceneStart(introSceneIndex);
     const sceneEnd = sceneStart + getPrologueSceneDuration(introSceneIndex);
     introSceneElapsed = Math.max(0,introAge-sceneStart);
     const fadeStart = Math.max(sceneStart,sceneEnd-0.85);
     introSceneExitElapsed = introAge >= fadeStart ? Math.min(0.85,introAge-fadeStart) : -1;
-    if (introAge >= getPrologueTotalDuration()) state = "title";
+    if (introAge >= getPrologueTotalDuration()) {
+      state = "title";
+      stopNarration();
+    }
     if (introAge >= 3 && (introSkipRequested || pressed("z", "enter", " "))) {
       introSkipRequested=false;
       state="title";
+      stopNarration();
       if (!prologueVideoAudio.paused) prologueVideoAudio.pause();
       musicSceneKey="";musicNextAt=0;
     }
@@ -3660,6 +3666,7 @@ function unlockGameAudio() {
   audioUnlocked = true;
   // A fresh user gesture is also the retry path if the browser rejected an earlier play().
   prologueAudioLoadFailed = false;
+  if (state === "intro" && narratorEnabled && narrationSceneIndex !== introSceneIndex) speakIntroScene(introSceneIndex);
   // Start the MP3 directly inside the first user gesture. During loading it
   // runs muted, then is reset and unmuted exactly when the intro begins.
   if (state === "loading") {
