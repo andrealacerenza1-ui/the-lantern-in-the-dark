@@ -4,14 +4,21 @@ A pixel-art RPG built with HTML, CSS and JavaScript.
 
 ## Windows desktop application (Electron)
 
-The project now includes an Electron desktop-app build. GitHub Actions automatically creates two Windows downloads on changes to the `itchio-release` branch:
+The project includes an Electron desktop-app build. GitHub Actions creates two Windows downloads on changes to the `itchio-release` branch:
 
 - **Setup installer** — installs the game and can create a desktop shortcut.
 - **Portable EXE** — runs without installing.
 
 To download them, open the successful **Build Windows desktop app** workflow run in the repository's Actions tab and download the `The-Lantern-in-the-Dark-Windows` artifact. Extract the downloaded artifact ZIP first, then run the installer or portable EXE.
 
-The Windows executables are currently unsigned, so Windows may display a SmartScreen warning. Do not bypass security warnings unless you trust the source.
+### Windows code signing
+
+The workflow is ready to sign the Windows installer and executable when a trusted code-signing certificate is configured. Add these two repository Actions secrets under **Settings → Secrets and variables → Actions**:
+
+- `WIN_CSC_LINK` — the PFX/P12 certificate file encoded as a single-line Base64 value.
+- `WIN_CSC_KEY_PASSWORD` — the certificate's private-key password.
+
+Keep the certificate and password out of the repository. Without these secrets, the workflow still creates unsigned builds and reports that signing is not configured. Smart App Control requires code signed with a certificate from a trusted provider; signing improves publisher verification but does not guarantee every Windows device will immediately allow the app.
 
 ## Play the browser build locally
 
