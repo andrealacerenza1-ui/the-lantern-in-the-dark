@@ -2461,7 +2461,7 @@ function drawPause() {
 /* -------------------------- SAVE DATA ---------------------- */
 const SAVE_KEY = "lantern_dark_save_v8";
 const LEGACY_SAVE_KEYS = ["lantern_dark_save_v6", "lantern_dark_save_v5"];
-let lastSaveInfo = null;
+let lastSaveInfo = readSaveInfo();
 function readStoredSave() {
   const current = localStorage.getItem(SAVE_KEY);
   if (current) return current;
@@ -3081,7 +3081,7 @@ function drawTitle() {
       ? savedDate.toLocaleString()
       : "Date unavailable (older save)";
     ctx.fillText(dateLabel, 442, 541, 310);
-    ctx.fillStyle = "#d8bd83"; ctx.fillText("PRESS L TO LOAD THIS JOURNEY", 442, 557);
+    ctx.fillStyle = "#d8bd83"; ctx.fillText("SELECT CONTINUE JOURNEY TO RESUME", 442, 557);
   } else {
     ctx.fillStyle = "#c5bdc0"; ctx.font = "12px monospace";
     ctx.fillText("NO MEMORY FOUND", 442, 527);
@@ -3365,7 +3365,8 @@ function unlockGameAudio() {
   if(musicEnabled&&!musicTimer)startMusic();
 }
 canvas.addEventListener("pointermove",event=>{
-  if(state!=="title"&&state!=="settings")return;
+  if(state!=="title"&&state!=="settings"){canvas.style.cursor="default";return;}
+  canvas.style.cursor="pointer";
   const rect=canvas.getBoundingClientRect();
   const x=(event.clientX-rect.left)*W/rect.width;
   const y=(event.clientY-rect.top)*H/rect.height;
