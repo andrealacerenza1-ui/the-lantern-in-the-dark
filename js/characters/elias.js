@@ -16,29 +16,26 @@ export function drawEliasSprite(pixel, rect, palette, walkFrame = 0) {
   const m="#76513a", q="#a07850", p="#17151e", s="#100f15";
   const f=(x,y,a,h,col)=>{pixel.fillStyle=col;pixel.fillRect(x,y,a,h);};
 
-  // Front: broad at the bottom, narrowing continuously toward the top.
-  // Each row changes by one pixel so the sides form a clear sloped shade,
-  // not a square block with a sudden shoulder.
-  f(10,0,4,1,d);
-  f(10,0,4,1,g);
-  f(9,1,6,1,d); f(9,1,6,1,c);
-  f(9,2,6,1,d); f(9,2,6,1,w);
-  f(8,3,8,1,d); f(8,3,8,1,g);
-  f(8,4,8,1,d); f(8,4,8,1,w);
-  f(7,5,10,1,d); f(7,5,10,1,w);
-  f(7,6,10,1,d); f(7,6,10,1,c);
-  f(6,7,12,1,d); f(6,7,12,1,w);
-  f(6,8,12,1,d); f(6,8,12,1,c);
-  f(5,9,14,1,d); f(5,9,14,1,w);
-  f(5,10,14,1,d); f(5,10,14,1,c);
-  f(4,11,16,1,d); f(4,11,16,1,g);
-  f(4,12,16,1,d); f(5,12,14,1,r);
-  f(5,13,14,1,d); f(6,13,12,1,g);
-  // Small stepped gold rim, following the widening lower edge.
-  f(5,11,1,2,g); f(18,11,1,2,g);
-  // Chain hangs from the right edge, not beyond the silhouette excessively.
-  f(19,10,1,3,d); f(19,13,1,2,g); f(18,15,2,1,d);
-  // Socket and stem.
+  // Front: a slimmer, vertically elongated lampshade.
+  // It narrows steadily toward the top and flares gently toward the lower rim.
+  // Maximum width is 12 pixels, close to the width of Elias's shoulders.
+  f(10,0,4,1,d); f(11,0,2,1,g);
+  f(10,1,4,1,d); f(11,1,2,1,c);
+  f(9,2,6,1,d); f(10,2,4,1,w);
+  f(9,3,6,1,d); f(10,3,4,1,g);
+  f(8,4,8,1,d); f(9,4,6,1,w);
+  f(8,5,8,1,d); f(9,5,6,1,c);
+  f(7,6,10,1,d); f(8,6,8,1,w);
+  f(7,7,10,1,d); f(8,7,8,1,c);
+  f(6,8,12,1,d); f(7,8,10,1,w);
+  f(6,9,12,1,d); f(7,9,10,1,c);
+  f(6,10,12,1,d); f(7,10,10,1,w);
+  // Narrow stepped lower rim.
+  f(6,11,12,1,d); f(7,11,10,1,g);
+  f(6,12,12,1,g); f(7,12,10,1,r);
+  // Pull-chain hangs just outside the right edge.
+  f(18,9,1,3,d); f(18,12,1,2,g); f(17,14,2,1,d);
+  // Socket and short stem below the shade.
   f(9,14,6,1,g); f(10,15,4,2,d); f(9,17,6,1,d);
 
   // Very slim dark coat: narrow shoulders, fitted waist, long silhouette.
