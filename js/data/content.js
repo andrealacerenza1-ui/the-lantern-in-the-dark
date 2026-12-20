@@ -221,19 +221,3 @@ export const roomObjects = {
     { id: "corridor_forward", name: "Passage to the Last Corridor", x: 750, y: 455, target: 5 }
   ]
 };
-
-export const pixelCharacterStyle = {
-  hero:       { outline: "#292033", hair: "#70452f", skin: "#e4cda9", coat: "#8050a8", trim: "#c99be8", pants: "#303044", shoes: "#211d2b" },
-  // Elias is the lantern-headed man, not the fisherman.
-  elias:      { outline: "#30251f", hair: "#9b7041", skin: "#f5d98d", coat: "#76533a", trim: "#ffd879", pants: "#49362e", shoes: "#28211f" },
-  mira:       { outline: "#30202d", hair: "#57283f", skin: "#f0cbb5", coat: "#91445f", trim: "#e6a2b9", pants: "#493044", shoes: "#281e2c" },
-  archivist:  { outline: "#292437", hair: "#51405f", skin: "#d9c2a8", coat: "#765c89", trim: "#d5bbdf", pants: "#493b59", shoes: "#282336" },
-  actor:      { outline: "#321e31", hair: "#a84062", skin: "#ebc6a4", coat: "#a83f5d", trim: "#f0ca83", pants: "#58334e", shoes: "#2c2333" },
-  clockkeeper:{ outline: "#302b24", hair: "#9b8052", skin: "#d8c19d", coat: "#81704a", trim: "#e2c77c", pants: "#504735", shoes: "#2d2924" },
-  whisper:    { outline: "#273448", hair: "#b7d9e7", skin: "#dff0ed", coat: "#86b7c8", trim: "#e3f7f2", pants: "#679aaf", shoes: "#486b83" },
-  murmur:     { outline: "#2b2638", hair: "#62516f", skin: "#bba8c4", coat: "#6f5b82", trim: "#b99ac9", pants: "#45394f", shoes: "#292431" },
-  choir:      { outline: "#211f32", hair: "#38364e", skin: "#aaa5bd", coat: "#4e4b68", trim: "#a7a4c7", pants: "#343247", shoes: "#211f2d" },
-  shadow:     { outline: "#191722", hair: "#292536", skin: "#777183", coat: "#383344", trim: "#77708c", pants: "#292532", shoes: "#181720" },
-  mask:       { outline: "#30251f", hair: "#5a3b30", skin: "#d2b58a", coat: "#806047", trim: "#e6c77e", pants: "#49362e", shoes: "#28211f" },
-  echo:       { outline: "#203744", hair: "#8ed1dc", skin: "#d5f1ed", coat: "#5ca9bc", trim: "#e0ffff", pants: "#36788f", shoes: "#244e66" }
-};
