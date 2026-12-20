@@ -1455,7 +1455,7 @@ function drawWorld() {
   const nearby = nearestObject();
   if (nearby) {
     const action = nearby.id === "drawer" ? "OPEN DRAWER" : nearby.id === "shelf" ? "SEARCH SHELVES" : nearby.id === "window" ? "LOOK OUT" : nearby.id === "corridor_back" || nearby.id === "corridor_forward" || nearby.id === "return_passage" ? "ENTER DOOR" : "INTERACT";
-    const prompt = "Z / ENTER  —  " + action + " · " + nearby.name;
+    const prompt = t("Z / ENTER  —  ") + t(action) + " · " + t(nearby.name);
     ctx.font = "bold 12px Arial";
     const promptWidth = Math.min(510, Math.max(290, ctx.measureText(prompt).width + 34));
     ctx.fillStyle = "rgba(0,0,0,.82)"; ctx.fillRect(400-promptWidth/2, 539, promptWidth, 39);
@@ -2078,7 +2078,7 @@ function chooseBattle() {
   if (choice === "FIGHT") {
     const damage = 16 + player.level * 4;
     battle.hp = Math.max(0, battle.hp - damage);
-    tone(180, 0.18, "sawtooth"); battleMessage("You strike. " + damage + " damage.");
+    tone(180, 0.18, "sawtooth"); battleMessage(t("You strike. ") + damage + " " + t("damage."));
     if (battle.hp <= 0) { finishBattle(false); return; }
     battle.action = "enemy"; battle.timer = 0; battle.attackSpawned = false;
   } else if (choice === "ACT") {
