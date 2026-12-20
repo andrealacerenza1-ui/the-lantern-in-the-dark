@@ -1302,24 +1302,6 @@ function makePixelCharacter(id, walkFrame = 0) {
   rect(8, 20, 2, 2, trim);
   rect(14, 20, 2, 2, trim);
 
-  if (id === "hero") {
-    // The protagonist is a girl with long chestnut-brown hair and a violet top.
-    // Longer side locks and a small back lock make her silhouette distinct.
-    rect(5, 8, 3, 12, hair);
-    rect(16, 7, 3, 13, hair);
-    rect(17, 8, 2, 8, "#87583b");
-    rect(7, 3, 10, 2, "#87583b");
-    rect(8, 4, 8, 2, hair);
-    // Violet shirt highlights remain separate from the dark trousers.
-    rect(9, 17, 6, 8, coat);
-    rect(9, 18, 2, 5, trim);
-    rect(13, 18, 2, 5, "#70418f");
-    // Small lantern carried by the protagonist.
-    rect(19, 20, 3, 5, outline);
-    rect(20, 21, 1, 3, "#f1cb75");
-    rect(19, 19, 3, 1, trim);
-  }
-
   pixelSpriteCache[cacheKey] = canvasSprite;
   return canvasSprite;
 }
