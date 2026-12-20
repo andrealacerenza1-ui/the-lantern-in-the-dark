@@ -16,8 +16,8 @@ export function drawEliasSprite(pixel, rect, palette, walkFrame = 0) {
   const m="#76513a", q="#a07850", p="#17151e", s="#100f15";
   const f=(x,y,a,h,col)=>{pixel.fillStyle=col;pixel.fillRect(x,y,a,h);};
 
-  // Front: a smaller lampshade, no wider than Elias's narrow torso.
-  // Its top is flat and narrow; the sides flare gradually to an 8-pixel lower rim.
+  // Front: just slightly narrower than the 10-pixel shoulders.
+  // The shade is compact vertically and flares gradually toward its lower rim.
   f(11,0,2,1,d); f(11,0,2,1,g);
   f(10,1,4,1,d); f(10,1,4,1,c);
   f(10,2,4,1,d); f(10,2,4,1,w);
@@ -25,12 +25,12 @@ export function drawEliasSprite(pixel, rect, palette, walkFrame = 0) {
   f(9,4,6,1,d); f(9,4,6,1,w);
   f(8,5,8,1,d); f(8,5,8,1,c);
   f(8,6,8,1,d); f(8,6,8,1,w);
-  f(8,7,8,1,d); f(8,7,8,1,c);
-  f(8,8,8,1,d); f(8,8,8,1,g);
-  f(8,9,8,1,g); f(9,9,6,1,r);
-  // Small pull-chain and socket, kept close to the shade.
-  f(16,7,1,3,d); f(16,10,1,2,g); f(15,12,2,1,d);
-  f(9,11,6,1,g); f(10,12,4,2,d); f(9,14,6,1,d);
+  f(7,7,9,1,d); f(7,7,9,1,c);
+  f(7,8,9,1,d); f(7,8,9,1,g);
+  f(8,9,7,1,g); f(8,9,7,1,r);
+  // A tiny pull-chain and a short socket beneath the shade.
+  f(16,7,1,2,d); f(16,9,1,2,g); f(15,11,2,1,d);
+  f(9,10,5,1,g); f(10,11,3,2,d); f(9,13,5,1,d);
 
   // Very slim dark coat: narrow shoulders, fitted waist, long silhouette.
   f(9,18,6,1,d); f(7,19,10,9,d);
