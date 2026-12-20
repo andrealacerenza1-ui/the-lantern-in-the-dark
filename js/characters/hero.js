@@ -1,78 +1,82 @@
 import { defineCharacter } from "./shared.js";
 
 export default defineCharacter("hero", {
-  outline:"#241b2a", hair:"#68402f", skin:"#e8c9ad", coat:"#7946a5",
-  trim:"#c99be8", pants:"#282333", shoes:"#30213f"
+  outline:"#211827", hair:"#4a2d37", skin:"#e8c5ae", coat:"#7946a5",
+  trim:"#c99be8", pants:"#211d2b", shoes:"#30233f"
 }, {
   height:116,
   role:"protagonist",
-  notes:"Chestnut-brown bob, violet top, dark skirt and violet shoes."
+  notes:"Chestnut bob with layered fringe, striped violet sweater, black skirt, striped socks and violet boots."
 });
 
-/**
- * Compact Undertale/Deltarune-inspired overworld sprite.
- * Keep the silhouette readable: rounded bob, small expressive face,
- * fitted violet top, separate dark skirt and short boots.
- */
+// Pixel-by-pixel overworld sprite. The portrait's bob, sweater, skirt and boots
+// are translated into a compact silhouette instead of being assembled from slabs.
 export function drawHeroSprite(pixel, rect, palette, walkFrame = 0) {
-  const { outline, hair, skin, coat, trim, shoes } = palette;
-  const step = walkFrame ? 1 : 0;
-
-  // Rounded bob: stepped outline and layered fringe, never a square cap.
-  rect(9,1,6,1,outline);
-  rect(7,2,10,1,outline);
-  rect(6,3,12,2,outline);
-  rect(5,5,14,6,outline);
-  rect(6,4,12,2,hair);
-  rect(7,3,10,2,hair);
-  rect(8,2,8,1,"#87583b");
-  rect(6,6,2,6,hair);
-  rect(16,6,2,6,hair);
-  rect(7,10,2,3,"#80513a");
-  rect(15,10,2,3,"#80513a");
-
-  // Small face with restrained highlights and a soft fringe.
-  rect(8,5,8,7,skin);
-  rect(8,5,3,2,hair);
-  rect(12,5,4,2,hair);
-  rect(10,8,1,2,outline);
-  rect(14,8,1,2,outline);
-  rect(10,8,1,1,"#fff1dc");
-  rect(14,8,1,1,"#fff1dc");
-  rect(11,11,2,1,"#bd827d");
-
-  // Neck and violet sweater, with a small collar highlight.
-  rect(10,12,4,3,skin);
-  rect(7,14,10,2,outline);
-  rect(6,15,12,11,outline);
-  rect(7,16,10,9,coat);
-  rect(8,16,8,2,trim);
-  rect(8,20,2,4,"#8c5bb2");
-  rect(14,19,2,5,"#653783");
-  rect(4,16,4,8,outline);
-  rect(5,17,2,6,coat);
-  rect(16,17,4,7,outline);
-  rect(17,18,2,5,coat);
-  rect(5,23,2,2,skin);
-  rect(17,23,2,2,skin);
-
-  // Separate dark skirt with a gentle A-line shape.
-  rect(8,25,8,2,outline);
-  rect(7,26,10,4,outline);
-  rect(8,27,8,2,"#302a3b");
-  rect(7,29,10,1,"#17141e");
-
-  // Short legs and alternating little boots.
-  rect(9,30,2,3+step,skin);
-  rect(13,30,2,4-step,skin);
-  rect(7,33+step,5,2,shoes);
-  rect(12,33+(1-step),5,2,shoes);
-  rect(6,35,6,1,outline);
-  rect(12,35,6,1,outline);
-
-  // Small warm travel lantern, kept separate from her silhouette.
-  rect(19,20,3,6,outline);
-  rect(20,21,1,4,"#f3c96e");
-  rect(19,19,3,1,trim);
-  rect(20,26,1,1,"#c28a4c");
+  const rows = [
+    "........................",
+    ".........HHHHHH.........",
+    ".......HHHHHHHHHH.......",
+    "......HHHHHHHHHHHH......",
+    ".....HHHHHHHHHHHHHH.....",
+    "....HHHHHHHHHHHHHHHH....",
+    "....HHHHHHHHHHHHHHHH....",
+    "...HHHHHHHHHHHHHHHHHH...",
+    "...HHHHHHHHHHHHHHHHHH...",
+    "...HHHHHHHHHHHHHHHHHH...",
+    "....HHHHHHHHHHHHHHHH....",
+    ".....HHHHHHHHHHHHHH.....",
+    "......HHHHHHHHHHHH......",
+    ".......HHHHHHHHHH.......",
+    "........HHHHHH..........",
+    ".........SSSS...........",
+    "......VVVVVVVVVV........",
+    ".....VVVVVVVVVVVV.......",
+    "....VVVVVVVVVVVVVV......",
+    "....VVVvVVVVVVvVVV......",
+    "....VVVVVVVVVVVVVV......",
+    "....VVVVVVVVVVVVVV......",
+    ".....VVVVVVVVVVVV.......",
+    "......VVVVVVVVVV........",
+    "......BBBBBBBBBB........",
+    ".....BBBBBBBBBBBB.......",
+    ".....BBBBBBBBBBBB.......",
+    "......BBBBBBBBBB........",
+    "........SS..SS...........",
+    "........SS..SS...........",
+    "........PP..PP...........",
+    ".......PPPP.PPPP..........",
+    "......PPPP..PPPP..........",
+    "......PPPP..PPPP..........",
+    ".......PPPPPPPP............",
+    "........................"
+  ];
+  const colors = {
+    H:"#4a2d37", h:"#76503f", S:"#e8c5ae", V:"#7946a5", v:"#c99be8",
+    B:"#17151f", P:"#30233f"
+  };
+  const walk = walkFrame ? 1 : 0;
+  rows.forEach((row,y) => {
+    [...row].forEach((ch,x) => {
+      if (ch === ".") return;
+      let yy=y;
+      // Alternate the feet and socks while leaving the body silhouette stable.
+      if (y >= 28 && x >= 8 && x <= 15) {
+        if ((x < 12 && walk) || (x >= 12 && !walk)) yy += 1;
+      }
+      pixel.fillStyle = colors[ch];
+      pixel.fillRect(x+1,yy,1,1);
+    });
+  });
+  // Face details and the portrait's signature striped sweater.
+  const dot=(x,y,c)=>{pixel.fillStyle=c;pixel.fillRect(x,y,1,1);};
+  [[9,9,"#f0d2bd"],[14,9,"#f0d2bd"],[10,10,"#211827"],[15,10,"#211827"],
+   [12,12,"#b77f80"],[8,19,"#a77ac5"],[9,19,"#d4b0e8"],[15,19,"#a77ac5"],
+   [8,22,"#a77ac5"],[9,22,"#d4b0e8"],[15,22,"#a77ac5"],
+   [8,31,"#c99be8"],[9,31,"#c99be8"],[14,31,"#c99be8"],[15,31,"#c99be8"]]
+    .forEach(([x,y,c])=>dot(x,y,c));
+  // Layered fringe and tapered side locks frame the face.
+  [[8,7,"#76503f"],[9,8,"#76503f"],[10,7,"#76503f"],[13,7,"#76503f"],
+   [14,8,"#76503f"],[15,7,"#76503f"],[7,10,"#76503f"],[17,10,"#76503f"],
+   [7,11,"#4a2d37"],[17,11,"#4a2d37"],[8,13,"#76503f"],[16,13,"#76503f"]]
+    .forEach(([x,y,c])=>dot(x,y,c));
 }
