@@ -552,14 +552,14 @@ export function getDirectionalSprite(id, walkFrame, sourceSprite, facing) {
       p(9,20,2,6,m); p(13,20,2,6,m); p(11,20,2,7,q);
       p(6,20,2,7,d); p(16,20,2,7,d);
     }else{
-      // Side-on: 3px shade plus a 1px chain, against a 5px torso.
-      p(11,0,2,1,d); p(10,1,3,1,d); p(10,2,3,1,d);
-      p(10,3,3,1,d); p(10,4,3,1,d); p(10,5,3,1,d);
-      p(10,6,3,1,d); p(10,7,3,1,d); p(10,8,3,1,d);
-      p(11,1,2,1,g); p(10,2,3,1,c); p(10,3,3,1,g);
-      p(10,4,3,2,w); p(10,6,3,2,c);
-      p(10,8,3,1,g);
-      p(13,6,1,2,d); p(13,8,1,2,g);
+      // Side-on: slightly broader lamp shade, while keeping its original height.
+      p(10,0,3,1,d); p(9,1,5,1,d); p(9,2,5,1,d);
+      p(9,3,5,1,d); p(9,4,5,1,d); p(9,5,5,1,d);
+      p(9,6,5,1,d); p(9,7,5,1,d); p(9,8,5,1,d);
+      p(10,1,3,1,g); p(9,2,5,1,c); p(9,3,5,1,g);
+      p(9,4,5,2,w); p(9,6,5,2,c);
+      p(9,8,5,1,g);
+      p(14,6,1,2,d); p(14,8,1,2,g);
       // Compact socket and slim side-on body.
       p(10,9,3,1,g); p(10,10,4,1,d); p(10,11,4,1,d);
       p(10,12,5,1,d); p(10,13,5,1,d); p(10,14,5,1,d);
