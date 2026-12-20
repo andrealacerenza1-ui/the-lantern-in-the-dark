@@ -39,6 +39,20 @@ jobs:
 
       - name: Build Windows installer and portable app
         run: npm run dist:win -- --publish never
+        env:
+          WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+
+      - name: Report signing status
+        shell: pwsh
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:WIN_CSC_LINK)) {
+            Write-Host "NOTICE: No Windows code-signing certificate configured. The EXE files are unsigned."
+          } else {
+            Write-Host "Windows signing credentials were supplied to electron-builder."
+          }
+        env:
+          WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
 
       - name: Upload Windows builds
         uses: actions/upload-artifact@v4
