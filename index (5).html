@@ -33,6 +33,7 @@ const W = 800, H = 600;
 ctx.imageSmoothingEnabled = false;
 
 const PLAYER_HEIGHT = 1.6;
+let playerFacing = "down";
 const keys = Object.create(null);
 const justPressed = new Set();
 let introSkipRequested = false;
@@ -1617,7 +1618,26 @@ function drawCharacter(id, x, y, isPlayer = false) {
   ctx.fillStyle = "rgba(0,0,0,.32)";
   ctx.fillRect(Math.round(x - width * .23), Math.round(y - 3), Math.round(width * .46), 3);
   ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(sprite, Math.round(x - width / 2), Math.round(y - height + bob), Math.round(width), Math.round(height));
+  const drawX = Math.round(x - width / 2);
+  const drawY = Math.round(y - height + bob);
+  if (isPlayer) {
+    // Turn the walking sprite toward the direction of travel.
+    ctx.save();
+    if (playerFacing === "left") {
+      ctx.translate(drawX + width, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(sprite, 0, drawY, Math.round(width), Math.round(height));
+    } else if (playerFacing === "up") {
+      ctx.translate(0, drawY + height);
+      ctx.scale(1, -1);
+      ctx.drawImage(sprite, drawX, 0, Math.round(width), Math.round(height));
+    } else {
+      ctx.drawImage(sprite, drawX, drawY, Math.round(width), Math.round(height));
+    }
+    ctx.restore();
+  } else {
+    ctx.drawImage(sprite, drawX, drawY, Math.round(width), Math.round(height));
+  }
   drawCharacterSignature(id,x,y+bob,width,height,worldTime+(x*.003),moving,isPlayer);
   if (isPlayer && flags.lantern) {
     const glow = .12 + .07 * (.5 + .5 * Math.sin(worldTime * 5));
@@ -3387,6 +3407,8 @@ function worldUpdate(dt) {
   if (held("arrowup", "w")) dy--;
   if (held("arrowdown", "s")) dy++;
   if (dx || dy) {
+    if (Math.abs(dx) > Math.abs(dy)) playerFacing = dx < 0 ? "left" : "right";
+    else if (dy !== 0) playerFacing = dy < 0 ? "up" : "down";
     const length = Math.hypot(dx, dy) || 1;
     player.x += dx / length * player.speed * dt;
     player.y += dy / length * player.speed * dt;
