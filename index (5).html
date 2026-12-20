@@ -616,7 +616,7 @@ function drawCutscene(){
  for(const id of ids){const from=cutscene.from[id]||positions[id],to=cutscene.to[id]||positions[id],moving=Math.hypot(to[0]-from[0],to[1]-from[1])>8&&cutscene.age<.78;drawCinematicCharacter(id,positions[id][0],positions[id][1],moving);}
  ctx.fillStyle="rgba(3,4,10,.94)";ctx.fillRect(0,0,W,45);ctx.fillRect(0,438,W,162);
  ctx.fillStyle="#bba77d";ctx.font="12px monospace";ctx.textAlign="left";ctx.fillText("CHAPTER "+(cutscene.room+1),30,28);
- ctx.textAlign="right";ctx.fillStyle="#8f8b96";ctx.fillText("Z / ENTER  CONTINUE     ESC  SKIP",770,28);
+ ctx.textAlign="right";ctx.fillStyle="#8f8b96";ctx.fillText("Z / ENTER OR CLICK BELOW · ESC OR CLICK HERE TO SKIP",770,28);
  ctx.fillStyle="#080a12";ctx.fillRect(34,458,732,112);ctx.strokeStyle="#f0eee7";ctx.lineWidth=3;ctx.strokeRect(34,458,732,112);
  ctx.fillStyle="#e7c98e";ctx.font="bold 15px monospace";ctx.textAlign="left";ctx.fillText(entry.speaker,58,485);
  ctx.fillStyle="#f4f1e8";ctx.font="17px Georgia";const shown=Math.min(entry.text.length,Math.floor(cutscene.age*42)),visible=entry.text.slice(0,shown),lines=wrapTextFixed(visible,675,"17px Georgia");
