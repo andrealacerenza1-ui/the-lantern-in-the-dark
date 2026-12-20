@@ -491,55 +491,57 @@ export function getDirectionalSprite(id, walkFrame, sourceSprite, facing) {
   }
 
   if (id === "elias") {
+    const flip = facing === "left";
+    if (flip) { ctx.translate(24,0); ctx.scale(-1,1); }
+
     if (facing === "up") {
-      // Rear of the broad fabric lampshade, with a flat cap and strong lower rim.
-      // Flat stepped lampshade: broad rectangular crown, never a pointed cone.
-      p(7,0,10,1,"#241d24"); p(5,1,14,1,"#241d24");
-      p(4,2,16,1,"#241d24"); p(3,3,18,1,"#241d24");
-      p(3,4,18,5,"#241d24"); p(4,9,16,1,"#241d24");
+      // Rear view: the same elongated, broad stepped shade, with no pointed crown.
+      p(7,0,10,1,"#211b22"); p(5,1,14,1,"#211b22");
+      p(4,2,16,2,"#211b22"); p(3,4,18,8,"#211b22");
+      p(4,12,16,1,"#211b22");
       p(7,0,10,1,"#d4a94f"); p(5,1,14,1,"#f5df9b");
-      p(4,2,16,1,"#f0d58b"); p(3,3,18,1,"#f5df9b");
-      p(3,4,18,2,"#e8c66f"); p(3,6,18,2,"#f5df9b");
-      p(3,8,18,1,"#e8c66f"); p(4,9,16,1,"#d4a94f"); p(10,13,4,1,"#d4a94f");
-      p(10,14,4,3,"#29212d");
-      p(9,16,6,2,"#241d24");
-      p(5,18,14,11,"#241d24"); p(6,19,12,9,"#786071");
-      p(8,20,3,7,"#947b83"); p(13,20,3,7,"#62505f");
-      p(11,19,2,9,"#59495b");
-      p(3,19,4,8,"#241d24"); p(17,19,4,8,"#241d24");
-      p(4,20,2,6,"#786071"); p(18,20,2,6,"#786071");
-      p(6,28,12,3,"#241d24"); p(7,29,4,2,"#786071"); p(13,29,4,2,"#786071");
-      p(9,30,3,4,"#28202e"); p(13,30,3,4,"#28202e");
+      p(4,2,16,2,"#f0d58b"); p(3,4,18,2,"#f5df9b");
+      p(3,6,18,3,"#f0d58b"); p(3,9,18,2,"#e8c66f");
+      p(4,11,16,1,"#d4a94f"); p(5,12,14,1,"#211b22");
+      p(10,13,4,1,"#e6bd69"); p(10,14,4,3,"#211b22");
+      p(9,16,6,2,"#211b22");
+
+      // Back of his dark brown coat; no face or human head details.
+      p(5,18,14,11,"#211b22"); p(6,19,12,9,"#49362e");
+      p(7,19,3,8,"#76533a"); p(14,19,3,8,"#382a27");
+      p(10,19,4,9,"#5b4032"); p(11,21,2,6,"#76533a");
+      p(3,19,4,8,"#211b22"); p(17,19,4,8,"#211b22");
+      p(4,20,2,6,"#49362e"); p(18,20,2,6,"#49362e");
+      p(8,28,8,2,"#211b22");
+      p(9,29,3,4,"#211d20"); p(13,29,3,4,"#211d20");
       p(7,33+step,5,2,"#17151e"); p(12,33+(1-step),5,2,"#17151e");
-      p(6,35,6,1,"#241d24"); p(12,35,6,1,"#241d24");
+      p(6,35,6,1,"#211b22"); p(12,35,6,1,"#211b22");
     } else {
-      const flip = facing === "left";
-      if (flip) { ctx.translate(24,0); ctx.scale(-1,1); }
-      // Side profile of a real table-lamp shade: a broad, flat crown,
-      // gently flared cloth sides and a straight lower rim. Never a pointed cone.
-      // Side profile keeps the shade's flat crown and stepped rectangular body.
-      p(7,0,10,1,"#241d24"); p(5,1,14,1,"#241d24");
-      p(4,2,16,1,"#241d24"); p(3,3,18,1,"#241d24");
-      p(3,4,18,5,"#241d24"); p(4,9,16,1,"#241d24");
-      p(7,0,10,1,"#f5df9b"); p(5,1,14,1,"#f2dc98");
-      p(4,2,16,1,"#f5df9b"); p(3,3,18,1,"#e8c66f");
-      p(3,4,18,2,"#f5df9b"); p(3,6,18,2,"#f2dc98");
-      p(3,8,18,1,"#e8c66f"); p(4,9,16,1,"#d4a94f");
-      // Pull chain is attached to the rim, not floating beside a candle.
-      p(20,11,1,3,"#241d24"); p(20,14,1,2,"#e6bd69");
-      p(19,16,3,2,"#241d24"); p(20,16,1,1,"#f2d17b");
-      // Obvious lamp socket and short vertical stem beneath the shade.
-      p(11,13,5,1,"#e6bd69"); p(12,14,3,3,"#29212d");
-      p(11,16,6,2,"#241d24");
-      p(9,18,10,11,"#241d24"); p(10,19,8,9,"#786071");
-      p(11,20,2,7,"#947b83"); p(15,20,2,7,"#62505f");
-      p(13,19,2,9,"#e6bd69");
-      p(7,19,4,8,"#241d24"); p(8,20,2,6,"#786071");
-      p(18,20,3,7,"#241d24"); p(18,26,3,2,"#b69a91");
-      p(10,28,8,3,"#241d24"); p(11,29,3,2,"#786071"); p(15,29,2,2,"#786071");
-      p(11,30,3,4,"#28202e"); p(15,30,2,4,"#28202e");
+      // Side view: lamp depth remains tall and rectangular, with a flat crown
+      // and broad stepped lower rim. Never collapse it into a triangle.
+      p(7,0,10,1,"#211b22"); p(5,1,14,1,"#211b22");
+      p(4,2,16,2,"#211b22"); p(3,4,18,8,"#211b22");
+      p(4,12,16,1,"#211b22");
+      p(7,0,10,1,"#d4a94f"); p(5,1,14,1,"#f5df9b");
+      p(4,2,16,2,"#f0d58b"); p(3,4,18,2,"#f5df9b");
+      p(3,6,18,3,"#f0d58b"); p(3,9,18,2,"#e8c66f");
+      p(4,11,16,1,"#d4a94f"); p(5,12,14,1,"#211b22");
+      // Chain hangs from the right edge of the rim.
+      p(20,10,1,3,"#211b22"); p(20,13,1,2,"#e6bd69");
+      p(19,15,3,2,"#211b22"); p(20,16,1,1,"#f7e6b2");
+      // Side-on socket and stem.
+      p(10,13,5,1,"#e6bd69"); p(11,14,4,3,"#211b22");
+      p(10,16,6,2,"#211b22");
+
+      // Side silhouette of coat, sleeve, central seam and narrow legs.
+      p(8,18,11,11,"#211b22"); p(9,19,9,9,"#49362e");
+      p(10,19,3,8,"#76533a"); p(14,20,2,7,"#382a27");
+      p(13,19,2,8,"#9b7653"); p(7,19,3,8,"#211b22");
+      p(8,20,2,6,"#49362e"); p(18,20,2,7,"#211b22");
+      p(10,27,8,3,"#211b22");
+      p(11,29,3,4,"#211d20"); p(15,29,3,4,"#211d20");
       p(9,33+step,5,2,"#17151e"); p(14,33+(1-step),5,2,"#17151e");
-      p(8,35,6,1,"#241d24"); p(14,35,6,1,"#241d24");
+      p(8,35,6,1,"#211b22"); p(14,35,6,1,"#211b22");
     }
     directionalSpriteCache[key] = directional;
     return directional;
