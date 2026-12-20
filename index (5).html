@@ -129,11 +129,11 @@ function changeAudioVolume(index, delta) {
   saveAudioSettings();
 }
 let audioCtx = null;
-const prologueVideoAudio = document.createElement("video");
+const prologueVideoAudio = document.createElement("audio");
 prologueVideoAudio.src = "https://raw.githubusercontent.com/andrealacerenza1-ui/the-lantern-in-the-dark/fix/pixel-sprites-size-and-10-boss-attacks/risorsa/2026-12-19%2019-32-12.mp4";
 prologueVideoAudio.preload = "auto";
 prologueVideoAudio.loop = false;
-// This audio element reads the soundtrack directly from the user's uploaded MP4.
+// The audio element reads the soundtrack track directly from the user's uploaded MP4.
 prologueVideoAudio.preservesPitch = true;
 prologueVideoAudio.volume = musicVolume / 100;
 prologueVideoAudio.preload = "auto";
@@ -3647,7 +3647,7 @@ requestAnimationFrame(loop);
 /* Unlock audio on the first ordinary interaction: no need to press M. */
 function unlockGameAudio() {
   audioUnlocked = true;
-  // Start the MP4 directly inside the first user gesture. During loading it
+  // Start the MP4 audio track directly inside the first user gesture. During loading it
   // runs muted, then is reset and unmuted exactly when the intro begins.
   if (state === "loading") {
     prologueVideoAudio.muted = true;
