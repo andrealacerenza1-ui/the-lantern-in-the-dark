@@ -1,24 +1,23 @@
 # The Lantern in the Dark
 
-A browser-based pixel-art RPG.
+A pixel-art RPG built with HTML, CSS and JavaScript.
 
-## Play on Windows
+## Windows desktop application (Electron)
 
-1. Download the ZIP from the `itchio-release` branch and extract the whole folder.
-2. Open the extracted folder.
-3. Double-click **AVVIA GIOCO.bat**.
-4. Your browser opens the game automatically.
-5. Keep the black PowerShell window open while playing. To stop the local server, focus that window and press **CTRL+C**.
+The project now includes an Electron desktop-app build. GitHub Actions automatically creates two Windows downloads on changes to the `itchio-release` branch:
 
-The launcher uses Windows PowerShell already included with Windows. Python and a separate installation are not required.
+- **Setup installer** — installs the game and can create a desktop shortcut.
+- **Portable EXE** — runs without installing.
 
-If Windows SmartScreen asks for confirmation, only run the launcher if you downloaded the game from the official project repository.
+To download them, open the successful **Build Windows desktop app** workflow run in the repository's Actions tab and download the `The-Lantern-in-the-Dark-Windows` artifact. Extract the downloaded artifact ZIP first, then run the installer or portable EXE.
 
-## Play manually
+The Windows executables are currently unsigned, so Windows may display a SmartScreen warning. Do not bypass security warnings unless you trust the source.
+
+## Play the browser build locally
 
 This project uses JavaScript ES modules. Do not open `index.html` directly with `file://`, because browsers may block module loading.
 
-If you prefer, run a local web server from this folder, for example:
+You can use **AVVIA GIOCO.bat** to start a local server with Windows PowerShell, or run a local web server yourself, for example:
 
 ```bash
 python -m http.server 8000
@@ -26,15 +25,9 @@ python -m http.server 8000
 
 Then open http://localhost:8000 in your browser.
 
-## itch.io HTML5 release
+## itch.io HTML5 build
 
-1. Keep `index.html` at the root of the ZIP archive.
-2. Include the `css/`, `js/`, `assets/` and `risorsa/` folders, plus the two boss images in the root.
-3. Do not put the project inside an extra enclosing folder in the ZIP.
-4. On itch.io, create a new project or edit the existing one, choose **HTML**, upload the ZIP, and enable **This file will be played in the browser**.
-5. Test the uploaded build on the itch.io page before publishing it publicly.
-
-The Windows launcher files are for playing the downloaded folder on Windows. They are not needed in the itch.io HTML5 ZIP.
+The separate HTML5 ZIP workflow creates a browser-playable package. It is not the Windows desktop application. For an actual Windows app download on itch.io, upload the Windows installer and/or portable EXE produced by the **Build Windows desktop app** workflow as downloadable files, not as an HTML/browser-play file.
 
 ## Release contents
 
@@ -42,9 +35,7 @@ The Windows launcher files are for playing the downloaded folder on Windows. The
 - `css/style.css` — game styling.
 - `js/` — game engine, dialogue/content data, translations and character sprites.
 - `assets/characters/` — character portraits used by the dialogue UI.
-- `boss-mask.webp` and `boss-shadow.webp` — boss artwork.
-- `risorsa/2026-12-19 19-32-12.mp3` — audio asset loaded by the game.
-
-## Important
-
-This is the HTML5/browser build. It is not a standalone Windows or macOS executable. The Windows launcher starts a small local server and opens the game in the browser; it does not install a separate desktop app.
+- Root WebP/PNG files — artwork used by the game.
+- `risorsa/` — game audio.
+- `electron/main.cjs` — Electron desktop window entry point.
+- `package.json` — Electron and Windows packaging configuration.
