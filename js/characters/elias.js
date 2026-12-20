@@ -7,25 +7,25 @@ export default defineCharacter("elias", {
 }, {
   height:148, role:"lamp-guide", head:"flat-top-wide-bottom-table-lamp",
   humanFace:false, humanHair:false,
-  notes:"Completely flat horizontal crown; shade widens toward the lower sides with stepped flared corners, short socket/neck, right pull-chain."
+  notes:"Flat horizontal crown; shade flares toward the lower sides, with vertical dark-gold accent stripes, short socket/neck and right pull-chain."
 });
 
 export function drawEliasSprite(pixel, rect, palette, walkFrame = 0) {
-  const d="#211b22", g="#e6bd69", r="#8b5d2c";
+  const d="#211b22", g="#c99a35", r="#8b5d2c";
   const c="#f4e3b0", w="#fff0c8", b="#493329";
   const m="#76513a", q="#a07850", p="#17151e", s="#100f15";
   const f=(x,y,a,h,col)=>{pixel.fillStyle=col;pixel.fillRect(x,y,a,h);};
 
-  // Flat horizontal top; the lampshade flares outward toward its two lower sides.
-  f(7,0,10,1,d); f(7,0,10,1,g);
-  f(7,1,10,1,d); f(7,1,10,1,c);
-  f(6,2,12,1,d); f(6,2,12,1,w);
-  f(5,3,14,1,d); f(5,3,14,1,g);
-  f(4,4,16,1,d); f(4,4,16,1,w);
-  f(4,5,16,1,d); f(4,5,16,1,c);
-  f(4,6,16,1,d); f(4,6,16,1,w);
-  f(4,7,16,1,d); f(4,7,16,1,g);
-  f(4,8,16,1,g); f(5,8,14,1,r);
+  // Flat crown and stepped shade, widening toward the lower sides.
+  f(7,0,10,1,d); f(8,0,8,1,c);
+  f(6,1,12,1,d); f(7,1,10,1,c);
+  f(5,2,14,1,d); f(6,2,12,1,w);
+  f(4,3,16,5,d);
+  f(5,3,14,5,c);
+  // Dark-gold decoration runs vertically down both sides, never as horizontal bands.
+  f(7,2,2,6,g); f(15,2,2,6,g);
+  // Clean lower rim.
+  f(4,8,16,1,d); f(5,8,14,1,g);
   // Fine pull-chain on the right, attached near the lower rim.
   f(19,6,1,2,d); f(19,8,1,2,g);
 
