@@ -1044,31 +1044,7 @@ function makePixelCharacter(id, walkFrame = 0) {
     rect(13,29,2,3,"#d5a5d7"); rect(7,32,5,2,"#30233f");
     rect(12,32,5,2,"#30233f"); rect(6,34,6,1,"#211827"); rect(12,34,6,1,"#211827");
   } else if (id === "elias") {
-    // Elias: a warm brass lantern for a head, with a readable face behind the glass
-    // and tousled dark-gold hair visible around the crown and sides.
-    rect(8,0,8,2,"#30251f"); rect(6,1,3,3,"#9b7041"); rect(15,1,3,3,"#9b7041");
-    rect(9,0,6,2,"#d6a94e"); rect(7,3,10,2,"#30251f");
-    rect(5,5,14,10,"#30251f"); rect(7,6,10,8,"#d18b3e");
-    rect(8,7,8,6,"#f5c45f"); rect(9,8,6,4,"#ffe39a");
-    // Two clear eyes inside the lantern glass, with tiny bright pixels.
-    rect(9,9,2,2,"#30251f"); rect(14,9,2,2,"#30251f");
-    rect(9,9,1,1,"#fff8d8"); rect(14,9,1,1,"#fff8d8");
-    rect(11,12,3,1,"#8d4e2f");
-    // Brass frame, handle and side curls of hair.
-    rect(4,6,2,7,"#30251f"); rect(18,6,2,7,"#30251f");
-    rect(5,7,1,5,"#ffd879"); rect(18,7,1,5,"#ffd879");
-    rect(8,4,8,1,"#ffd879"); rect(9,2,6,1,"#f5d98d");
-    rect(6,5,2,2,"#9b7041"); rect(16,5,2,2,"#9b7041");
-    rect(7,14,10,2,"#ffd879"); rect(9,16,6,2,"#30251f");
-    rect(10,17,4,1,"#9b7041");
-    // Coat, sleeves, trousers and boots.
-    rect(6,18,12,11,"#30251f"); rect(7,19,10,9,"#76533a");
-    rect(4,19,3,8,"#30251f"); rect(17,19,3,8,"#30251f");
-    rect(5,20,2,6,"#76533a"); rect(17,20,2,6,"#76533a");
-    rect(8,20,2,7,"#a17a55"); rect(14,20,2,7,"#a17a55");
-    rect(10,20,4,7,"#5b4032"); rect(11,22,2,2,"#ffd879");
-    rect(8,28,3,5,"#28201e"); rect(13,28,3,5,"#28201e");
-    rect(7,33,5,2,"#17151e"); rect(12,33,5,2,"#17151e");
+    // Elias is drawn by the dedicated featureless-lantern branch below.
   } else if (id === "mira") {
     // Mira: softly rounded head, chestnut/plum hair framing her face,
     // visible eyes, and a distinct rose-coloured outfit.
@@ -1325,16 +1301,7 @@ function makePixelCharacter(id, walkFrame = 0) {
   }
 
   // Special hats, ornaments and recognizable silhouettes.
-  if (id === "elias") {
-    // Elias's lantern head: cap, glowing glass, flame and side handles.
-    rect(7, 2, 10, 2, outline); rect(8, 1, 8, 1, trim);
-    rect(6, 4, 12, 10, outline);
-    rect(8, 5, 8, 8, "#d18b3e"); rect(9, 6, 6, 6, "#f5c45f");
-    rect(10, 7, 4, 4, "#fff0a6"); rect(11, 3, 2, 2, "#fff0a6");
-    rect(7, 14, 10, 2, trim); rect(9, 16, 6, 2, outline);
-    rect(10, 17, 4, 1, hair);
-    rect(4, 7, 2, 4, trim); rect(18, 7, 2, 4, trim);
-  } else if (id === "mira") {
+  if (id === "mira") {
     rect(5, 8, 3, 12, hair); rect(16, 7, 3, 13, hair);
     rect(8, 16, 8, 2, trim);
   } else if (id === "archivist") {
