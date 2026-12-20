@@ -16,7 +16,7 @@ export function drawEliasSprite(pixel, rect, palette, walkFrame = 0) {
   const m="#76513a", q="#a07850", p="#17151e", s="#100f15";
   const f=(x,y,a,h,col)=>{pixel.fillStyle=col;pixel.fillRect(x,y,a,h);};
 
-  // Restore the previous compact shade silhouette: flat top, flared lower sides.
+  // Original front-facing lampshade proportions, restored unchanged.
   f(7,0,10,1,d); f(7,0,10,1,g);
   f(7,1,10,1,d); f(7,1,10,1,c);
   f(6,2,12,1,d); f(6,2,12,1,w);
@@ -27,7 +27,7 @@ export function drawEliasSprite(pixel, rect, palette, walkFrame = 0) {
   f(4,7,16,1,d); f(4,7,16,1,c);
   f(4,8,16,1,g); f(5,8,14,1,r);
 
-  // Two slim vertical gold accents on the front; no black lines across the shade.
+  // Two slim vertical gold accents; no black lines on the front.
   f(8,3,1,5,g); f(15,3,1,5,g);
 
   // Fine pull-chain on the right, attached near the lower rim.
