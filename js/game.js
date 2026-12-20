@@ -1071,6 +1071,21 @@ function makePixelCharacter(id, walkFrame = 0) {
     rect(13,22,5,5,"#70472f"); rect(14,23,4,4,"#9a6846"); rect(13,25,5,2,"#5d3d31");
     rect(7,26,10,4,"#292333"); rect(8,29,3,3,"#30283a"); rect(13,29,3,3,"#30283a");
     rect(7,32,5,2,"#17151e"); rect(12,32,5,2,"#17151e");
+  } else if (id === "fisher") {
+    // The fisherman: broad brown hat, white beard, teal coat, rod and small lantern.
+    rect(8,1,8,2,"#34251f"); rect(5,3,14,2,"#76553a");
+    rect(3,5,18,3,"#34251f"); rect(5,6,14,2,"#9a7652");
+    rect(7,8,10,6,"#d7b99b"); rect(6,9,3,5,"#b8c2c4"); rect(15,9,3,5,"#b8c2c4");
+    rect(9,9,2,2,"#2b2630"); rect(13,9,2,2,"#2b2630");
+    rect(8,12,8,4,"#d8d1c5"); rect(9,13,6,3,"#eee5d7");
+    rect(6,15,12,3,"#263d43"); rect(4,17,16,12,"#263d43");
+    rect(6,18,12,10,"#527c80"); rect(7,19,3,7,"#73999a"); rect(14,19,3,7,"#3d626b");
+    rect(3,18,4,8,"#263d43"); rect(17,18,4,8,"#263d43");
+    rect(3,24,4,3,"#d8b99a"); rect(17,24,4,3,"#d8b99a");
+    rect(8,28,8,3,"#49362e"); rect(9,30,2,4,"#49362e"); rect(13,30,2,4,"#49362e");
+    rect(7,34,5,1,"#28211f"); rect(12,34,5,1,"#28211f");
+    rect(20,5,2,22,"#76553a"); rect(19,4,3,2,"#34251f");
+    rect(18,26,3,4,"#b87936"); rect(19,27,1,2,"#f0b94f");
   } else if (id === "archivist") {
     // Deep violet hood, pale hair/face, gold-trimmed robe and a pale-gloved hand.
     rect(8,1,8,2,"#292236"); rect(5,3,14,4,"#51405f");
@@ -1185,7 +1200,7 @@ function makePixelCharacter(id, walkFrame = 0) {
     rect(7,19,10,5,"#5ca9bc"); rect(8,23,3,4,"#8ed1dc"); rect(13,23,3,4,"#8ed1dc");
     rect(10,27,4,3,"#36788f"); rect(11,30,2,2,"#e0ffff");
   }
-  if (["hero","elias","mira","archivist","actor","clockkeeper","shadow","mask","whisper","murmur","choir","echo"].includes(id)) {
+  if (["hero","elias","mira","fisher","archivist","actor","clockkeeper","shadow","mask","whisper","murmur","choir","echo"].includes(id)) {
     pixelSpriteCache[cacheKey] = canvasSprite;
     return canvasSprite;
   }
