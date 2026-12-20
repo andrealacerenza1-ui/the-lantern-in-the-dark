@@ -1025,26 +1025,42 @@ function makePixelCharacter(id, walkFrame = 0) {
   // Cute compact chibi sprites: small heads, slim silhouettes and readable outfits.
   // Dialogue portraits remain the original artwork.
   if (id === "hero") {
-    // Mira's companion, the heroine: rounded face, chestnut hair and violet shirt.
+    // The heroine: compact chestnut bob with stepped, tapered locks (not square slabs).
     rect(9,1,6,1,"#211827"); rect(7,2,10,2,"#4a2b36");
-    rect(6,4,12,7,"#392331"); rect(8,5,8,7,"#e4c4ae");
-    rect(7,7,2,4,"#392331"); rect(15,7,2,4,"#392331");
+    rect(6,4,12,6,"#392331"); rect(8,5,8,7,"#e4c4ae");
+    rect(7,7,2,3,"#392331"); rect(15,7,2,3,"#392331");
     rect(9,8,2,2,"#292033"); rect(13,8,2,2,"#292033");
     rect(9,8,1,1,"#fff0df"); rect(13,8,1,1,"#fff0df");
     rect(10,11,4,1,"#bd8d83");
-    // Side locks taper down instead of forming a square helmet.
-    rect(5,7,3,9,"#70452f"); rect(16,7,3,9,"#70452f");
-    rect(6,14,2,4,"#87583b"); rect(16,14,2,4,"#87583b");
+    // Short, staggered side strands frame the cheeks and stop above the shoulders.
+    rect(6,7,2,5,"#70452f"); rect(16,7,2,5,"#70452f");
+    rect(7,11,2,3,"#87583b"); rect(15,11,2,3,"#87583b");
+    rect(8,13,2,2,"#70452f"); rect(14,13,2,2,"#70452f");
     rect(8,14,8,2,"#211827");
+    // Violet shirt, arms, trousers and boots.
     rect(6,16,12,10,"#292033"); rect(7,17,10,8,"#8050a8");
     rect(8,18,8,1,"#c99be8"); rect(8,22,8,1,"#c99be8");
-    rect(4,17,3,7,"#8050a8"); rect(17,17,3,7,"#8050a8");
-    rect(4,23,3,2,"#e4cda9"); rect(17,23,3,2,"#e4cda9");
+    rect(4,17,3,6,"#8050a8"); rect(17,17,3,6,"#8050a8");
+    rect(4,22,3,2,"#e4cda9"); rect(17,22,3,2,"#e4cda9");
     rect(8,25,8,4,"#17151e"); rect(9,29,2,3,"#d5a5d7");
     rect(13,29,2,3,"#d5a5d7"); rect(7,32,5,2,"#30233f");
     rect(12,32,5,2,"#30233f"); rect(6,34,6,1,"#211827"); rect(12,34,6,1,"#211827");
   } else if (id === "elias") {
-    // Elias is drawn by the dedicated featureless-lantern branch below.
+    // Elias: a complete travelling coat and boots beneath a real lantern head.
+    // The lantern has glass and a warm core, but absolutely no human face or hair.
+    rect(8,1,8,1,"#30251f"); rect(6,2,12,2,"#30251f");
+    rect(5,4,14,8,"#30251f"); rect(7,5,10,6,"#9b6b35");
+    rect(8,6,8,4,"#c18a42"); rect(10,6,4,5,"#f0b94f");
+    rect(11,5,2,1,"#fff0b0"); rect(7,4,2,2,"#e6bd68"); rect(15,4,2,2,"#e6bd68");
+    rect(6,11,12,2,"#30251f"); rect(9,13,6,2,"#49362e");
+    rect(6,15,12,12,"#30251f"); rect(7,16,10,10,"#76533a");
+    rect(8,17,3,8,"#8b6545"); rect(13,17,3,8,"#60432f");
+    rect(11,16,2,10,"#d0a15e"); rect(10,19,4,2,"#49362e");
+    rect(4,16,3,8,"#49362e"); rect(17,16,3,8,"#49362e");
+    rect(4,23,3,2,"#c18a42"); rect(17,23,3,2,"#c18a42");
+    rect(8,26,8,4,"#30251f"); rect(8,29,3,4,"#49362e");
+    rect(13,29,3,4,"#49362e"); rect(7,32,5,2,"#28211f");
+    rect(12,32,5,2,"#28211f"); rect(6,34,6,1,"#30251f"); rect(12,34,6,1,"#30251f");
   } else if (id === "mira") {
     // Mira: softly rounded head, chestnut/plum hair framing her face,
     // visible eyes, and a distinct rose-coloured outfit.
