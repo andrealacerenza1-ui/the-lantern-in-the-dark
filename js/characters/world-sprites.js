@@ -545,6 +545,8 @@ export function getDirectionalSprite(id, walkFrame, sourceSprite, facing) {
       p(9,3,6,1,g); p(9,4,6,1,c); p(8,5,8,1,g);
       p(8,6,8,1,w); p(8,7,8,1,c); p(8,8,8,1,r);
       p(9,9,6,1,g); p(10,10,4,3,d);
+      // Lamp stem and shoulder collar connect the shade to the coat.
+      p(10,13,4,3,d); p(8,16,8,1,d); p(7,17,10,1,d);
       // Narrow back of the coat, fitted waist and thin legs.
       p(8,18,8,1,d); p(7,19,10,9,d); p(8,19,8,8,b);
       p(9,20,2,6,m); p(13,20,2,6,m); p(11,20,2,7,q);
@@ -564,9 +566,10 @@ export function getDirectionalSprite(id, walkFrame, sourceSprite, facing) {
       p(10,15,5,1,d); p(11,16,3,9,b); p(10,16,5,9,d);
       p(12,17,2,6,m); p(13,17,1,6,q);
       p(9,17,1,6,d); p(15,17,1,6,d);
-      p(10,25,5,2,d);
+      p(10,25,5,3,d);
     }
     const st=step;
+    // The side-view legs begin directly under the coat hem; no floating gap.
     p(9,28,2,5,leg); p(13,28,2,5,leg);
     p(9,32+st,2,1,leg); p(13,32+(1-st),2,1,leg);
     p(7,33+st,5,2,shoe); p(12,33+(1-st),5,2,shoe);
