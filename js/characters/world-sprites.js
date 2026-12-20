@@ -433,22 +433,59 @@ export function getDirectionalSprite(id, walkFrame, sourceSprite, facing) {
       p(7,33+step,5,2,"#30213f"); p(12,33+(1-step),5,2,"#30213f");
       p(6,35,6,1,"#241b2a"); p(12,35,6,1,"#241b2a");
     } else {
-      // Side profile: nose, one eye, a swept fringe and a visible near-side lock.
+      // Side profile: preserve the portrait's thick rounded chestnut bob.
+      // A full crown, back mass, fringe and nape locks prevent a bald-looking scalp.
       const flip = facing === "left";
       if (flip) { ctx.translate(24,0); ctx.scale(-1,1); }
-      p(9,1,5,1,"#241b2a"); p(7,2,9,3,"#68402f");
-      p(6,5,10,7,"#241b2a"); p(7,5,8,6,"#e8c9ad");
-      p(7,5,5,3,"#68402f"); p(6,7,3,7,"#68402f");
-      p(14,8,2,2,"#241b2a"); p(15,8,1,1,"#fff1dc");
-      p(15,10,2,1,"#bd827d"); p(13,12,3,2,"#68402f");
-      p(9,13,4,2,"#e8c9ad");
-      p(8,15,9,11,"#241b2a"); p(9,16,7,9,"#7946a5");
-      p(10,17,5,1,"#c99be8");
-      p(5,17,4,7,"#241b2a"); p(6,18,3,5,"#7946a5");
+
+      // Outer hair silhouette wraps the entire crown and back of the head.
+      p(8,1,7,1,"#241b2a");
+      p(6,2,11,2,"#241b2a");
+      p(5,4,13,3,"#241b2a");
+      p(5,7,4,5,"#241b2a");
+      p(6,11,4,4,"#241b2a");
+      p(8,13,3,3,"#241b2a");
+
+      // Chestnut fill and layered highlights across the crown.
+      p(9,2,6,1,"#68402f");
+      p(7,3,10,2,"#68402f");
+      p(6,5,11,2,"#68402f");
+      p(6,7,3,4,"#68402f");
+      p(7,11,3,3,"#80513a");
+      p(9,13,2,2,"#68402f");
+      p(10,3,3,1,"#87583b");
+      p(8,4,4,1,"#80513a");
+
+      // Face in profile, partly framed by a heavy side-swept fringe.
+      p(10,6,7,7,"#e8c9ad");
+      p(12,5,5,2,"#68402f");
+      p(14,6,3,2,"#80513a");
+      p(16,7,2,3,"#68402f");
+      p(16,9,2,2,"#e8c9ad");
+      p(15,9,1,1,"#241b2a");
+      p(15,9,1,1,"#fff1dc");
+      p(16,11,2,1,"#bd827d");
+
+      // Back and near-side locks reach the jaw/upper shoulder, like the portrait.
+      p(7,9,3,5,"#68402f");
+      p(8,12,3,3,"#80513a");
+      p(10,13,2,2,"#68402f");
+      p(7,14,4,2,"#241b2a");
+
+      // Neck, violet shirt, sleeve, skirt and legs.
+      p(11,14,4,2,"#e8c9ad");
+      p(9,16,9,10,"#241b2a");
+      p(10,17,7,8,"#7946a5");
+      p(11,18,5,1,"#c99be8");
+      p(7,17,4,7,"#241b2a");
+      p(8,18,3,5,"#7946a5");
       p(8,26,9,4,"#282333");
-      p(10,30,3,3,"#e8c9ad"); p(14,30,2,3,"#e8c9ad");
-      p(9,33+step,5,2,"#30213f"); p(13,33+(1-step),5,2,"#30213f");
-      p(8,35,6,1,"#241b2a"); p(13,35,6,1,"#241b2a");
+      p(10,30,3,3,"#e8c9ad");
+      p(14,30,2,3,"#e8c9ad");
+      p(9,33+step,5,2,"#30213f");
+      p(13,33+(1-step),5,2,"#30213f");
+      p(8,35,6,1,"#241b2a");
+      p(13,35,6,1,"#241b2a");
       // The carried lantern is visible in profile, hanging ahead of her.
       p(3,21,3,5,"#241b2a"); p(4,22,1,3,"#f3c96e"); p(3,20,3,1,"#c99be8");
     }
