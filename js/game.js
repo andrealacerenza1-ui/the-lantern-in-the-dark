@@ -1,11 +1,11 @@
 "use strict";
 
-import { rooms, roomCutscenes, puzzleData, bosses, introScenes, musicThemes, bossMusicThemes, pixelCharacterStyle, roomObjects } from "./data/content.js";
+import { rooms, roomCutscenes, puzzleData, bosses, introScenes, musicThemes, bossMusicThemes, roomObjects } from "./data/content.js";
+import { pixelCharacterStyle } from "./characters/index.js";
 
 /* =========================================================
    THE LANTERN IN THE DARK
-   Single-file pixel RPG. Character pixel sprites and dialogue portraits
-   are embedded directly so the original designs are always available.
+   Game runtime. Character palettes and identity metadata live in js/characters/.
    ========================================================= */
 
 const canvas = document.getElementById("game");
