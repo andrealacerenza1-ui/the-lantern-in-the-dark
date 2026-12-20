@@ -16,16 +16,22 @@ export function drawEliasSprite(pixel, rect, palette, walkFrame = 0) {
   const m="#76513a", q="#a07850", p="#17151e", s="#100f15";
   const f=(x,y,a,h,col)=>{pixel.fillStyle=col;pixel.fillRect(x,y,a,h);};
 
-  // Front: the shade is a tapered lampshade, narrow at the top and wider
-  // toward its lower rim. Avoid a rectangular / square head silhouette.
-  f(10,0,4,1,d); f(9,1,6,1,d); f(8,2,8,1,d);
-  f(7,3,10,1,d); f(6,4,12,7,d);
-  f(5,11,14,1,d); f(6,12,12,1,d); f(7,13,10,1,d);
-  f(10,1,4,1,g); f(9,2,6,1,c); f(8,3,8,1,g);
-  f(7,4,10,3,w); f(7,7,10,3,c); f(7,10,10,1,w);
-  f(6,11,12,1,g); f(7,12,10,1,r); f(8,13,8,1,g);
-  f(8,5,1,1,g); f(16,5,1,1,g);
-  f(8,9,1,1,g); f(16,9,1,1,g);
+  // Front: a continuously widening pixel-art lampshade.
+  // It starts narrow at the crown and opens little by little all the way down.
+  f(10,0,4,1,d);
+  f(9,1,6,1,d); f(9,2,6,1,d);
+  f(8,3,8,1,d); f(8,4,8,1,d);
+  f(7,5,10,1,d); f(7,6,10,1,d);
+  f(6,7,12,1,d); f(6,8,12,1,d);
+  f(5,9,14,1,d); f(5,10,14,1,d);
+  f(4,11,16,1,d); f(5,12,14,1,d); f(6,13,12,1,d);
+  f(10,1,4,1,g); f(10,2,4,1,c);
+  f(9,3,6,1,g); f(9,4,6,1,w);
+  f(8,5,8,2,w); f(7,7,10,2,c);
+  f(6,9,12,1,w); f(6,10,12,1,c);
+  f(5,11,14,1,g); f(6,12,12,1,r); f(7,13,10,1,g);
+  f(8,6,1,1,g); f(15,6,1,1,g);
+  f(7,9,1,1,g); f(16,9,1,1,g);
   // Chain hangs from the right edge, not beyond the silhouette excessively.
   f(19,10,1,3,d); f(19,13,1,2,g); f(18,15,2,1,d);
   // Socket and stem.
