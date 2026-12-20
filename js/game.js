@@ -559,10 +559,13 @@ function drawRoomArrivalMoment(roomIndex,age){
 }
 
 function drawCinematicCharacter(id,x,y,moving,facing="down"){
- const frame=moving?Math.floor(worldTime*10)%2:Math.floor(worldTime*1.8+x*.01)%2,baseSprite=makePixelCharacter(id,frame),sprite=getDirectionalSprite(id,frame,baseSprite,facing),height=id==="hero"?116:136,width=height*(sprite.width/sprite.height),bob=moving?0:Math.round(Math.sin(worldTime*2.2+x*.02)*1.5),drawX=Math.round(x-width/2),drawY=Math.round(y-height+bob);
- ctx.fillStyle="rgba(0,0,0,.35)";ctx.beginPath();ctx.ellipse(x,y-2,width*.24,5,0,0,Math.PI*2);ctx.fill();
+ const phase=worldTime+x*.003,motion=characterMotion(id,phase,moving,x);
+ const frame=moving?Math.floor(worldTime*(id==="actor"?12:id==="elias"?7:10))%2:Math.floor(worldTime*1.8+x*.01)%2;
+ const baseSprite=makePixelCharacter(id,frame),sprite=getDirectionalSprite(id,frame,baseSprite,facing);
+ const height=id==="hero"?116:136,width=height*(sprite.width/sprite.height);
+ const drawX=Math.round(x+motion.x-width/2),drawY=Math.round(y-height+motion.y);
+ ctx.fillStyle="rgba(0,0,0,.35)";ctx.beginPath();ctx.ellipse(x+motion.x,y-2,width*.24,5,0,0,Math.PI*2);ctx.fill();
  ctx.save();ctx.imageSmoothingEnabled=false;
- // Use the same front, profile and rear sprites as ordinary exploration.
  ctx.drawImage(sprite,drawX,drawY,Math.round(width),Math.round(height));
  ctx.restore();
 }
@@ -1119,16 +1122,29 @@ function drawCharacterSignature(id,x,y,width,height,phase,moving,isPlayer){
   }
   ctx.restore();
 }
+function characterMotion(id, phase, moving, x = 0) {
+  // Each character has a recognisable motion language rather than sharing one bob.
+  const wave = Math.sin(phase), fast = Math.sin(phase * 2.1);
+  if (id === "hero") return { x: moving ? wave * 1.2 : wave * .45, y: moving ? -Math.abs(fast) * 2.4 : wave * 1.1 };
+  if (id === "mira") return { x: wave * 2.8, y: Math.sin(phase * 2.7 + .6) * 1.8 };
+  if (id === "elias") return { x: Math.sin(phase * .8) * 1.1, y: Math.sin(phase * 1.6) * .7 };
+  if (id === "archivist") return { x: Math.sin(phase * .55 + x * .01) * 1.7, y: Math.sin(phase * 1.1) * 3.1 };
+  if (id === "actor") return { x: Math.sin(phase * 1.45) * 3.6, y: Math.sin(phase * 3.1) * 1.5 };
+  if (id === "clockkeeper") return { x: Math.sin(phase * .7) * .45, y: Math.pow(Math.max(0, Math.sin(phase * 2.4)), 12) * 2.5 };
+  if (id === "whisper") return { x: Math.sin(phase * 1.8) * 3.5, y: Math.sin(phase * 2.4) * 5.2 };
+  if (id === "murmur") return { x: Math.sin(phase * .9 + 1) * 2.2, y: Math.sin(phase * 1.7) * 4.2 };
+  if (id === "echo") return { x: Math.cos(phase * 1.2) * 2.8, y: Math.sin(phase * 1.5 + 1) * 4.5 };
+  if (id === "choir") return { x: Math.sin(phase * .65) * 1.2, y: Math.sin(phase * 2.2) * 1.7 };
+  if (id === "shadow") return { x: Math.sin(phase * .72) * 4.8, y: Math.sin(phase * 1.05) * 3.4 };
+  if (id === "mask") return { x: Math.sin(phase * 1.35) * 2.4, y: Math.sin(phase * 1.9) * 3.2 };
+  return { x: 0, y: 0 };
+}
 function drawCharacter(id, x, y, isPlayer = false) {
-  // Different idle rhythms and silhouettes keep every character recognisable in motion.
   const moving = isPlayer && held("arrowleft", "arrowright", "arrowup", "arrowdown", "a", "d", "w", "s");
+  const phase = worldTime + x * .003;
+  const motion = characterMotion(id, phase, moving, x);
   const frame = moving ? (Math.floor(worldTime * 10) % 2) : (Math.floor(worldTime * 1.8 + x * 0.01) % 2);
-  const bob = ["whisper", "murmur", "echo", "choir", "shadow"].includes(id)
-    ? Math.round(Math.sin(worldTime * (id==="whisper"?3.1:2.2) + x * 0.02) * (id==="whisper"?5:3))
-    : (isPlayer || ["mira", "actor", "elias", "archivist", "clockkeeper"].includes(id))
-      ? Math.round(Math.sin(worldTime * (id==="actor"?3.1:2.4) + x * 0.015) * (id==="actor"?2:1)) : 0;
-  // NPCs turn toward the heroine when she approaches, just like dialogue-ready
-  // characters in Undertale/Deltarune. The protagonist follows the last movement direction.
+  // NPCs turn toward the heroine when she approaches; the heroine follows her last direction.
   let facing = playerFacing;
   if (!isPlayer) {
     const towardPlayerX = player.x - x;
@@ -1139,16 +1155,15 @@ function drawCharacter(id, x, y, isPlayer = false) {
   }
   const baseSprite = makePixelCharacter(id, frame);
   const sprite = getDirectionalSprite(id, frame, baseSprite, facing);
-  // Mira is a child too, so her world sprite matches the protagonist's height.
   const height = (isPlayer || id === "mira") ? 116 : 136;
   const width = height * (sprite.width / sprite.height);
+  const drawX = Math.round(x + motion.x - width / 2);
+  const drawY = Math.round(y - height + motion.y);
   ctx.fillStyle = "rgba(0,0,0,.32)";
-  ctx.fillRect(Math.round(x - width * .23), Math.round(y - 3), Math.round(width * .46), 3);
+  ctx.fillRect(Math.round(x + motion.x - width * .23), Math.round(y - 3), Math.round(width * .46), 3);
   ctx.imageSmoothingEnabled = false;
-  const drawX = Math.round(x - width / 2);
-  const drawY = Math.round(y - height + bob);
   ctx.drawImage(sprite, drawX, drawY, Math.round(width), Math.round(height));
-  drawCharacterSignature(id,x,y+bob,width,height,worldTime+(x*.003),moving,isPlayer);
+  drawCharacterSignature(id,x + motion.x,y + motion.y,width,height,phase,moving,isPlayer);
   if (isPlayer && flags.lantern) {
     const glow = .12 + .07 * (.5 + .5 * Math.sin(worldTime * 5));
     ctx.fillStyle = `rgba(255,211,125,${glow})`;
