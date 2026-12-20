@@ -509,23 +509,24 @@ export function getDirectionalSprite(id, walkFrame, sourceSprite, facing) {
       p(9,20,2,6,m); p(13,20,2,6,m); p(11,20,2,7,q);
       p(6,20,2,7,d); p(16,20,2,7,d);
     }else{
-      // True profile: compress the shade to a slim 10-12px silhouette.
-      // Its vertical height is retained; it must not look wide from the side.
-      p(10,0,5,1,d); p(9,1,7,1,r);
-      p(8,2,9,1,d); p(7,3,10,1,d);
-      p(7,4,10,9,d); p(8,13,9,1,d);
-      p(10,1,5,1,g); p(9,2,7,1,c);
-      p(8,3,9,1,g); p(8,4,9,3,w);
-      p(8,7,9,3,c); p(8,10,9,2,w);
-      p(8,12,9,1,g); p(9,13,7,1,r);
-      p(8,11,1,3,d); p(8,14,1,2,g); p(8,16,2,1,d);
-      // Small socket beneath the shade, not a long neck.
+      // Extreme slim profile: tall lampshade, only 7-8 pixels wide.
+      // Keep the shade visibly taller than its width; no square/boxy side head.
+      p(10,0,4,1,d); p(9,1,6,1,r);
+      p(9,2,7,1,d); p(8,3,8,1,d);
+      p(8,4,8,8,d); p(9,12,7,1,d);
+      p(10,1,4,1,g); p(9,2,6,1,c);
+      p(9,3,7,1,g); p(9,4,7,3,w);
+      p(9,7,7,3,c); p(9,10,7,2,w);
+      p(9,12,7,1,g); p(10,13,5,1,r);
+      // Pull-chain sits on the far edge and does not widen the lamp itself.
+      p(16,8,1,4,d); p(16,12,1,2,g); p(15,14,2,1,d);
+      // Tiny dark socket and an exceptionally narrow, tall body.
       p(10,14,5,1,g); p(11,15,3,2,d); p(10,17,5,1,d);
-      // Very thin side-on coat, narrow sleeves and close-fitting trousers.
-      p(10,18,7,1,d); p(9,19,8,9,d); p(10,19,6,8,b);
-      p(11,20,4,6,m); p(13,20,2,7,q);
-      p(8,20,2,7,d); p(16,20,2,7,d);
-      p(9,27,7,2,d);
+      // Side-on coat is a narrow column; arms stay close to the torso.
+      p(10,18,6,1,d); p(10,19,6,8,d); p(11,19,4,8,b);
+      p(12,20,2,6,m); p(13,20,1,7,q);
+      p(9,20,1,6,d); p(16,20,1,6,d);
+      p(10,27,6,2,d);
     }
     const st=step;
     p(9,28,2,5,p); p(13,28,2,5,p);
