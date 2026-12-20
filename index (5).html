@@ -217,6 +217,7 @@ let soundEffectsEnabled = true;
 let dialogueSoundCursor = 0;
 let musicStep = 0;
 let audioUnlocked = false;
+let audioUnlockJustOccurred = false;
 let narratorEnabled = true;
 let narrationSceneIndex = -1;
 let worldTime = 0;
@@ -3481,7 +3482,7 @@ function update(dt) {
       state = "title";
       stopNarration();
     }
-    if (introAge >= 3 && (introSkipRequested || pressed("z", "enter", " "))) {
+    if (introAge >= 3 && !audioUnlockJustOccurred && (introSkipRequested || pressed("z", "enter", " "))) {
       introSkipRequested=false;
       state="title";
       stopNarration();
@@ -3655,6 +3656,7 @@ function loop(timestamp) {
   const dt = Math.min(0.04, (timestamp - lastTime) / 1000 || 0);
   lastTime = timestamp;
   update(dt);
+  audioUnlockJustOccurred = false;
   render();
   justPressed.clear();
   requestAnimationFrame(loop);
@@ -3663,6 +3665,7 @@ requestAnimationFrame(loop);
 
 /* Unlock audio on the first ordinary interaction: no need to press M. */
 function unlockGameAudio() {
+  if (!audioUnlocked) audioUnlockJustOccurred = true;
   audioUnlocked = true;
   // A fresh user gesture is also the retry path if the browser rejected an earlier play().
   prologueAudioLoadFailed = false;
@@ -3693,7 +3696,8 @@ canvas.addEventListener("pointerdown", event=>{
   const rect=canvas.getBoundingClientRect();
   const x=(event.clientX-rect.left)*W/rect.width;
   const y=(event.clientY-rect.top)*H/rect.height;
-  if(state==="intro"&&introAge>3&&x>560&&y>535){introSkipRequested=true;return;}
+  // The first click only unlocks browser audio; it must never also skip the intro.
+  if(state==="intro"&&audioUnlocked&&introAge>3&&x>560&&y>535){introSkipRequested=true;return;}
   if(state==="cutscene"){if(x>555&&y<48)cutsceneSkipRequested=true;else if(y>=438)cutsceneAdvanceRequested=true;}
 });
 window.addEventListener("pointerdown", unlockGameAudio, {passive:true});
