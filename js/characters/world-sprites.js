@@ -133,18 +133,49 @@ export function makePixelCharacter(id, walkFrame = 0) {
     rect(13,31,2,3,"#25202d"); rect(7,34,5,1,"#17151e"); rect(12,34,5,1,"#17151e");
     rect(18,22,2,4,"#e4c77c"); rect(19,23,1,2,"#fff0b0");
   } else if (id === "shadow") {
-    rect(8,1,8,4,"#20192c"); rect(6,4,12,7,"#30233f"); rect(8,5,8,6,"#090811");
-    rect(9,7,2,2,"#ffe36a"); rect(13,7,2,2,"#ffe36a"); rect(4,11,16,14,"#171321");
-    rect(6,12,12,12,"#30233f"); rect(3,16,3,8,"#211a30"); rect(18,16,3,8,"#211a30");
-    rect(5,24,14,7,"#1a1424"); rect(7,27,10,6,"#0b0912"); rect(5,31,4,3,"#211a30");
-    rect(15,31,4,3,"#211a30"); rect(9,11,2,4,"#49375b"); rect(13,11,2,4,"#49375b");
+    // Floating hooded void, based on the boss portrait: no human face or legs.
+    rect(10,0,4,2,"#20192c"); rect(8,2,8,2,"#30233f");
+    rect(6,4,12,4,"#211a30"); rect(5,7,14,5,"#171321");
+    rect(7,5,10,10,"#090811"); rect(8,6,8,7,"#05040a");
+    // Only two glowing amber eyes in the dark hood.
+    rect(8,8,3,3,"#ffe36a"); rect(13,8,3,3,"#ffe36a");
+    rect(9,8,1,2,"#fff3a8"); rect(14,8,1,2,"#fff3a8");
+    // Ragged cloak shoulders and torn side wisps.
+    rect(3,11,18,7,"#171321"); rect(4,12,16,7,"#30233f");
+    rect(2,14,3,8,"#211a30"); rect(19,13,3,9,"#211a30");
+    rect(3,20,3,5,"#30233f"); rect(18,20,3,6,"#30233f");
+    // Long tapering shadow robe, with uneven floating tatters instead of feet.
+    rect(5,17,14,9,"#171321"); rect(7,18,10,10,"#20192c");
+    rect(8,20,3,7,"#30233f"); rect(14,20,3,7,"#30233f");
+    rect(6,26,4,5,"#171321"); rect(14,26,4,5,"#171321");
+    rect(5,29,3,4,"#211a30"); rect(16,29,3,4,"#211a30");
+    rect(7,31,2,4,"#30233f"); rect(10,30,2,5,"#171321");
+    rect(13,31,2,4,"#30233f"); rect(17,30,2,4,"#171321");
+    rect(8,17,1,5,"#51445f"); rect(15,17,1,5,"#51445f");
   } else if (id === "mask") {
-    rect(5,5,3,10,"#70203e"); rect(16,5,3,10,"#70203e"); rect(3,11,4,11,"#a52b55");
-    rect(17,11,4,11,"#a52b55"); rect(7,3,10,14,"#211b2a"); rect(8,4,8,12,"#eee3d5");
-    rect(9,5,6,10,"#f6eadc"); rect(8,8,3,3,"#191321"); rect(13,8,3,3,"#191321");
-    rect(9,9,1,1,"#08070c"); rect(14,9,1,1,"#08070c"); rect(8,12,2,2,"#a53b52");
-    rect(14,12,2,2,"#a53b52"); rect(10,13,4,1,"#28202b"); rect(4,22,3,7,"#70203e");
-    rect(17,22,3,7,"#70203e"); rect(5,29,4,4,"#a52b55"); rect(15,29,4,4,"#a52b55");
+    // A floating porcelain theatre mask framed by long curled crimson twin locks.
+    // The mask has no human torso or legs.
+    rect(5,3,3,5,"#54203c"); rect(16,3,3,5,"#54203c");
+    rect(3,6,4,5,"#7d2947"); rect(17,6,4,5,"#7d2947");
+    rect(3,11,3,8,"#a63c5c"); rect(18,11,3,8,"#a63c5c");
+    rect(4,18,3,6,"#62213d"); rect(17,18,3,6,"#62213d");
+    rect(5,23,3,5,"#8e2d4d"); rect(16,23,3,5,"#8e2d4d");
+    rect(7,2,10,2,"#211b2a"); rect(6,4,12,15,"#211b2a");
+    rect(7,5,10,13,"#eee3d5"); rect(8,6,8,11,"#f6eadc");
+    // High brow and deep, angled black eye hollows.
+    rect(8,7,4,1,"#d4c7c7"); rect(12,7,4,1,"#d4c7c7");
+    rect(8,8,4,2,"#171321"); rect(12,8,4,2,"#171321");
+    rect(7,9,2,2,"#171321"); rect(15,9,2,2,"#171321");
+    rect(9,9,1,1,"#090811"); rect(14,9,1,1,"#090811");
+    // Blue tear streaks, red cheek paint and a small dark mouth.
+    rect(8,10,1,4,"#586d9b"); rect(15,10,1,4,"#586d9b");
+    rect(7,13,2,2,"#b84e63"); rect(15,13,2,2,"#b84e63");
+    rect(10,14,4,1,"#4b2737"); rect(11,15,2,1,"#a64c5d");
+    rect(9,17,6,1,"#d7c7bc");
+    // Curl highlights and small red-purple coils near the lower ends.
+    rect(4,8,2,3,"#b94b66"); rect(18,8,2,3,"#b94b66");
+    rect(4,24,3,3,"#b94b66"); rect(17,24,3,3,"#b94b66");
+    rect(3,27,4,2,"#7d2947"); rect(17,27,4,2,"#7d2947");
   }
   if (["hero","mira","archivist","actor","clockkeeper","elias","shadow","mask"].includes(id)) {
     pixelSpriteCache[cacheKey] = canvasSprite;
