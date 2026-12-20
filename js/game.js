@@ -1,7 +1,7 @@
 "use strict";
 
 import { rooms, roomCutscenes, puzzleData, bosses, introScenes, musicThemes, bossMusicThemes, roomObjects } from "./data/content.js";
-import { t, getLanguage, setLanguage } from "./i18n.js";
+import { t, getLanguage, setLanguage } from "./i18n.js?v=d730373";
 
 /* =========================================================
    THE LANTERN IN THE DARK
@@ -3352,7 +3352,7 @@ function drawSettings() {
   ctx.fillStyle="rgba(9,12,25,.99)";ctx.fillRect(125,52,550,495);
   ctx.strokeStyle="#c4a36d";ctx.lineWidth=2;ctx.strokeRect(125,52,550,495);
   ctx.strokeStyle="rgba(196,163,109,.28)";ctx.lineWidth=1;ctx.strokeRect(133,60,534,479);
-  ctx.textAlign="center";ctx.fillStyle="#f2dfb7";ctx.font="bold 29px Georgia";ctx.fillText("SETTINGS / IMPOSTAZIONI",400,99);
+  ctx.textAlign="center";ctx.fillStyle="#f2dfb7";ctx.font="bold 29px Georgia";ctx.fillText(getLanguage()==="it"?"IMPOSTAZIONI":"SETTINGS",400,99);
   ctx.fillStyle="#b9a98e";ctx.font="12px monospace";ctx.fillText("PERSONALIZE YOUR JOURNEY",400,123);
 
   const languageSelected=settingsSelection===0;
@@ -3361,7 +3361,7 @@ function drawSettings() {
   ctx.strokeStyle=languageSelected?"#e1bd7d":"rgba(210,178,121,.62)";
   ctx.lineWidth=languageSelected?2:1;ctx.strokeRect(158,145,484,83);
   ctx.textAlign="left";ctx.fillStyle="#ffe4ad";ctx.font="bold 16px monospace";
-  ctx.fillText("LANGUAGE / LINGUA",180,174);
+  ctx.fillText(getLanguage()==="it"?"LINGUA":"LANGUAGE",180,174);
   ctx.textAlign="right";ctx.fillStyle="#fff0cf";ctx.font="bold 18px Georgia";
   ctx.fillText(getLanguage()==="it"?"ITALIANO":"ENGLISH",620,174);
   ctx.textAlign="center";ctx.fillStyle="#d2bd98";ctx.font="11px monospace";
