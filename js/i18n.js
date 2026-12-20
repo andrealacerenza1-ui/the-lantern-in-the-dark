@@ -34,7 +34,7 @@ const IT={
 "Left here by whom?":"Lasciati qui da chi?","Do I know you?":"Ti conosco?","Why are you hiding from each other?":"Perché vi nascondete l'uno dall'altra?",
 "Catch five rising moon-tides. Press Z when the moving pearl enters the gold current.":"Intercetta cinque maree lunari. Premi Z quando la perla in movimento entra nella corrente dorata.",
 "Restore the five records: Ash came before Key; Key before Bell; Bell before Echo; Crown was last.":"Rimetti in ordine i cinque registri: Cenere prima di Chiave; Chiave prima di Campana; Campana prima di Eco; Corona per ultima.",
-"Your journey begins.":"Il tuo viaggio ha inizio.","Memory restored. Welcome back.":"Ricordo ripristinato. Bentornata.","No saved journey yet. Begin a new journey first.":"Non esiste ancora un viaggio salvato. Inizia una nuova partita.","You can only save when the world is calm.":"Puoi salvare solo quando il mondo è tranquillo."
+"Your journey begins.":"Il tuo viaggio ha inizio.","Memory restored. Welcome back.":"Ricordo ripristinato. Bentornata.","No saved journey yet. Begin a new journey first.":"Non esiste ancora un viaggio salvato. Inizia una nuova partita.","You can only save when the world is calm.":"Puoi salvare solo quando il mondo è tranquillo.",
 
 "The others are beyond that door. They have been listening to us argue for a very long time.":"Gli altri sono oltre quella porta. Ci ascoltano discutere da moltissimo tempo.",
 "You found me. I wondered whether you would come as yourself, or as the person you keep pretending to be.":"Mi hai trovato. Mi chiedevo se saresti arrivata come te stessa o come la persona che continui a fingere di essere.",
