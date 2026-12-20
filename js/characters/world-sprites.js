@@ -412,86 +412,104 @@ export function getDirectionalSprite(id, walkFrame, sourceSprite, facing) {
   const directional = document.createElement("canvas");
   directional.width = sourceSprite.width;
   directional.height = sourceSprite.height;
-  const face = directional.getContext("2d");
-  face.imageSmoothingEnabled = false;
-  face.drawImage(sourceSprite, 0, 0);
+  const ctx = directional.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+  const p = (x,y,w,h,c) => { ctx.fillStyle=c; ctx.fillRect(x,y,w,h); };
+  const step = walkFrame ? 1 : 0;
 
-  const style = pixelCharacterStyle[id] || pixelCharacterStyle.hero;
-  if (id === "elias") {
-    // Rotate the lantern silhouette, never invent a face or hair.
-    if (facing === "left" || facing === "right") {
-      if (facing === "left") { face.translate(directional.width, 0); face.scale(-1, 1); }
-      face.drawImage(sourceSprite, 0, 0);
-      face.clearRect(5,5,14,11);
-      face.fillStyle = "#30251f"; face.fillRect(8,5,8,11);
-      face.fillStyle = "#b87936"; face.fillRect(9,6,6,9);
-      face.fillStyle = "#f0b94f"; face.fillRect(10,7,4,7);
-      face.fillStyle = "#e6bd68"; face.fillRect(7,7,2,6); face.fillRect(15,7,2,6);
+  // Purpose-drawn views for the two protagonists. These are not front sprites
+  // with a face painted over them: each direction gets its own silhouette.
+  if (id === "hero") {
+    if (facing === "up") {
+      // Back of the heroine: rounded chestnut bob, violet shoulders and skirt.
+      p(8,1,8,1,"#241b2a"); p(6,2,12,3,"#68402f");
+      p(5,5,14,7,"#68402f"); p(6,8,2,5,"#80513a"); p(16,8,2,5,"#80513a");
+      p(7,12,10,2,"#241b2a");
+      p(8,14,8,2,"#e8c9ad");
+      p(6,16,12,10,"#241b2a"); p(7,17,10,8,"#7946a5");
+      p(8,18,8,1,"#c99be8"); p(7,25,10,1,"#241b2a");
+      p(7,26,10,4,"#282333"); p(8,27,8,2,"#393344");
+      p(9,30,2,3,"#e8c9ad"); p(13,30,2,3,"#e8c9ad");
+      p(7,33+step,5,2,"#30213f"); p(12,33+(1-step),5,2,"#30213f");
+      p(6,35,6,1,"#241b2a"); p(12,35,6,1,"#241b2a");
     } else {
-      face.drawImage(sourceSprite, 0, 0);
-      if (facing === "up") {
-        face.fillStyle = "#30251f"; face.fillRect(7,5,10,10);
-        face.fillStyle = "#9b6b35"; face.fillRect(8,6,8,8);
-        face.fillStyle = "#c18a42"; face.fillRect(10,7,4,6);
-        face.fillStyle = "#e6bd68"; face.fillRect(7,14,10,2);
-      }
+      // Side profile: nose, one eye, a swept fringe and a visible near-side lock.
+      const flip = facing === "left";
+      if (flip) { ctx.translate(24,0); ctx.scale(-1,1); }
+      p(9,1,5,1,"#241b2a"); p(7,2,9,3,"#68402f");
+      p(6,5,10,7,"#241b2a"); p(7,5,8,6,"#e8c9ad");
+      p(7,5,5,3,"#68402f"); p(6,7,3,7,"#68402f");
+      p(14,8,2,2,"#241b2a"); p(15,8,1,1,"#fff1dc");
+      p(15,10,2,1,"#bd827d"); p(13,12,3,2,"#68402f");
+      p(9,13,4,2,"#e8c9ad");
+      p(8,15,9,11,"#241b2a"); p(9,16,7,9,"#7946a5");
+      p(10,17,5,1,"#c99be8");
+      p(5,17,4,7,"#241b2a"); p(6,18,3,5,"#7946a5");
+      p(8,26,9,4,"#282333");
+      p(10,30,3,3,"#e8c9ad"); p(14,30,2,3,"#e8c9ad");
+      p(9,33+step,5,2,"#30213f"); p(13,33+(1-step),5,2,"#30213f");
+      p(8,35,6,1,"#241b2a"); p(13,35,6,1,"#241b2a");
+      // The carried lantern is visible in profile, hanging ahead of her.
+      p(3,21,3,5,"#241b2a"); p(4,22,1,3,"#f3c96e"); p(3,20,3,1,"#c99be8");
     }
     directionalSpriteCache[key] = directional;
     return directional;
   }
-  // Non-human silhouettes keep their original anatomy when turning; never
-  // paint a generic human face or hairstyle over a mask, ghost, moth or shadow.
+
+  if (id === "elias") {
+    if (facing === "up") {
+      // Rear of the lantern: solid dark casing, warm rim, no face or glass eyes.
+      p(9,0,6,1,"#2c211d"); p(7,1,10,2,"#2c211d");
+      p(6,3,12,9,"#2c211d"); p(8,4,8,7,"#9b7041");
+      p(7,5,2,6,"#f3c96e"); p(15,5,2,6,"#f3c96e");
+      p(9,6,6,4,"#76513a"); p(8,11,8,2,"#2c211d");
+      p(9,13,6,2,"#49362e");
+      p(6,15,12,12,"#2c211d"); p(7,16,10,10,"#76513a");
+      p(8,17,8,7,"#8a6345"); p(11,16,2,10,"#49362e");
+      p(4,16,3,8,"#49362e"); p(17,16,3,8,"#49362e");
+      p(8,26,8,4,"#2c211d"); p(9,29,2,4,"#49362e"); p(13,29,2,4,"#49362e");
+      p(7,33+step,5,2,"#28211f"); p(12,33+(1-step),5,2,"#28211f");
+      p(6,35,6,1,"#2c211d"); p(12,35,6,1,"#2c211d");
+    } else {
+      const flip = facing === "left";
+      if (flip) { ctx.translate(24,0); ctx.scale(-1,1); }
+      // Side view: narrow lantern housing with a distinct side frame and handle.
+      p(10,0,4,1,"#2c211d"); p(9,1,6,2,"#2c211d");
+      p(8,3,9,2,"#2c211d"); p(7,5,10,6,"#2c211d");
+      p(9,5,6,6,"#9b7041"); p(10,6,4,4,"#f3c96e");
+      p(8,6,1,4,"#f3c96e"); p(15,6,2,4,"#2c211d");
+      p(9,11,8,2,"#2c211d"); p(10,13,5,2,"#49362e");
+      p(8,15,10,12,"#2c211d"); p(9,16,8,10,"#76513a");
+      p(10,17,2,8,"#8a6345"); p(14,17,2,8,"#60432f");
+      p(12,16,2,10,"#f3c96e");
+      p(6,16,3,8,"#2c211d"); p(7,17,2,6,"#49362e");
+      p(17,17,2,7,"#2c211d"); p(18,23,2,2,"#c18a42");
+      p(9,26,8,4,"#2c211d"); p(10,29,2,4,"#49362e"); p(14,29,2,4,"#49362e");
+      p(8,33+step,5,2,"#28211f"); p(13,33+(1-step),5,2,"#28211f");
+      p(7,35,6,1,"#2c211d"); p(13,35,6,1,"#2c211d");
+    }
+    directionalSpriteCache[key] = directional;
+    return directional;
+  }
+
+  // Existing direction handling remains in place for the supporting cast.
+  ctx.drawImage(sourceSprite,0,0);
+  const style = pixelCharacterStyle[id] || pixelCharacterStyle.hero;
   if (["shadow","mask","choir","murmur","whisper","echo"].includes(id)) {
     if (facing === "left") {
-      face.clearRect(0,0,directional.width,directional.height);
-      face.translate(directional.width,0);
-      face.scale(-1,1);
-      face.drawImage(sourceSprite,0,0);
+      ctx.clearRect(0,0,24,36); ctx.translate(24,0); ctx.scale(-1,1); ctx.drawImage(sourceSprite,0,0);
     }
     directionalSpriteCache[key] = directional;
     return directional;
   }
   if (facing === "up") {
-    // Hide the face completely and reveal the back of the hairstyle.
-    face.fillStyle = style.hair;
-    face.fillRect(6, 5, 12, 8);
-    face.fillRect(8, 3, 8, 3);
-    face.fillRect(5, 8, 3, 5);
-    face.fillRect(16, 8, 3, 5);
-    face.fillStyle = style.outline;
-    face.fillRect(7, 12, 10, 2);
-    if (id === "hero") {
-      face.fillStyle = "#392331";
-      face.fillRect(6, 5, 12, 8);
-      face.fillStyle = "#4a2b36";
-      face.fillRect(8, 3, 8, 3);
-      face.fillStyle = "#70452f";
-      face.fillRect(7, 7, 2, 5);
-      face.fillRect(15, 7, 2, 5);
-      face.fillStyle = "#211827";
-      face.fillRect(7, 12, 10, 2);
-    }
+    ctx.fillStyle=style.hair; ctx.fillRect(6,5,12,8); ctx.fillRect(8,3,8,3);
+    ctx.fillStyle=style.outline; ctx.fillRect(7,12,10,2);
   } else {
-    // A profile keeps the sprite upright while showing only the eye on the
-    // side it is looking toward. The hair masks the far side of the face.
-    face.fillStyle = style.hair;
-    if (facing === "right") {
-      face.fillRect(7, 6, 4, 7);
-      face.fillStyle = style.skin;
-      face.fillRect(11, 7, 5, 5);
-      face.fillStyle = style.outline;
-      face.fillRect(14, 9, 2, 2);
-      face.fillRect(11, 12, 4, 1);
-    } else {
-      face.fillRect(13, 6, 4, 7);
-      face.fillStyle = style.skin;
-      face.fillRect(8, 7, 5, 5);
-      face.fillStyle = style.outline;
-      face.fillRect(9, 9, 2, 2);
-      face.fillRect(9, 12, 4, 1);
-    }
+    ctx.fillStyle=style.hair;
+    if (facing === "right") { ctx.fillRect(7,6,4,7); ctx.fillStyle=style.skin; ctx.fillRect(11,7,5,5); }
+    else { ctx.fillRect(13,6,4,7); ctx.fillStyle=style.skin; ctx.fillRect(8,7,5,5); }
   }
-
   directionalSpriteCache[key] = directional;
   return directional;
 }
