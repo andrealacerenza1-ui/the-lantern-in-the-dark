@@ -81,8 +81,12 @@ try {
             }
 
             $length = $body.Length
-            $headerText = "HTTP/1.1 $status`r`nContent-Type: $contentType`r`nContent-Length: $length`r
-Cache-Control: no-cache`r`nConnection: close`r`n"
+            $crlf = [string][char]13 + [string][char]10
+            $headerText = "HTTP/1.1 $status" + $crlf +
+                "Content-Type: $contentType" + $crlf +
+                "Content-Length: $length" + $crlf +
+                "Cache-Control: no-cache" + $crlf +
+                "Connection: close" + $crlf + $crlf
             $headerBytes = [System.Text.Encoding]::ASCII.GetBytes($headerText)
             $stream.Write($headerBytes, 0, $headerBytes.Length)
             if ($method -ne "HEAD" -and $body.Length -gt 0) {
