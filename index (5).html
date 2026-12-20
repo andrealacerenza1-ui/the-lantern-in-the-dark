@@ -314,7 +314,9 @@ function audioReady() {
 function tone(frequency, duration = 0.12, type = "sine", volume = 0.035, channel = "effects") {
   if (!audioReady()) return;
   const channelVolume = channel === "music" ? musicVolume : effectsVolume;
-  volume *= channelVolume / 100;
+  // Keep the synthesized soundtrack and UI feedback comfortably audible
+  // on ordinary laptop speakers without approaching clipping.
+  volume = Math.min(0.12, volume * channelVolume / 100 * 2.6);
   if (volume <= 0) return;
   try {
     const oscillator = audioCtx.createOscillator();
@@ -506,7 +508,16 @@ function startMusic() {
     if(active.key!==musicSceneKey){musicSceneKey=active.key;musicStep=0;musicNextAt=0;}
     const now=audioCtx.currentTime;
     if(now>=musicNextAt){
-      playMusicBeat(active.theme,musicStep++);
+      if(active.key==="prologue"){
+        // The uploaded MP4 is the preferred soundtrack. If it has not loaded,
+        // cannot decode, or play() is blocked, never leave the prologue silent:
+        // use the built-in orchestral arrangement as an immediate fallback.
+        const videoIsPlaying=!prologueVideoAudio.paused && prologueVideoAudio.readyState>=2 && !prologueVideoAudio.error;
+        if(state==="intro" && !videoIsPlaying) playOrchestralPrologue(musicStep);
+      } else {
+        playMusicBeat(active.theme,musicStep);
+      }
+      musicStep++;
       musicNextAt=now+active.theme.beat/1000;
     }
   },50);
