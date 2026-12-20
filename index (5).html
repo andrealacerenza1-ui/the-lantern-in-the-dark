@@ -343,7 +343,7 @@ function currentMusicTheme() {
 }
 function orchestralNote(frequency,duration,instrument,volume) {
   if(!audioReady()||musicVolume<=0)return;
-  const now=audioCtx.currentTime, level=volume*musicVolume/100;
+  const now=audioCtx.currentTime, level=volume*musicVolume/100*narratorVolume/100;
   try {
     const out=audioCtx.createGain();out.gain.setValueAtTime(1,now);out.connect(audioCtx.destination);
     if(instrument==="piano"){
@@ -3337,7 +3337,7 @@ function drawSettings() {
   const rows=[
     {label:"MUSIC VOLUME",value:musicVolume,detail:"Background music and melodies"},
     {label:"SOUND EFFECTS",value:effectsVolume,detail:"Dialog blips, footsteps and effects"},
-    {label:"NARRATOR VOICE",value:narratorVolume,detail:"The voice that tells the opening story"}
+    {label:"ORCHESTRAL DETAIL",value:narratorVolume,detail:"Balance of violin, piano and flute"}
   ];
   rows.forEach((row,i)=>{
     const y=220+i*88,selected=settingsSelection===i;
@@ -3404,8 +3404,6 @@ function unlockGameAudio() {
       }).catch(() => {});
     }
   }
-  // If the gesture happens during the loading screen, update() starts
-  // the narrator automatically as soon as the cinematic intro begins.
 
 }
 window.addEventListener("pointerdown", unlockGameAudio, {passive:true});
