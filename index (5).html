@@ -129,14 +129,14 @@ function changeAudioVolume(index, delta) {
   saveAudioSettings();
 }
 let audioCtx = null;
-const prologueVideoAudio = document.createElement("video");
+const prologueVideoAudio = document.createElement("audio");
 prologueVideoAudio.src = "https://raw.githubusercontent.com/andrealacerenza1-ui/the-lantern-in-the-dark/fix/pixel-sprites-size-and-10-boss-attacks/risorsa/2026-12-19%2019-32-12.mp4";
 prologueVideoAudio.preload = "auto";
 prologueVideoAudio.loop = false;
-prologueVideoAudio.playsInline = true;
+// This audio element reads the soundtrack directly from the user's uploaded MP4.
 prologueVideoAudio.preservesPitch = true;
 prologueVideoAudio.volume = musicVolume / 100;
-prologueVideoAudio.style.display = "none";
+prologueVideoAudio.preload = "auto";
 document.body.appendChild(prologueVideoAudio);
 // Timings measured from the selected Suno recording (68.3 BPM, 4/4).
 // Each new shot begins on the corresponding sung phrase, not at an arbitrary interval.
@@ -520,11 +520,9 @@ function startMusic() {
     const now=audioCtx.currentTime;
     if(now>=musicNextAt){
       if(active.key==="prologue"){
-        // The uploaded MP4 is the preferred soundtrack. If it has not loaded,
-        // cannot decode, or play() is blocked, never leave the prologue silent:
-        // use the built-in orchestral arrangement as an immediate fallback.
-        const videoIsPlaying=!prologueVideoAudio.paused && prologueVideoAudio.readyState>=2 && !prologueVideoAudio.error;
-        if(state==="intro" && !videoIsPlaying) playOrchestralPrologue(musicStep);
+        // The uploaded MP4 soundtrack is the only prologue music source.
+        // No synthesized replacement or extra choir is layered over it.
+        syncPrologueAudio();
       } else {
         playMusicBeat(active.theme,musicStep);
       }
