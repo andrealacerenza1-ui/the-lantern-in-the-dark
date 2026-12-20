@@ -147,13 +147,14 @@ prologueVideoAudio.style.cssText = "position:fixed;left:-10000px;top:0;width:1px
 document.body.appendChild(prologueVideoAudio);
 let prologueAudioLoadFailed = false;
 prologueVideoAudio.addEventListener("canplay", () => { prologueAudioLoadFailed = false; preparePrologueAudio(); syncPrologueAudio(); });
+prologueVideoAudio.addEventListener("canplaythrough", () => { prologueAudioLoadFailed = false; syncPrologueAudio(); });
 prologueVideoAudio.addEventListener("playing", () => { prologueAudioLoadFailed = false; });
 prologueVideoAudio.addEventListener("error", () => { prologueAudioLoadFailed = true; });
 try { prologueVideoAudio.load(); } catch (error) {}
 // Timings measured from the selected Suno recording (68.3 BPM, 4/4).
 // Each new shot begins on the corresponding sung phrase, not at an arbitrary interval.
 const PROLOGUE_LYRIC_MARKERS = [0,17.729,24.026,30.82,37.03,43.776,51.028,63.649,71.731];
-const PROLOGUE_TRACK_DURATION = 95.216;
+const PROLOGUE_TRACK_DURATION = 95.164;
 function getPrologueTotalDuration() {
   const duration = prologueVideoAudio.duration;
   return Number.isFinite(duration) && duration > 0 ? duration : PROLOGUE_TRACK_DURATION;
@@ -177,12 +178,11 @@ function syncPrologueAudio() {
     return;
   }
   preparePrologueAudio();
-  // If the first click happens during loading, start the MP3 silently in that
-  // same user gesture. This grants the browser playback permission before intro.
+  // Prime playback in the first user gesture, even while the MP3 is buffering.
   if (state === "loading") {
     prologueVideoAudio.muted = true;
     prologueVideoAudio.volume = 0;
-    if (!prologueVideoAudio.error && prologueVideoAudio.paused) {
+    if (!prologueVideoAudio.error && prologueVideoAudio.paused && !prologueAudioLoadFailed) {
       const primingPlayback = prologueVideoAudio.play();
       if (primingPlayback && primingPlayback.catch) primingPlayback.catch(() => { prologueAudioLoadFailed = true; });
     }
@@ -193,8 +193,6 @@ function syncPrologueAudio() {
     prologueVideoAudio.muted = false;
     return;
   }
-  // Wait until the browser has buffered playable audio; retry on the canplay event.
-  if (prologueVideoAudio.readyState < 2 || prologueVideoAudio.error) return;
   prologueVideoAudio.muted = false;
   prologueVideoAudio.volume = musicVolume / 100;
   const duration = prologueVideoAudio.duration;
@@ -203,10 +201,12 @@ function syncPrologueAudio() {
     if (!prologueVideoAudio.paused) prologueVideoAudio.pause();
     return;
   }
-  if (prologueVideoAudio.readyState >= 1 && Math.abs(prologueVideoAudio.currentTime - target) > 0.18) {
+  // Do not wait for readyState >= 2 before calling play(): on a slow connection
+  // that would defer play() until canplay, outside the user's browser gesture.
+  if (prologueVideoAudio.readyState >= 1 && Math.abs(prologueVideoAudio.currentTime - target) > 0.22) {
     try { prologueVideoAudio.currentTime = Math.max(0, target); } catch (error) {}
   }
-  if (prologueVideoAudio.paused) {
+  if (prologueVideoAudio.paused && !prologueVideoAudio.error && !prologueAudioLoadFailed) {
     const playback = prologueVideoAudio.play();
     if (playback && playback.catch) playback.catch(() => { prologueAudioLoadFailed = true; });
   }
@@ -3456,7 +3456,13 @@ function update(dt) {
       syncPrologueAudio();
     }
   } else if (state === "intro") {
-    introAge += dt;
+    // Once the MP3 is actually playing, its media clock is the master clock.
+    // This keeps every shot aligned even if requestAnimationFrame is throttled.
+    if (!prologueVideoAudio.paused && prologueVideoAudio.readyState >= 2 && Number.isFinite(prologueVideoAudio.currentTime)) {
+      introAge = prologueVideoAudio.currentTime;
+    } else {
+      introAge += dt;
+    }
     syncPrologueAudio();
     if (pressed("m")) toggleMusic();
     // Scene cuts and fades follow the real vocal phrase timestamps.
@@ -3470,7 +3476,12 @@ function update(dt) {
     const fadeStart = Math.max(sceneStart,sceneEnd-0.85);
     introSceneExitElapsed = introAge >= fadeStart ? Math.min(0.85,introAge-fadeStart) : -1;
     if (introAge >= getPrologueTotalDuration()) state = "title";
-    if (introAge >= 3 && (introSkipRequested || pressed("z", "enter", " "))) { introSkipRequested=false;state="title";musicSceneKey="";musicNextAt=0; }
+    if (introAge >= 3 && (introSkipRequested || pressed("z", "enter", " "))) {
+      introSkipRequested=false;
+      state="title";
+      if (!prologueVideoAudio.paused) prologueVideoAudio.pause();
+      musicSceneKey="";musicNextAt=0;
+    }
   }
   else if (state === "world") worldUpdate(dt);
   else if (state === "cutscene") {
