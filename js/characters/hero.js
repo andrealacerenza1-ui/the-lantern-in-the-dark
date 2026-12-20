@@ -29,11 +29,14 @@ export function drawHeroSprite(pixel, rect, palette, walkFrame = 0) {
   p(6,17,3,7,dark); p(7,18,2,5,violet);
   p(15,17,3,7,dark); p(15,18,2,5,violet);
   p(8,18,8,1,lilac); p(9,22,6,1,"#68408f");
-  p(6,23,3,2,skin); p(16,23,2,2,skin);
+  p(6,23,3,2,skin);
   p(8,25,8,1,dark); p(7,26,10,4,dark); p(8,26,8,3,skirt);
   p(8,29,3,3,sock); p(13,29,3,3,sock);
   p(8,30,3,1,"#76503f"); p(13,30,3,1,"#76503f");
   p(7,32+(step?1:0),5,3,boot); p(13,32+(step?0:1),5,3,boot);
   p(6,34+(step?1:0),7,1,dark); p(12,34+(step?0:1),7,1,dark);
-  // The right hand grips the lantern handle: one hand on each side, never a third hand.\n  p(17,23,2,2,skin); p(18,22,2,1,dark);\n  p(16,22,3,1,dark); p(17,21,3,1,lilac);\n  p(17,22,3,5,dark); p(18,23,1,3,"#f1cb75"); p(17,27,3,1,dark);
+  // The right hand grips the lantern handle: one hand on each side, never a third hand.
+  p(17,23,2,2,skin); p(18,22,2,1,dark);
+  p(16,22,3,1,dark); p(17,21,3,1,lilac);
+  p(17,22,3,5,dark); p(18,23,1,3,"#f1cb75"); p(17,27,3,1,dark);
 }
