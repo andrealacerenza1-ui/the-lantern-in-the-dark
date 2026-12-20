@@ -6,52 +6,51 @@ export default defineCharacter("hero", {
 }, {
   height:116,
   role:"protagonist",
-  notes:"Chestnut bob with layered fringe, striped violet sweater, black skirt, striped socks and violet boots."
+  notes:"Chestnut bob with layered fringe, violet striped sweater, black skirt, striped socks and violet boots."
 });
 
-// Pixel-by-pixel overworld sprite. The portrait's bob, sweater, skirt and boots
-// are translated into a compact silhouette instead of being assembled from slabs.
 export function drawHeroSprite(pixel, rect, palette, walkFrame = 0) {
+  // 24x36 silhouette: rounded bob, tapered cheeks, shaped sleeves and skirt.
   const rows = [
     "........................",
     ".........HHHHHH.........",
     ".......HHHHHHHHHH.......",
     "......HHHHHHHHHHHH......",
     ".....HHHHHHHHHHHHHH.....",
-    "....HHHHHHHHHHHHHH....",
-    "....HHHHSSSSSSSSHH....",
+    "....HHHHHHHHHHHHHHHH....",
+    "....HHHHSSSSSSSSHHHH....",
     "...HHHSSSSSSSSSSHHH...",
     "...HHHSSSSSSSSSSHHH...",
-    "...HHHSSSSSSSSSSHHH...",
-    "....HHSSSSSSSSHH....",
-    ".....HHHHHHHHHH.....",
-    "......HHHHHHHHHHHH......",
-    ".......HHHHHHHHHH.......",
+    "...HHHHSSSSSSSSHHHH....",
+    "....HHHHSSSSSSHHHH.....",
+    ".....HHHHHHHHHHHH......",
+    "......HHHHHHHHHH.......",
+    ".......HHHHHHHH........",
     "........HHHHHH..........",
     ".........SSSS...........",
-    "......VVVVVVVVVV........",
-    ".....VVVVVVVVVVVV.......",
-    "....VVVVVVVVVVVVVV......",
-    "....VVVvVVVVVVvVVV......",
-    "....VVVVVVVVVVVVVV......",
-    "....VVVVVVVVVVVVVV......",
-    ".....VVVVVVVVVVVV.......",
-    "......VVVVVVVVVV........",
-    "......BBBBBBBBBB........",
-    ".....BBBBBBBBBBBB.......",
-    ".....BBBBBBBBBBBB.......",
-    "......BBBBBBBBBB........",
-    "........SS..SS..........",
-    "........SS..SS..........",
-    "........PP..PP..........",
-    ".......PPPP.PPPP........",
-    "......PPPP..PPPP........",
-    "......PPPP..PPPP........",
-    ".......PPPPPPPP.........",
+    "........VVVVVV...........",
+    ".......VVVVVVVV..........",
+    "......VVVVVVVVVV..........",
+    ".....VVVvVVVVvVVV.........",
+    ".....VVVVVVVVVVVV.........",
+    "......VVVVVVVVVV..........",
+    ".......VVVVVVVV...........",
+    "........VVVVVV.............",
+    ".......BBBBBBBB............",
+    "......BBBBBBBBBB...........",
+    "......BBBBBBBBBB...........",
+    ".......BBBBBBBB............",
+    "........SS..SS..............",
+    "........SS..SS..............",
+    "........PP..PP..............",
+    ".......PPP..PPP.............",
+    "......PPPP..PPPP............",
+    "......PPPP..PPPP............",
+    ".......PPPPPPPP..............",
     "........................"
   ];
   const colors = {
-    H:"#4a2d37", h:"#76503f", S:"#e8c5ae", V:"#7946a5", v:"#c99be8",
+    H:"#4a2d37", S:"#e8c5ae", V:"#7946a5", v:"#c99be8",
     B:"#17151f", P:"#30233f"
   };
   const walk = walkFrame ? 1 : 0;
@@ -59,24 +58,25 @@ export function drawHeroSprite(pixel, rect, palette, walkFrame = 0) {
     [...row].forEach((ch,x) => {
       if (ch === ".") return;
       let yy=y;
-      // Alternate the feet and socks while leaving the body silhouette stable.
       if (y >= 28 && x >= 8 && x <= 15) {
         if ((x < 12 && walk) || (x >= 12 && !walk)) yy += 1;
       }
-      pixel.fillStyle = colors[ch];
+      pixel.fillStyle=colors[ch];
       pixel.fillRect(x,yy,1,1);
     });
   });
-  // Face details and the portrait's signature striped sweater.
   const dot=(x,y,c)=>{pixel.fillStyle=c;pixel.fillRect(x,y,1,1);};
-  [[9,9,"#f0d2bd"],[14,9,"#f0d2bd"],[10,10,"#211827"],[15,10,"#211827"],
-   [12,12,"#b77f80"],[8,19,"#a77ac5"],[9,19,"#d4b0e8"],[15,19,"#a77ac5"],
-   [8,22,"#a77ac5"],[9,22,"#d4b0e8"],[15,22,"#a77ac5"],
+  // Face: eyes, soft cheek pixels and a small mouth; fringe remains visibly layered.
+  [[9,9,"#30202a"],[14,9,"#30202a"],[9,8,"#fff0df"],[14,8,"#fff0df"],
+   [11,11,"#c98e88"],[12,11,"#c98e88"],[8,10,"#d69f96"],[15,10,"#d69f96"],
+   [8,19,"#c99be8"],[9,19,"#e0c2ef"],[14,19,"#e0c2ef"],[15,19,"#c99be8"],
+   [8,22,"#c99be8"],[9,22,"#e0c2ef"],[14,22,"#e0c2ef"],[15,22,"#c99be8"],
    [8,31,"#c99be8"],[9,31,"#c99be8"],[14,31,"#c99be8"],[15,31,"#c99be8"]]
     .forEach(([x,y,c])=>dot(x,y,c));
-  // Layered fringe and tapered side locks frame the face.
-  [[8,7,"#76503f"],[9,8,"#76503f"],[10,7,"#76503f"],[13,7,"#76503f"],
-   [14,8,"#76503f"],[15,7,"#76503f"],[7,10,"#76503f"],[17,10,"#76503f"],
-   [7,11,"#4a2d37"],[17,11,"#4a2d37"],[8,13,"#76503f"],[16,13,"#76503f"]]
+  // Chestnut highlights, side locks and separate fringe tufts.
+  [[8,5,"#76503f"],[9,4,"#76503f"],[10,5,"#76503f"],[12,4,"#76503f"],
+   [14,5,"#76503f"],[15,4,"#76503f"],[7,7,"#76503f"],[16,7,"#76503f"],
+   [7,10,"#76503f"],[16,10,"#76503f"],[7,11,"#4a2d37"],[16,11,"#4a2d37"],
+   [8,13,"#76503f"],[15,13,"#76503f"]]
     .forEach(([x,y,c])=>dot(x,y,c));
 }
