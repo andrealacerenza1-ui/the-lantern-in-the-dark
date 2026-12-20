@@ -1,5 +1,7 @@
 import { pixelCharacterStyle } from "./index.js";
 import { drawFishermanSprite } from "./fisherman.js";
+import { drawHeroSprite } from "./hero.js";
+import { drawEliasSprite } from "./elias.js";
 
 const pixelSpriteCache = Object.create(null);
 
@@ -19,6 +21,12 @@ export function makePixelCharacter(id, walkFrame = 0) {
     pixel.fillRect(x, y, w, h);
   };
   const { outline, hair, skin, coat, trim, pants, shoes } = style;
+
+  if (id === "hero" || id === "elias") {
+    (id === "hero" ? drawHeroSprite : drawEliasSprite)(pixel, rect, style, walkFrame);
+    pixelSpriteCache[cacheKey] = canvasSprite;
+    return canvasSprite;
+  }
 
   if (id === "fisherman") {
     drawFishermanSprite(pixel, rect, style, walkFrame);
