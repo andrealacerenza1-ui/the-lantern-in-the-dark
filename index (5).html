@@ -3658,6 +3658,8 @@ requestAnimationFrame(loop);
 /* Unlock audio on the first ordinary interaction: no need to press M. */
 function unlockGameAudio() {
   audioUnlocked = true;
+  // A fresh user gesture is also the retry path if the browser rejected an earlier play().
+  prologueAudioLoadFailed = false;
   // Start the MP3 directly inside the first user gesture. During loading it
   // runs muted, then is reset and unmuted exactly when the intro begins.
   if (state === "loading") {
