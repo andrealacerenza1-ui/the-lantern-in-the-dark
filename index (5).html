@@ -171,13 +171,32 @@ function preparePrologueAudio() {
   prologueVideoAudio.playbackRate = 1;
 }
 function syncPrologueAudio() {
-  if (state !== "intro" || !musicEnabled || !audioUnlocked || musicVolume <= 0) {
+  if (!musicEnabled || !audioUnlocked || musicVolume <= 0) {
     if (!prologueVideoAudio.paused) prologueVideoAudio.pause();
+    prologueVideoAudio.muted = false;
     return;
   }
   preparePrologueAudio();
+  // If the first click happens during loading, start the MP4 silently in that
+  // same user gesture. This grants the browser playback permission before intro.
+  if (state === "loading") {
+    prologueVideoAudio.muted = true;
+    prologueVideoAudio.volume = 0;
+    if (!prologueVideoAudio.error && prologueVideoAudio.paused) {
+      const primingPlayback = prologueVideoAudio.play();
+      if (primingPlayback && primingPlayback.catch) primingPlayback.catch(() => { prologueAudioLoadFailed = true; });
+    }
+    return;
+  }
+  if (state !== "intro") {
+    if (!prologueVideoAudio.paused) prologueVideoAudio.pause();
+    prologueVideoAudio.muted = false;
+    return;
+  }
   // Wait until the browser has buffered playable audio; retry on the canplay event.
   if (prologueVideoAudio.readyState < 2 || prologueVideoAudio.error) return;
+  prologueVideoAudio.muted = false;
+  prologueVideoAudio.volume = musicVolume / 100;
   const duration = prologueVideoAudio.duration;
   const target = introAge;
   if (Number.isFinite(duration) && target >= duration - 0.08) {
@@ -3429,7 +3448,11 @@ function update(dt) {
     if (loadingAge >= 3.4 && (soundtrackReady || loadingTimedOut)) {
       state = "intro"; introAge = 0; introSceneIndex = 0; introSceneElapsed = 0;
       introSceneExitElapsed = -1; introNarrationDone = true; narrationSceneIndex = -1; loadingAge = 3.4;
-      try { prologueVideoAudio.pause(); prologueVideoAudio.currentTime = 0; } catch (error) {}
+      try {
+        prologueVideoAudio.currentTime = 0;
+        prologueVideoAudio.volume = musicVolume / 100;
+        prologueVideoAudio.muted = false;
+      } catch (error) {}
       syncPrologueAudio();
     }
   } else if (state === "intro") {
@@ -3624,8 +3647,15 @@ requestAnimationFrame(loop);
 /* Unlock audio on the first ordinary interaction: no need to press M. */
 function unlockGameAudio() {
   audioUnlocked = true;
-  // The real recording must not depend on Web Audio being available.
-  prologueVideoAudio.volume = musicVolume / 100;
+  // Start the MP4 directly inside the first user gesture. During loading it
+  // runs muted, then is reset and unmuted exactly when the intro begins.
+  if (state === "loading") {
+    prologueVideoAudio.muted = true;
+    prologueVideoAudio.volume = 0;
+  } else {
+    prologueVideoAudio.muted = false;
+    prologueVideoAudio.volume = musicVolume / 100;
+  }
   syncPrologueAudio();
   if (!audioReady()) return;
   const context=audioCtx;
