@@ -437,18 +437,18 @@ function playMenuMusic(step) {
   orchestralNote(note,1.12,"violin",.038);
   if(index%2===0){
     const pianoNote=melody[(index+8)%16]/2;
-    orchestralNote(pianoNote,.72,"piano",.012);
+    orchestralNote(pianoNote,.72,"piano",.012*(narratorVolume/100));
   }
   if(index%4===0){
     const root=roots[bar];
     const major=bar===1||bar===2||bar===3;
     const chord=major?[1,1.2599,1.4983]:[1,1.1892,1.4983];
-    chord.forEach((ratio,i)=>orchestralNote(root*ratio,beat*3.85,"strings",i===0?.018:.014));
-    orchestralNote(root/2,beat*3.7,"cello",.012);
-    orchestralNote(root*2,beat*3.2,"piano",.009);
+    chord.forEach((ratio,i)=>orchestralNote(root*ratio,beat*3.85,"strings",(i===0?.018:.014)*(narratorVolume/100)));
+    orchestralNote(root/2,beat*3.7,"cello",.012*(narratorVolume/100));
+    orchestralNote(root*2,beat*3.2,"piano",.009*(narratorVolume/100));
   }
   if(index%4===2){
-    orchestralNote(note*2,.72,"violin",.009);
+    orchestralNote(note*2,.72,"violin",.009*(narratorVolume/100));
   }
 }
 function playMusicBeat(theme, step) {
@@ -467,24 +467,24 @@ function playMusicBeat(theme, step) {
   if(step%4===0){
     const root=notes[(bar*4)%notes.length];
     const quality=theme.harmony==="major"?[1,1.2599,1.4983]:[1,1.1892,1.4983];
-    quality.forEach((ratio,i)=>orchestralNote(root*ratio,beat*3.75,pad,i===0?.013:.009));
-    orchestralNote(root/2,beat*3.6,"bass",.018);
-    orchestralNote(root*1.5,beat*2.7,"strings",.006);
+    quality.forEach((ratio,i)=>orchestralNote(root*ratio,beat*3.75,pad,(i===0?.013:.009)*(narratorVolume/100)));
+    orchestralNote(root/2,beat*3.6,"bass",.018*(narratorVolume/100));
+    orchestralNote(root*1.5,beat*2.7,"strings",.006*(narratorVolume/100));
   }
   // A quiet answering motif gives the melody a second voice.
   if(step%2===1){
     const answer=notes[(step+5)%notes.length]*2;
-    orchestralNote(answer,beat*.68,theme.counter||"bell",isBattle?.006:.0055);
+    orchestralNote(answer,beat*.68,theme.counter||"bell",(isBattle?.006:.0055)*(narratorVolume/100));
   }
   // A soft low pulse adds forward motion without turning exploration into combat music.
   if(step%2===0){
     const low=notes[(step+2)%notes.length]/4;
-    orchestralNote(low,beat*.32,"bass",isBattle?.012:.006);
+    orchestralNote(low,beat*.32,"bass",(isBattle?.012:.006)*(narratorVolume/100));
   }
   // Boss themes gain a tense upper harmony and stronger rhythmic accents.
   if(isBattle&&step%2===0){
-    orchestralNote(note*1.05946,beat*.72,"strings",.009);
-    orchestralNote(note/2,beat*.42,"pluck",.012);
+    orchestralNote(note*1.05946,beat*.72,"strings",.009*(narratorVolume/100));
+    orchestralNote(note/2,beat*.42,"pluck",.012*(narratorVolume/100));
   }
 }
 function startMusic() {
@@ -3281,7 +3281,7 @@ function drawSettings() {
   const rows=[
     {label:"MUSIC VOLUME",value:musicVolume,detail:"Background music and melodies"},
     {label:"SOUND EFFECTS",value:effectsVolume,detail:"Dialog blips, footsteps and effects"},
-    {label:"ORCHESTRAL DETAIL",value:narratorVolume,detail:"Balance of violin, piano and flute"}
+    {label:"ARRANGEMENT LAYERS",value:narratorVolume,detail:"Harmony, bass and answering melodies"}
   ];
   rows.forEach((row,i)=>{
     const y=220+i*88,selected=settingsSelection===i;
