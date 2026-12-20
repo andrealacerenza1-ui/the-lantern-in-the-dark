@@ -506,40 +506,46 @@ export function getDirectionalSprite(id, walkFrame, sourceSprite, facing) {
     const c="#f4e3b0",w="#fff0c8",b="#493329";
     const m="#76513a",q="#a07850",leg="#17151e",shoe="#100f15";
     if(facing==="up"){
-      // Rear shade: 9px wide, just narrower than the 10px shoulders.
+      // Rear shade: 8px, plus its trim, still clearly smaller than the shoulders.
       p(11,0,2,1,d); p(10,1,4,1,d); p(10,2,4,1,d);
       p(9,3,6,1,d); p(9,4,6,1,d);
-      p(8,5,8,1,d); p(8,6,8,1,d);
-      p(7,7,9,1,d); p(7,8,9,1,d);
-      p(8,9,7,1,d);
+      p(8,5,8,1,d); p(8,6,8,1,d); p(8,7,8,1,d); p(8,8,8,1,d);
       p(11,0,2,1,g); p(10,1,4,1,c); p(10,2,4,1,r);
       p(9,3,6,1,g); p(9,4,6,1,c); p(8,5,8,1,g);
-      p(8,6,8,1,w); p(7,7,9,1,c); p(7,8,9,1,g);
-      p(8,9,7,1,r);
-      p(9,10,5,1,g); p(10,11,3,3,d);
+      p(8,6,8,1,w); p(8,7,8,1,c); p(8,8,8,1,r);
+      p(9,9,6,1,g); p(10,10,4,3,d);
       // Narrow back of the coat, fitted waist and thin legs.
       p(8,18,8,1,d); p(7,19,10,9,d); p(8,19,8,8,b);
       p(9,20,2,6,m); p(13,20,2,6,m); p(11,20,2,7,q);
       p(6,20,2,7,d); p(16,20,2,7,d);
     }else{
-      // Side shade stays slimmer than the 5px-wide side of the torso.
-      p(11,0,2,1,d); p(10,1,3,1,d); p(10,2,4,1,d);
-      p(10,3,4,1,d); p(10,4,4,4,d);
-      p(10,8,4,1,d); p(10,9,4,1,d); p(10,10,4,1,d);
-      p(11,1,2,1,g); p(10,2,4,1,c); p(10,3,4,1,g);
-      p(10,4,4,2,w); p(10,6,4,2,c);
-      p(10,8,4,1,w); p(10,9,4,1,g); p(10,10,4,1,r);
-      // Tiny chain close to the back edge of the shade.
-      p(14,7,1,2,d); p(14,9,1,2,g);
+      // Side-on: 3px shade plus a 1px chain, against a 5px torso.
+      p(11,0,2,1,d); p(10,1,3,1,d); p(10,2,3,1,d);
+      p(10,3,3,1,d); p(10,4,3,1,d); p(10,5,3,1,d);
+      p(10,6,3,1,d); p(10,7,3,1,d); p(10,8,3,1,d);
+      p(11,1,2,1,g); p(10,2,3,1,c); p(10,3,3,1,g);
+      p(10,4,3,2,w); p(10,6,3,2,c);
+      p(10,8,3,1,g);
+      p(13,6,1,2,d); p(13,8,1,2,g);
       // Compact socket and slim side-on body.
-      p(10,11,4,1,g); p(11,12,2,2,d);
-      p(10,14,5,1,d); p(10,15,5,1,d);
-      p(10,16,5,1,d); p(10,17,5,1,d);
-      p(11,18,3,8,b); p(10,18,5,8,d);
-      p(12,19,2,6,m); p(13,19,1,6,q);
-      p(9,19,1,6,d); p(15,19,1,6,d);
-      p(10,26,5,2,d);
+      p(10,9,3,1,g); p(10,10,4,1,d); p(10,11,4,1,d);
+      p(10,12,5,1,d); p(10,13,5,1,d); p(10,14,5,1,d);
+      p(10,15,5,1,d); p(11,16,3,9,b); p(10,16,5,9,d);
+      p(12,17,2,6,m); p(13,17,1,6,q);
+      p(9,17,1,6,d); p(15,17,1,6,d);
+      p(10,25,5,2,d);
     }
+    const st=step;
+    p(9,28,2,5,leg); p(13,28,2,5,leg);
+    p(9,32+st,2,1,leg); p(13,32+(1-st),2,1,leg);
+    p(7,33+st,5,2,shoe); p(12,33+(1-st),5,2,shoe);
+    p(7,33+st,4,1,d); p(13,33+(1-st),4,1,d);
+    if(facing==="up"){p(11,22,2,1,g);p(11,25,2,1,g);}
+    else {p(13,22,1,1,g);p(13,25,1,1,g);}
+    directionalSpriteCache[key]=directional;
+    return directional;
+  }
+
     const st=step;
     p(9,28,2,5,leg); p(13,28,2,5,leg);
     p(9,32+st,2,1,leg); p(13,32+(1-st),2,1,leg);
