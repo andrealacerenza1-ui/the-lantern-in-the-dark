@@ -130,10 +130,10 @@ function changeAudioVolume(index, delta) {
 }
 let audioCtx = null;
 const prologueVideoAudio = document.createElement("audio");
-prologueVideoAudio.src = "https://raw.githubusercontent.com/andrealacerenza1-ui/the-lantern-in-the-dark/fix/pixel-sprites-size-and-10-boss-attacks/risorsa/2026-12-19%2019-32-12.mp4";
+prologueVideoAudio.src = "https://raw.githubusercontent.com/andrealacerenza1-ui/the-lantern-in-the-dark/fix/pixel-sprites-size-and-10-boss-attacks/risorsa/2026-12-19%2019-32-12.mp3";
 prologueVideoAudio.preload = "auto";
 prologueVideoAudio.loop = false;
-// The audio element reads the soundtrack track directly from the user's uploaded MP4.
+// Play the user's uploaded MP3 directly; no MP4 demuxing is needed.
 prologueVideoAudio.preservesPitch = true;
 prologueVideoAudio.volume = musicVolume / 100;
 prologueVideoAudio.preload = "auto";
@@ -177,7 +177,7 @@ function syncPrologueAudio() {
     return;
   }
   preparePrologueAudio();
-  // If the first click happens during loading, start the MP4 silently in that
+  // If the first click happens during loading, start the MP3 silently in that
   // same user gesture. This grants the browser playback permission before intro.
   if (state === "loading") {
     prologueVideoAudio.muted = true;
@@ -553,7 +553,7 @@ function startMusic() {
     const now=audioCtx.currentTime;
     if(now>=musicNextAt){
       if(active.key==="prologue"){
-        // The uploaded MP4 soundtrack is the only prologue music source.
+        // The uploaded MP3 soundtrack is the only prologue music source.
         // No synthesized replacement or extra choir is layered over it.
         syncPrologueAudio();
       } else {
@@ -3647,7 +3647,7 @@ requestAnimationFrame(loop);
 /* Unlock audio on the first ordinary interaction: no need to press M. */
 function unlockGameAudio() {
   audioUnlocked = true;
-  // Start the MP4 audio track directly inside the first user gesture. During loading it
+  // Start the MP3 directly inside the first user gesture. During loading it
   // runs muted, then is reset and unmuted exactly when the intro begins.
   if (state === "loading") {
     prologueVideoAudio.muted = true;
