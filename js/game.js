@@ -439,7 +439,7 @@ function playMusicBeat(theme, step) {
   // rather than like a sequence of isolated beeps.
   if(step%4===0){
     const root=notes[(bar*4)%notes.length];
-    const quality=(theme.mood==="bright"||theme.mood==="wonder")?[1,1.2599,1.4983]:[1,1.1892,1.4983];
+    const quality=theme.harmony==="major"?[1,1.2599,1.4983]:[1,1.1892,1.4983];
     quality.forEach((ratio,i)=>orchestralNote(root*ratio,beat*3.75,pad,i===0?.013:.009));
     orchestralNote(root/2,beat*3.6,"bass",.018);
     orchestralNote(root*1.5,beat*2.7,"strings",.006);
