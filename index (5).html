@@ -129,7 +129,7 @@ function changeAudioVolume(index, delta) {
   saveAudioSettings();
 }
 let audioCtx = null;
-const prologueVideoAudio = document.createElement("audio");
+const prologueVideoAudio = document.createElement("video");
 prologueVideoAudio.src = "https://raw.githubusercontent.com/andrealacerenza1-ui/the-lantern-in-the-dark/fix/pixel-sprites-size-and-10-boss-attacks/risorsa/2026-12-19%2019-32-12.mp4";
 prologueVideoAudio.preload = "auto";
 prologueVideoAudio.loop = false;
@@ -139,9 +139,15 @@ prologueVideoAudio.volume = musicVolume / 100;
 prologueVideoAudio.preload = "auto";
 prologueVideoAudio.setAttribute("playsinline", "");
 prologueVideoAudio.setAttribute("webkit-playsinline", "");
+prologueVideoAudio.playsInline = true;
+prologueVideoAudio.muted = false;
+prologueVideoAudio.controls = false;
+prologueVideoAudio.setAttribute("aria-hidden", "true");
+prologueVideoAudio.style.cssText = "position:fixed;left:-10000px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;";
 document.body.appendChild(prologueVideoAudio);
 let prologueAudioLoadFailed = false;
 prologueVideoAudio.addEventListener("canplay", () => { prologueAudioLoadFailed = false; preparePrologueAudio(); syncPrologueAudio(); });
+prologueVideoAudio.addEventListener("playing", () => { prologueAudioLoadFailed = false; });
 prologueVideoAudio.addEventListener("error", () => { prologueAudioLoadFailed = true; });
 try { prologueVideoAudio.load(); } catch (error) {}
 // Timings measured from the selected Suno recording (68.3 BPM, 4/4).
@@ -183,7 +189,7 @@ function syncPrologueAudio() {
   }
   if (prologueVideoAudio.paused) {
     const playback = prologueVideoAudio.play();
-    if (playback && playback.catch) playback.catch(() => {});
+    if (playback && playback.catch) playback.catch(() => { prologueAudioLoadFailed = true; });
   }
 }
 prologueVideoAudio.addEventListener("loadedmetadata", () => { preparePrologueAudio(); syncPrologueAudio(); });
