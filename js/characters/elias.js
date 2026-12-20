@@ -7,7 +7,7 @@ export default defineCharacter("elias", {
 }, {
   height:148, role:"lamp-guide", head:"flat-top-wide-bottom-table-lamp",
   humanFace:false, humanHair:false,
-  notes:"Flat horizontal crown; shade flares toward the lower sides, with narrow vertical dark lines on the front, short socket/neck and right pull-chain."
+  notes:"Flat horizontal crown; shade flares toward the lower sides, with two narrow vertical gold accents on the front, short socket/neck and right pull-chain."
 });
 
 export function drawEliasSprite(pixel, rect, palette, walkFrame = 0) {
@@ -20,15 +20,15 @@ export function drawEliasSprite(pixel, rect, palette, walkFrame = 0) {
   f(7,0,10,1,d); f(7,0,10,1,g);
   f(7,1,10,1,d); f(7,1,10,1,c);
   f(6,2,12,1,d); f(6,2,12,1,w);
-  f(5,3,14,1,d); f(5,3,14,1,g);
+  f(5,3,14,1,d); f(5,3,14,1,c);
   f(4,4,16,1,d); f(4,4,16,1,w);
   f(4,5,16,1,d); f(4,5,16,1,c);
   f(4,6,16,1,d); f(4,6,16,1,w);
-  f(4,7,16,1,d); f(4,7,16,1,g);
+  f(4,7,16,1,d); f(4,7,16,1,c);
   f(4,8,16,1,g); f(5,8,14,1,r);
 
-  // Two slim dark vertical lines on the front face (not horizontal stripes).
-  f(8,3,1,5,d); f(15,3,1,5,d);
+  // Two slim vertical gold accents on the front; no black lines across the shade.
+  f(8,3,1,5,g); f(15,3,1,5,g);
 
   // Fine pull-chain on the right, attached near the lower rim.
   f(19,6,1,2,d); f(19,8,1,2,g);
