@@ -1167,9 +1167,9 @@ function drawCharacter(id, x, y, isPlayer = false) {
   if (isPlayer && flags.lantern) {
     const glow = .12 + .07 * (.5 + .5 * Math.sin(worldTime * 5));
     ctx.fillStyle = `rgba(255,211,125,${glow})`;
-    ctx.fillRect(Math.round(x + width * .23), Math.round(y - height * .39 + bob), 14, 14);
+    ctx.fillRect(Math.round(x + motion.x + width * .23), Math.round(y - height * .39 + motion.y), 14, 14);
     ctx.fillStyle="rgba(255,232,174,"+(.35+.35*Math.abs(Math.sin(worldTime*9)))+")";
-    ctx.fillRect(Math.round(x+width*.23+5),Math.round(y-height*.39+bob-5-Math.abs(Math.sin(worldTime*9))*3),3,5);
+    ctx.fillRect(Math.round(x+motion.x+width*.23+5),Math.round(y-height*.39+motion.y-5-Math.abs(Math.sin(worldTime*9))*3),3,5);
   }
 }
 function drawObject(object) {
