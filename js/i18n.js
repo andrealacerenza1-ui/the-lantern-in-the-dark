@@ -83,7 +83,6 @@ const IT_EXTRA = {
   "If you meet someone who remembers a detail that seems unimportant, listen anyway. Vespera has lost whole lives because somebody decided a little thing did not matter.": "Se incontri qualcuno che ricorda un dettaglio apparentemente insignificante, ascoltalo comunque. Vespera ha perduto intere vite perché qualcuno ha deciso che una piccola cosa non fosse importante.",
   "And if you find a memory that feels familiar... don't force it. Some doors open more easily when you stop pushing.": "E se trovi un ricordo che ti sembra familiare... non forzarlo. Alcune porte si aprono più facilmente quando smetti di spingere.",
   "Stop! Unless you have learned to walk on water, that patch is deeper than it looks.": "Fermati! A meno che tu non abbia imparato a camminare sull'acqua, quel punto è molto più profondo di quanto sembri.",
-  "...You have a lantern. All right. You may continue being suspicious, ma da una distanza più sicura.": "...Hai una lanterna. D'accordo. Puoi continuare a essere sospettosa, ma da una distanza più sicura.",
   "I'm Mira. I came looking for my brother. He was standing by that railing when the water changed.": "Mi chiamo Mira. Sono venuta a cercare mio fratello. Era accanto a quella ringhiera quando l'acqua è cambiata.",
   "First his reflection stayed behind after he moved. Then it started doing things he hadn't done. It waved at me. He didn't.": "Prima il suo riflesso è rimasto fermo anche dopo che lui si era mosso. Poi ha cominciato a fare cose che lui non faceva. Mi ha salutata con la mano. Lui no.",
   "I know how that sounds. I have rehearsed the story a hundred times, and it still sounds like a lie.": "So come suona. Ho ripetuto questa storia cento volte, e continua a sembrare una bugia.",
@@ -467,6 +466,50 @@ const IT_EXTRA = {
   "Carry the light. Remember us.": "Porta la luce. Ricordati di noi."
 };
 Object.assign(IT, IT_EXTRA);
+
+
+// Additional dialogue branches and room-specific captions.
+Object.assign(IT, {
+  "Elias must give you the lantern first.": "Prima Elias deve consegnarti la lanterna.",
+  "Mira and the Tide Dial are still waiting.": "Mira e il Quadrante delle Maree ti stanno ancora aspettando.",
+  "The Archive has not released its passage.": "L'Archivio non ha ancora aperto il passaggio.",
+  "The theatre is still holding its curtain.": "Il teatro tiene ancora chiuso il sipario.",
+  "The chapel clock has not been restored.": "L'orologio della cappella non è ancora stato riparato.",
+  "The final door will open only after the Mask has been resolved.": "La porta finale si aprirà soltanto dopo aver affrontato la Maschera.",
+  "You return to the Last Corridor.": "Torni all'Ultimo Corridoio.",
+  "Ah. There you are. I was beginning to suspect the station had invented you to keep me company.": "Ah. Eccoti. Cominciavo a sospettare che la stazione ti avesse inventata per farmi compagnia.",
+  "You received Elias's Lantern.": "Hai ricevuto la lanterna di Elias.",
+  "...You have a lantern. All right. You may continue being suspicious, but from a safer distance.": "...Hai una lanterna. D'accordo. Puoi continuare a essere sospettosa, ma da una distanza più sicura.",
+  "Rain crawls upward across the blue glass. The drops gather at the top as if the sky were beneath the floor.": "La pioggia risale lungo il vetro blu. Le gocce si raccolgono in alto, come se il cielo si trovasse sotto il pavimento.",
+  "Did you hear that? The water has stopped arguing.": "Hai sentito? L'acqua ha smesso di discutere.",
+  "I used to think the tide was taking something from us. Maybe it was trying to return it.": "Un tempo pensavo che la marea ci stesse portando via qualcosa. Forse stava cercando di restituircelo.",
+  "Thank you. I know that is a small word for what you did. I don't have a larger one yet.": "Grazie. So che è una parola troppo piccola per ciò che hai fatto. Per ora non ne ho una più grande.",
+  "The records are in order. I confess I dislike admitting that someone else has done a thing correctly.": "I registri sono in ordine. Confesso che non mi piace ammettere che qualcun altro abbia fatto qualcosa nel modo giusto.",
+  "This letter was never sent. The ink is still wet in places.": "Questa lettera non è mai stata spedita. In alcuni punti l'inchiostro è ancora fresco.",
+  "Perhaps the past is not asking to be repaired. Perhaps it is asking to be read.": "Forse il passato non chiede di essere riparato. Forse chiede soltanto di essere letto.",
+  "And... scene!": "E... sipario!",
+  "No applause? Honestly, this audience is impossible to please.": "Niente applausi? Davvero, questo pubblico è impossibile da accontentare.",
+  "You were magnificent. Not polished, perhaps, but magnificently alive. That is rarer.": "Sei stata magnifica. Forse non impeccabile, ma meravigliosamente viva. Ed è una cosa molto più rara.",
+  "The hands agree. I had forgotten what that sounded like.": "Le lancette sono finalmente d'accordo. Avevo dimenticato che suono facesse.",
+  "For one moment, every second belongs to the same present.": "Per un istante, ogni secondo appartiene allo stesso presente.",
+  "Take the broken hand. It is not useless simply because it no longer tells time.": "Prendi la lancetta spezzata. Non è inutile soltanto perché non segna più l'ora.",
+  "I have rehearsed this meeting so often that I no longer know which version of you I was waiting for.": "Ho provato questo incontro così tante volte che non so più quale versione di te stessi aspettando.",
+  "You are not trying to outrun me. That is new.": "Non stai cercando di corrermi più veloce. Questa è una novità.",
+  "I wore this so nobody would recognise the face. Then I forgot which face I meant.": "Indossavo questa maschera perché nessuno riconoscesse il mio volto. Poi ho dimenticato quale volto intendessi.",
+  "We are still too tangled to let go.": "Siamo ancora troppo intrecciati per riuscire a lasciarci andare.",
+  "And this time, nobody is alone.": "E questa volta nessuno è solo.",
+  "A second lantern glimmers beneath the surface. Its reflection waves, though the light above it remains perfectly still.": "Una seconda lanterna brilla sotto la superficie. Il suo riflesso ondeggia, anche se la luce sopra di essa è perfettamente immobile.",
+  "A loose page drifts into your hand. The ink is faded, but the handwriting is unmistakably yours. The date has been scratched away.": "Un foglio svolazza fino alla tua mano. L'inchiostro è sbiadito, ma la calligrafia è inconfondibilmente tua. La data è stata cancellata.",
+  "The empty seat bears your name. The curtain trembles, as if something has just sat down.": "Il posto vuoto porta il tuo nome. La tenda trema, come se qualcuno si fosse appena seduto.",
+  "Back to the Station Corridor": "Torna al corridoio della stazione",
+  "Back to the Flooded Gallery": "Torna alla Galleria Sommersa",
+  "Back to the Archive Corridor": "Torna al corridoio dell'Archivio",
+  "Back to the Theatre Corridor": "Torna al corridoio del Teatro",
+  "Back to the Chapel Corridor": "Torna al corridoio della cappella",
+  "Back to the Last Corridor": "Torna all'Ultimo Corridoio",
+  "THE LAST TRAIN IS APPROACHING": "L'ULTIMO TRENO SI AVVICINA",
+  "CLICCA QUI PER CAMBIARE LINGUA": "CLICCA QUI PER CAMBIARE LINGUA"
+});
 
 const PREFIX=[["ROOM: ","STANZA: "],["LEVEL: ","LIVELLO: "],["EXPERIENCE: ","ESPERIENZA: "],["SOULS SPARED: ","ANIME RISPARMIATE: "],["SOULS DEFEATED: ","ANIME SCONFITTE: "],["MEMORIES: ","RICORDI: "],["TIDES CAUGHT: ","MAREE CATTURATE: "],["HP ","PV "],["MERCY ","MISERICORDIA "],["FIGHT deals ","LOTTA infligge "],["PAGE ","PAGINA "],["Memory recovered: ","Ricordo recuperato: "],["Game saved in ","Partita salvata in "],["LEVEL UP! You reached level ","NUOVO LIVELLO! Hai raggiunto il livello "]];
 export function getLanguage(){try{return localStorage.getItem("lantern_dark_language")==="it"?"it":"en"}catch(e){return "en"}}
