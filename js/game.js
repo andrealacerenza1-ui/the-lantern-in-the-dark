@@ -310,34 +310,64 @@ function currentMusicTheme() {
   return {key:"room:"+room,theme:base};
 }
 function orchestralNote(frequency,duration,instrument,volume) {
-  if(!audioReady()||musicVolume<=0)return;
-  const now=audioCtx.currentTime, level=volume*musicVolume/100*narratorVolume/100;
+  if(!audioReady()||musicVolume<=0||!Number.isFinite(frequency)||frequency<=0)return;
+  const now=audioCtx.currentTime;
+  const level=Math.min(.11,Math.max(0,volume)*musicVolume/100);
+  if(level<=0)return;
+  const end=Math.max(.08,duration);
   try {
-    const out=audioCtx.createGain();out.gain.setValueAtTime(1,now);out.connect(audioCtx.destination);
-    if(instrument==="piano"){
-      [[1,1],[2,.34],[3,.12]].forEach(([ratio,amp])=>{
-        const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
-        osc.type="sine";osc.frequency.value=frequency*ratio;gain.gain.setValueAtTime(level*amp,now);
-        gain.gain.exponentialRampToValueAtTime(.0001,now+Math.max(.18,duration));
-        osc.connect(gain);gain.connect(out);osc.start(now);osc.stop(now+duration+.03);
-      });
-    } else {
+    const master=audioCtx.createGain();
+    master.gain.setValueAtTime(.0001,now);
+    master.connect(audioCtx.destination);
+    const addVoice=(wave,ratio,amp,detune=0,attack=.025,release=.16,filterHz=4200)=>{
       const osc=audioCtx.createOscillator(),filter=audioCtx.createBiquadFilter(),gain=audioCtx.createGain();
-      osc.type=instrument==="violin"?"sawtooth":"sine";osc.frequency.setValueAtTime(frequency,now);
-      filter.type="lowpass";filter.frequency.value=instrument==="violin"?1900:2700;filter.Q.value=.55;
-      if(instrument==="violin"){
-        const vibrato=audioCtx.createOscillator(),vGain=audioCtx.createGain();
-        vibrato.frequency.value=5.1;vGain.gain.value=frequency*.0035;vibrato.connect(vGain);vGain.connect(osc.frequency);vibrato.start(now);vibrato.stop(now+duration+.1);
-        gain.gain.setValueAtTime(.0001,now);gain.gain.linearRampToValueAtTime(level,now+.28);
-        gain.gain.setValueAtTime(level*.82,now+Math.max(.3,duration-.18));
+      osc.type=wave;osc.frequency.setValueAtTime(frequency*ratio,now);osc.detune.value=detune;
+      filter.type="lowpass";filter.frequency.setValueAtTime(filterHz,now);filter.Q.value=.45;
+      const peak=level*amp;
+      gain.gain.setValueAtTime(.0001,now);
+      gain.gain.linearRampToValueAtTime(peak,now+Math.min(attack,end*.45));
+      if(instrument==="bell"){
+        gain.gain.exponentialRampToValueAtTime(Math.max(.0001,peak*.18),now+Math.max(.09,end*.38));
       }else{
-        gain.gain.setValueAtTime(.0001,now);gain.gain.linearRampToValueAtTime(level,now+.09);
-        gain.gain.setValueAtTime(level*.72,now+Math.max(.1,duration-.16));
+        gain.gain.setValueAtTime(peak*.82,now+Math.max(attack+.02,end-release));
       }
-      gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
-      osc.connect(filter);filter.connect(gain);gain.connect(out);osc.start(now);osc.stop(now+duration+.03);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+end);
+      osc.connect(filter);filter.connect(gain);gain.connect(master);
+      osc.start(now);osc.stop(now+end+.025);
+    };
+    if(instrument==="piano"){
+      addVoice("triangle",1,1,0,.004,.22,5200);
+      addVoice("sine",2,.28,0,.003,.3,6200);
+      addVoice("sine",3,.09,0,.003,.34,7000);
+    }else if(instrument==="bell"){
+      addVoice("sine",1,.78,0,.003,.2,8000);
+      addVoice("sine",2.71,.22,0,.003,.2,9000);
+      addVoice("sine",4.08,.07,0,.003,.2,10000);
+    }else if(instrument==="pad"){
+      addVoice("triangle",1,.45,-8,.42,.55,1800);
+      addVoice("triangle",1,.42,8,.48,.58,1900);
+      addVoice("sine",.5,.22,0,.55,.65,1200);
+    }else if(instrument==="strings"||instrument==="violin"){
+      addVoice("sawtooth",1,.34,-5,.24,.28,2100);
+      addVoice("sawtooth",1,.34,5,.3,.3,2300);
+      addVoice("triangle",2,.08,0,.22,.35,3000);
+    }else if(instrument==="flute"){
+      addVoice("sine",1,.82,0,.12,.2,3200);
+      addVoice("triangle",2,.12,0,.16,.22,4200);
+    }else if(instrument==="bass"){
+      addVoice("triangle",1,.78,0,.018,.12,750);
+      addVoice("sine",.5,.25,0,.025,.14,500);
+    }else if(instrument==="pluck"){
+      addVoice("triangle",1,.7,0,.006,.12,3600);
+      addVoice("sine",2,.14,0,.008,.15,4800);
+    }else{
+      addVoice("sine",1,.8,0,.07,.18,3000);
     }
-    out.gain.setValueAtTime(1,now);out.gain.setValueAtTime(.0001,now+duration+.04);
+    const attack=instrument==="pad"?.5:instrument==="strings"||instrument==="violin"?.24:.025;
+    master.gain.setValueAtTime(.0001,now);
+    master.gain.linearRampToValueAtTime(1,now+Math.min(attack,end*.45));
+    master.gain.setValueAtTime(.88,now+Math.max(attack+.02,end-.12));
+    master.gain.exponentialRampToValueAtTime(.0001,now+end+.03);
   } catch(error) {}
 }
 function orchestralChoir(frequency,duration,volume) {
@@ -395,15 +425,40 @@ function playOrchestralPrologue(step) {
   if(beat%2===0)orchestralNote(flute[beat],1.05,"flute",.019);
 }
 function playMusicBeat(theme, step) {
-  if(theme.name==="prologue")return;
-  const note=theme.notes[step%theme.notes.length];
-  const duration=theme.beat/1000*.92;
-  tone(note,duration,theme.wave,theme.wave==="sawtooth"?.006:.009,"music");
+  if(!theme||!theme.notes||!theme.notes.length)return;
+  const beat=Math.max(.16,theme.beat/1000);
+  const notes=theme.notes;
+  const note=notes[step%notes.length];
+  const bar=Math.floor(step/4)%4;
+  const isBattle=String(theme.name||"").toLowerCase().includes("boss");
+  const lead=theme.lead||(isBattle?"strings":"piano");
+  const pad=theme.pad||"pad";
+  // A clear melodic voice carries the room's signature motif.
+  orchestralNote(note,beat*(isBattle?.78:.86),lead,isBattle?.027:.024);
+  // Slow harmonic movement underneath the melody makes each phrase feel composed,
+  // rather than like a sequence of isolated beeps.
   if(step%4===0){
-    const bass=theme.notes[(step+4)%theme.notes.length]/2;
-    tone(bass,duration*1.7,"triangle",.012,"music");
+    const root=notes[(bar*4)%notes.length];
+    const quality=(theme.mood==="bright"||theme.mood==="wonder")?[1,1.2599,1.4983]:[1,1.1892,1.4983];
+    quality.forEach((ratio,i)=>orchestralNote(root*ratio,beat*3.75,pad,i===0?.013:.009));
+    orchestralNote(root/2,beat*3.6,"bass",.018);
+    orchestralNote(root*1.5,beat*2.7,"strings",.006);
   }
-  if(step%4===2) tone(note*1.25,duration*.55,"sine",.0035,"music");
+  // A quiet answering motif gives the melody a second voice.
+  if(step%2===1){
+    const answer=notes[(step+5)%notes.length]*2;
+    orchestralNote(answer,beat*.68,theme.counter||"bell",isBattle?.006:.0055);
+  }
+  // A soft low pulse adds forward motion without turning exploration into combat music.
+  if(step%2===0){
+    const low=notes[(step+2)%notes.length]/4;
+    orchestralNote(low,beat*.32,"bass",isBattle?.012:.006);
+  }
+  // Boss themes gain a tense upper harmony and stronger rhythmic accents.
+  if(isBattle&&step%2===0){
+    orchestralNote(note*1.05946,beat*.72,"strings",.009);
+    orchestralNote(note/2,beat*.42,"pluck",.012);
+  }
 }
 function startMusic() {
   if (musicTimer || !musicEnabled || !audioReady()) return;
