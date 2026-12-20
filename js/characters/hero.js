@@ -41,13 +41,13 @@ export function drawHeroSprite(pixel, rect, palette, walkFrame = 0) {
     ".....BBBBBBBBBBBB.......",
     ".....BBBBBBBBBBBB.......",
     "......BBBBBBBBBB........",
-    "........SS..SS...........",
-    "........SS..SS...........",
-    "........PP..PP...........",
-    ".......PPPP.PPPP..........",
-    "......PPPP..PPPP..........",
-    "......PPPP..PPPP..........",
-    ".......PPPPPPPP............",
+    "........SS..SS..........",
+    "........SS..SS..........",
+    "........PP..PP..........",
+    ".......PPPP.PPPP........",
+    "......PPPP..PPPP........",
+    "......PPPP..PPPP........",
+    ".......PPPPPPPP.........",
     "........................"
   ];
   const colors = {
@@ -64,7 +64,7 @@ export function drawHeroSprite(pixel, rect, palette, walkFrame = 0) {
         if ((x < 12 && walk) || (x >= 12 && !walk)) yy += 1;
       }
       pixel.fillStyle = colors[ch];
-      pixel.fillRect(x+1,yy,1,1);
+      pixel.fillRect(x,yy,1,1);
     });
   });
   // Face details and the portrait's signature striped sweater.
