@@ -1,4 +1,5 @@
 import { pixelCharacterStyle } from "./index.js";
+import { drawFishermanSprite } from "./fisherman.js";
 
 const pixelSpriteCache = Object.create(null);
 
@@ -18,6 +19,12 @@ export function makePixelCharacter(id, walkFrame = 0) {
     pixel.fillRect(x, y, w, h);
   };
   const { outline, hair, skin, coat, trim, pants, shoes } = style;
+
+  if (id === "fisherman") {
+    drawFishermanSprite(pixel, rect, style, walkFrame);
+    pixelSpriteCache[cacheKey] = canvasSprite;
+    return canvasSprite;
+  }
 
   // Cute compact chibi sprites: small heads, slim silhouettes and readable outfits.
   // Dialogue portraits remain the original artwork.
