@@ -35,5 +35,5 @@ export function drawHeroSprite(pixel, rect, palette, walkFrame = 0) {
   p(8,30,3,1,"#76503f"); p(13,30,3,1,"#76503f");
   p(7,32+(step?1:0),5,3,boot); p(13,32+(step?0:1),5,3,boot);
   p(6,34+(step?1:0),7,1,dark); p(12,34+(step?0:1),7,1,dark);
-  // The right hand grips the lantern handle: one hand on each side, never a third hand.\n  p(17,23,2,2,skin); p(18,22,2,1,dark);\n  p(19,21,3,5,dark); p(20,22,1,3,"#f1cb75"); p(19,20,3,1,lilac);
+  // The right hand grips the lantern handle: one hand on each side, never a third hand.\n  p(17,23,2,2,skin); p(18,22,2,1,dark);\n  p(16,22,3,1,dark); p(17,21,3,1,lilac);\n  p(17,22,3,5,dark); p(18,23,1,3,"#f1cb75"); p(17,27,3,1,dark);
 }
