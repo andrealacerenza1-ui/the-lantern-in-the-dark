@@ -506,37 +506,39 @@ export function getDirectionalSprite(id, walkFrame, sourceSprite, facing) {
     const c="#f4e3b0",w="#fff0c8",b="#493329";
     const m="#76513a",q="#a07850",leg="#17151e",shoe="#100f15";
     if(facing==="up"){
-      // Rear view mirrors the compact 8-pixel-wide front lampshade.
+      // Rear shade: 9px wide, just narrower than the 10px shoulders.
       p(11,0,2,1,d); p(10,1,4,1,d); p(10,2,4,1,d);
       p(9,3,6,1,d); p(9,4,6,1,d);
-      p(8,5,8,1,d); p(8,6,8,1,d); p(8,7,8,1,d);
-      p(8,8,8,1,d); p(8,9,8,1,d);
+      p(8,5,8,1,d); p(8,6,8,1,d);
+      p(7,7,9,1,d); p(7,8,9,1,d);
+      p(8,9,7,1,d);
       p(11,0,2,1,g); p(10,1,4,1,c); p(10,2,4,1,r);
       p(9,3,6,1,g); p(9,4,6,1,c); p(8,5,8,1,g);
-      p(8,6,8,1,w); p(8,7,8,1,c); p(8,8,8,1,w); p(9,9,6,1,r);
-      p(9,11,6,1,g); p(10,12,4,3,d);
+      p(8,6,8,1,w); p(7,7,9,1,c); p(7,8,9,1,g);
+      p(8,9,7,1,r);
+      p(9,10,5,1,g); p(10,11,3,3,d);
       // Narrow back of the coat, fitted waist and thin legs.
       p(8,18,8,1,d); p(7,19,10,9,d); p(8,19,8,8,b);
       p(9,20,2,6,m); p(13,20,2,6,m); p(11,20,2,7,q);
       p(6,20,2,7,d); p(16,20,2,7,d);
     }else{
-      // Slim profile of a table-lamp shade: tall, with a gently stepped flare at its lower rim.
-      // The top is narrower than the base, so it reads as a lampshade rather than a box.
-      p(11,0,2,1,d); p(10,1,4,1,d); p(9,2,6,1,d);
-      p(9,3,6,1,d); p(9,4,6,5,d); p(8,9,8,2,d);
-      p(8,11,8,1,d); p(9,12,6,1,d);
-      p(11,1,2,1,g); p(10,2,4,1,c);
-      p(10,3,4,1,g); p(10,4,4,3,w);
-      p(10,7,4,2,c); p(9,9,6,2,w);
-      p(9,11,6,1,g); p(10,12,4,1,r);
-      // A tiny pull-chain hangs at the outer edge, without widening the shade.
-      p(15,8,1,3,d); p(15,11,1,2,g); p(14,13,2,1,d);
-      // Small socket and a narrow, fitted side-on body.
-      p(10,14,5,1,g); p(11,15,3,2,d); p(10,17,5,1,d);
-      p(10,18,5,1,d); p(10,19,5,8,d); p(11,19,3,8,b);
-      p(12,20,2,6,m); p(13,20,1,7,q);
-      p(9,20,1,6,d); p(15,20,1,6,d);
-      p(10,27,5,2,d);
+      // Side shade stays slimmer than the 5px-wide side of the torso.
+      p(11,0,2,1,d); p(10,1,3,1,d); p(10,2,4,1,d);
+      p(10,3,4,1,d); p(10,4,4,4,d);
+      p(10,8,4,1,d); p(10,9,4,1,d); p(10,10,4,1,d);
+      p(11,1,2,1,g); p(10,2,4,1,c); p(10,3,4,1,g);
+      p(10,4,4,2,w); p(10,6,4,2,c);
+      p(10,8,4,1,w); p(10,9,4,1,g); p(10,10,4,1,r);
+      // Tiny chain close to the back edge of the shade.
+      p(14,7,1,2,d); p(14,9,1,2,g);
+      // Compact socket and slim side-on body.
+      p(10,11,4,1,g); p(11,12,2,2,d);
+      p(10,14,5,1,d); p(10,15,5,1,d);
+      p(10,16,5,1,d); p(10,17,5,1,d);
+      p(11,18,3,8,b); p(10,18,5,8,d);
+      p(12,19,2,6,m); p(13,19,1,6,q);
+      p(9,19,1,6,d); p(15,19,1,6,d);
+      p(10,26,5,2,d);
     }
     const st=step;
     p(9,28,2,5,leg); p(13,28,2,5,leg);
