@@ -1230,6 +1230,24 @@ function makePixelCharacter(id, walkFrame = 0) {
     return canvasSprite;
   }
 
+  // Elias has a featureless lantern for a head: absolutely no eyes, mouth or hair.
+  if (id === "elias") {
+    pixel.clearRect(0, 0, canvasSprite.width, canvasSprite.height);
+    rect(8,1,8,2,"#6b4828"); rect(9,0,6,2,"#e5bd69"); rect(7,3,10,2,"#3a2a20");
+    rect(5,5,14,11,"#30251f"); rect(6,6,12,9,"#b87936");
+    rect(8,7,8,7,"#f0b94f"); rect(9,8,6,5,"#ffe39a"); rect(10,7,4,2,"#fff0b0");
+    rect(4,7,2,6,"#30251f"); rect(18,7,2,6,"#30251f");
+    rect(4,8,1,4,"#e6bd68"); rect(19,8,1,4,"#e6bd68");
+    rect(7,15,10,2,"#e6bd68"); rect(9,17,6,2,"#30251f");
+    rect(6,19,12,10,"#30251f"); rect(7,20,10,8,"#76533a");
+    rect(4,20,3,7,"#30251f"); rect(17,20,3,7,"#30251f");
+    rect(5,21,2,5,"#76533a"); rect(17,21,2,5,"#76533a");
+    rect(9,20,2,7,"#a17a55"); rect(13,20,2,7,"#a17a55"); rect(11,22,2,3,"#e6bd68");
+    rect(8,29,3,4,"#28201e"); rect(13,29,3,4,"#28201e");
+    rect(7,33,5,2,"#17151e"); rect(12,33,5,2,"#17151e");
+    pixelSpriteCache[cacheKey] = canvasSprite;
+    return canvasSprite;
+  }
   const isSpirit = ["whisper", "murmur", "echo"].includes(id);
   const isDark = ["choir", "shadow"].includes(id);
   const legOffset = walkFrame ? 1 : 0;
@@ -1388,6 +1406,27 @@ function getDirectionalSprite(id, walkFrame, sourceSprite, facing) {
   face.drawImage(sourceSprite, 0, 0);
 
   const style = pixelCharacterStyle[id] || pixelCharacterStyle.hero;
+  if (id === "elias") {
+    // Rotate the lantern silhouette, never invent a face or hair.
+    face.drawImage(sourceSprite, 0, 0);
+    if (facing === "left") {
+      face.clearRect(0, 0, directional.width, directional.height);
+      face.translate(directional.width, 0); face.scale(-1, 1); face.drawImage(sourceSprite, 0, 0);
+    } else if (facing === "up") {
+      face.fillStyle = "#30251f"; face.fillRect(7,5,10,10);
+      face.fillStyle = "#9b6b35"; face.fillRect(8,6,8,8);
+      face.fillStyle = "#c18a42"; face.fillRect(10,7,4,6);
+      face.fillStyle = "#e6bd68"; face.fillRect(7,14,10,2);
+    } else if (facing === "right") {
+      face.clearRect(5,5,14,11);
+      face.fillStyle = "#30251f"; face.fillRect(8,5,8,11);
+      face.fillStyle = "#b87936"; face.fillRect(9,6,6,9);
+      face.fillStyle = "#f0b94f"; face.fillRect(10,7,4,7);
+      face.fillStyle = "#e6bd68"; face.fillRect(7,7,2,6); face.fillRect(15,7,2,6);
+    }
+    directionalSpriteCache[key] = directional;
+    return directional;
+  }
   if (facing === "up") {
     // Hide the face completely and reveal the back of the hairstyle.
     face.fillStyle = style.hair;
