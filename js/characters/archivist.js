@@ -5,7 +5,8 @@ export default defineCharacter("archivist", {
 }, { height:136, role:"hooded-scholar" });
 
 
-export function drawArchivistSprite(pixel, rect, palette) {
+export function drawArchivistSprite(pixel, rect, palette, walkFrame = 0) {
+  const step = walkFrame ? 1 : 0;
   const { outline, coat, trim, skin, shoes } = palette;
   rect(6,2,12,8,outline); rect(7,1,10,4,palette.hair); rect(5,5,14,8,coat);
   rect(8,5,8,7,"#d8d1df"); rect(9,6,6,6,skin);
@@ -15,5 +16,5 @@ export function drawArchivistSprite(pixel, rect, palette) {
   rect(5,18,3,8,trim); rect(16,18,3,8,trim);
   rect(8,17,2,10,"#c4a56e"); rect(14,17,2,10,"#c4a56e");
   rect(10,17,4,10,outline); rect(11,18,2,7,"#b99b69");
-  rect(5,29,14,3,coat); rect(6,32,5,2,shoes); rect(13,32,5,2,shoes);
+  rect(5,29,14,3,coat); rect(6,32+step,5,2,shoes); rect(13,32+(1-step),5,2,shoes);
 }
