@@ -3419,7 +3419,7 @@ function update(dt) {
   if (state === "loading") {
     loadingAge += dt;
     const soundtrackReady = prologueVideoAudio.readyState >= 2 && !prologueVideoAudio.error;
-    const loadingTimedOut = loadingAge >= 15 || prologueAudioLoadFailed;
+    const loadingTimedOut = loadingAge >= 15;
     if (loadingAge >= 3.4 && (soundtrackReady || loadingTimedOut)) {
       state = "intro"; introAge = 0; introSceneIndex = 0; introSceneElapsed = 0;
       introSceneExitElapsed = -1; introNarrationDone = true; narrationSceneIndex = -1; loadingAge = 3.4;
