@@ -3608,6 +3608,9 @@ requestAnimationFrame(loop);
 /* Unlock audio on the first ordinary interaction: no need to press M. */
 function unlockGameAudio() {
   audioUnlocked = true;
+  // The real recording must not depend on Web Audio being available.
+  prologueVideoAudio.volume = musicVolume / 100;
+  syncPrologueAudio();
   if (!audioReady()) return;
   const context=audioCtx;
   const resume=context.state==="suspended" ? context.resume() : Promise.resolve();
@@ -3619,8 +3622,6 @@ function unlockGameAudio() {
     if(!musicTimer)startMusic();
   }).catch(()=>{});
   if(musicEnabled&&!musicTimer)startMusic();
-  prologueVideoAudio.volume=musicVolume/100;
-  syncPrologueAudio();
 }
 canvas.addEventListener("pointerdown", event=>{
   const rect=canvas.getBoundingClientRect();
