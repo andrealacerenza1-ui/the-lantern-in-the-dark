@@ -4,79 +4,36 @@ export default defineCharacter("hero", {
   outline:"#211827", hair:"#4a2d37", skin:"#e8c5ae", coat:"#7946a5",
   trim:"#c99be8", pants:"#211d2b", shoes:"#30233f"
 }, {
-  height:116,
-  role:"protagonist",
-  notes:"Chestnut bob with layered fringe, violet striped sweater, black skirt, striped socks and violet boots."
+  height:116, role:"protagonist",
+  notes:"Chestnut rounded bob with side-swept fringe, violet sweater, black skirt, striped socks and violet boots."
 });
 
 export function drawHeroSprite(pixel, rect, palette, walkFrame = 0) {
-  // 24x36 silhouette: rounded bob, tapered cheeks, shaped sleeves and skirt.
-  const rows = [
-    "........................",
-    ".........HHHHHH.........",
-    ".......HHHHHHHHHH.......",
-    "......HHHHHHHHHHHH......",
-    ".....HHHHHHHHHHHHHH.....",
-    "....HHHHHHHHHHHHHHHH....",
-    "....HHHHSSSSSSSSHHHH....",
-    "...HHHSSSSSSSSSSHHH...",
-    "...HHHSSSSSSSSSSHHH...",
-    "...HHHHSSSSSSSSHHHH....",
-    "....HHHHSSSSSSHHHH.....",
-    ".....HHHHHHHHHHHH......",
-    "......HHHHHHHHHH.......",
-    ".......HHHHHHHH........",
-    "........HHHHHH..........",
-    ".........SSSS...........",
-    "........VVVVVV..........",
-    ".......VVVVVVVV.........",
-    "......VVVVVVVVVV........",
-    ".....VVVvVVVVvVVV.......",
-    ".....VVVVVVVVVVVV.......",
-    "......VVVVVVVVVV........",
-    ".......VVVVVVVV.........",
-    "........VVVVVV..........",
-    ".......BBBBBBBB.........",
-    "......BBBBBBBBBB........",
-    "......BBBBBBBBBB........",
-    ".......BBBBBBBB.........",
-    "........SS..SS..........",
-    "........SS..SS..........",
-    "........PP..PP..........",
-    ".......PPP..PPP.........",
-    "......PPPP..PPPP........",
-    "......PPPP..PPPP........",
-    ".......PPPPPPPP.........",
-    "........................"
-  ];
-  const colors = {
-    H:"#4a2d37", S:"#e8c5ae", V:"#7946a5", v:"#c99be8",
-    B:"#17151f", P:"#30233f"
-  };
-  const walk = walkFrame ? 1 : 0;
-  rows.forEach((row,y) => {
-    [...row].forEach((ch,x) => {
-      if (ch === ".") return;
-      let yy=y;
-      if (y >= 28 && x >= 8 && x <= 15) {
-        if ((x < 12 && walk) || (x >= 12 && !walk)) yy += 1;
-      }
-      pixel.fillStyle=colors[ch];
-      pixel.fillRect(x,yy,1,1);
-    });
-  });
-  const dot=(x,y,c)=>{pixel.fillStyle=c;pixel.fillRect(x,y,1,1);};
-  // Face: eyes, soft cheek pixels and a small mouth; fringe remains visibly layered.
-  [[9,9,"#30202a"],[14,9,"#30202a"],[9,8,"#fff0df"],[14,8,"#fff0df"],
-   [11,11,"#c98e88"],[12,11,"#c98e88"],[8,10,"#d69f96"],[15,10,"#d69f96"],
-   [8,19,"#c99be8"],[9,19,"#e0c2ef"],[14,19,"#e0c2ef"],[15,19,"#c99be8"],
-   [8,22,"#c99be8"],[9,22,"#e0c2ef"],[14,22,"#e0c2ef"],[15,22,"#c99be8"],
-   [8,31,"#c99be8"],[9,31,"#c99be8"],[14,31,"#c99be8"],[15,31,"#c99be8"]]
-    .forEach(([x,y,c])=>dot(x,y,c));
-  // Chestnut highlights, side locks and separate fringe tufts.
-  [[8,5,"#76503f"],[9,4,"#76503f"],[10,5,"#76503f"],[12,4,"#76503f"],
-   [14,5,"#76503f"],[15,4,"#76503f"],[7,7,"#76503f"],[16,7,"#76503f"],
-   [7,10,"#76503f"],[16,10,"#76503f"],[7,11,"#4a2d37"],[16,11,"#4a2d37"],
-   [8,13,"#76503f"],[15,13,"#76503f"]]
-    .forEach(([x,y,c])=>dot(x,y,c));
+  const p=(x,y,w,h,c)=>{pixel.fillStyle=c;pixel.fillRect(x,y,w,h);};
+  const hair="#4a2d37", light="#76503f", skin="#e8c5ae";
+  const dark="#211827", violet="#7946a5", lilac="#c99be8";
+  const skirt="#17151f", sock="#e4b7cf", boot="#30233f";
+  const step=walkFrame?1:0;
+  p(8,1,8,1,dark); p(6,2,12,2,dark); p(5,4,14,7,dark);
+  p(5,8,3,5,dark); p(16,8,3,5,dark);
+  p(7,3,10,3,hair); p(6,5,12,5,hair); p(6,10,2,2,hair); p(16,10,2,2,hair);
+  p(8,6,8,7,skin); p(7,8,1,3,skin); p(16,8,1,3,skin);
+  p(8,5,8,2,hair); p(8,7,3,1,hair); p(12,6,3,2,hair);
+  p(9,4,3,1,light); p(13,4,2,1,light);
+  p(10,9,1,1,dark); p(14,9,1,1,dark);
+  p(9,10,1,1,"#fff0df"); p(13,10,1,1,"#fff0df");
+  p(9,11,1,1,"#d69f96"); p(15,11,1,1,"#d69f96"); p(11,12,2,1,"#bd827d");
+  p(6,11,2,3,hair); p(16,11,2,3,hair); p(7,13,3,2,light); p(14,13,3,2,light);
+  p(10,14,4,3,skin); p(9,15,6,2,dark);
+  p(7,16,10,10,dark); p(8,17,8,8,violet);
+  p(6,17,3,7,dark); p(7,18,2,5,violet);
+  p(15,17,3,7,dark); p(15,18,2,5,violet);
+  p(8,18,8,1,lilac); p(9,22,6,1,"#68408f");
+  p(6,23,3,2,skin); p(15,23,3,2,skin);
+  p(8,25,8,1,dark); p(7,26,10,4,dark); p(8,26,8,3,skirt);
+  p(8,29,3,3,sock); p(13,29,3,3,sock);
+  p(8,30,3,1,"#76503f"); p(13,30,3,1,"#76503f");
+  p(7,32+(step?1:0),5,3,boot); p(13,32+(step?0:1),5,3,boot);
+  p(6,34+(step?1:0),7,1,dark); p(12,34+(step?0:1),7,1,dark);
+  p(19,21,3,5,dark); p(20,22,1,3,"#f1cb75"); p(19,20,3,1,lilac);
 }
