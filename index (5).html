@@ -33,6 +33,7 @@ const W = 800, H = 600;
 ctx.imageSmoothingEnabled = false;
 
 const PLAYER_HEIGHT = 1.6;
+let playerFacing = "down"; // Last direction the protagonist is facing.
 const keys = Object.create(null);
 const justPressed = new Set();
 
@@ -802,6 +803,16 @@ function makePixelCharacter(id, walkFrame = 0) {
   return canvasSprite;
 }
 
+function drawOrientedCharacterSprite(sprite, x, y, width, height, bob, facing) {
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y - height / 2 + bob));
+  // Horizontal turns use a mirror; looking upward turns the sprite away.
+  if (facing === "left") ctx.scale(-1, 1);
+  else if (facing === "up") ctx.scale(1, -1);
+  ctx.drawImage(sprite, Math.round(-width / 2), Math.round(-height / 2), Math.round(width), Math.round(height));
+  ctx.restore();
+}
+
 function drawCharacter(id, x, y, isPlayer = false) {
   // The six original character designs supplied by the player are used as
   // the actual in-world sprites. Their detailed WEBP portraits are reserved
@@ -824,7 +835,7 @@ function drawCharacter(id, x, y, isPlayer = false) {
     ctx.fillStyle = "rgba(0,0,0,.32)";
     ctx.fillRect(Math.round(x - width * .23), Math.round(y - 3), Math.round(width * .46), 3);
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(sprite, Math.round(x - width / 2), Math.round(y - height + bob), Math.round(width), Math.round(height));
+    drawOrientedCharacterSprite(sprite, x, y, width, height, bob, isPlayer ? playerFacing : "down");
     if (isPlayer && flags.lantern) {
       const glow = .12 + .07 * (.5 + .5 * Math.sin(worldTime * 5));
       ctx.fillStyle = `rgba(255,211,125,${glow})`;
@@ -836,7 +847,7 @@ function drawCharacter(id, x, y, isPlayer = false) {
   ctx.fillRect(Math.round(x - width * .23), Math.round(y - 3), Math.round(width * .46), 3);
   ctx.imageSmoothingEnabled = false;
   // No smoothing and integer destination coordinates preserve crisp pixels.
-  ctx.drawImage(image, Math.round(x - width / 2), Math.round(y - height + bob), Math.round(width), Math.round(height));
+  drawOrientedCharacterSprite(image, x, y, width, height, bob, isPlayer ? playerFacing : "down");
   if (id === "murmur") {
     ctx.fillStyle = "rgba(91,67,125,.18)";
     ctx.fillRect(Math.round(x - width / 2), Math.round(y - height + bob), Math.round(width), Math.round(height));
@@ -1622,6 +1633,8 @@ function worldUpdate(dt) {
   if (held("arrowup", "w")) dy--;
   if (held("arrowdown", "s")) dy++;
   if (dx || dy) {
+    if (Math.abs(dx) > Math.abs(dy)) playerFacing = dx < 0 ? "left" : "right";
+    else playerFacing = dy < 0 ? "up" : "down";
     const length = Math.hypot(dx, dy) || 1;
     player.x += dx / length * player.speed * dt;
     player.y += dy / length * player.speed * dt;
