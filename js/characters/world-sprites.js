@@ -577,17 +577,6 @@ export function getDirectionalSprite(id, walkFrame, sourceSprite, facing) {
     return directional;
   }
 
-    const st=step;
-    p(9,28,2,5,leg); p(13,28,2,5,leg);
-    p(9,32+st,2,1,leg); p(13,32+(1-st),2,1,leg);
-    p(7,33+st,5,2,shoe); p(12,33+(1-st),5,2,shoe);
-    p(7,33+st,4,1,d); p(13,33+(1-st),4,1,d);
-    if(facing==="up"){p(11,22,2,1,g);p(11,25,2,1,g);}
-    else {p(13,22,1,1,g);p(13,25,1,1,g);}
-    directionalSpriteCache[key]=directional;
-    return directional;
-  }
-
   // Existing direction handling remains in place for the supporting cast.
   ctx.drawImage(sourceSprite,0,0);
   const style = pixelCharacterStyle[id] || pixelCharacterStyle.hero;
