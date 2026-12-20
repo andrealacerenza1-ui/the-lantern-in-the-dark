@@ -1459,7 +1459,8 @@ function drawCharacter(id, x, y, isPlayer = false) {
     : (isPlayer || ["mira", "actor", "elias", "archivist", "clockkeeper"].includes(id))
       ? Math.round(Math.sin(worldTime * (id==="actor"?3.1:2.4) + x * 0.015) * (id==="actor"?2:1)) : 0;
   const sprite = makePixelCharacter(id, frame);
-  const height = isPlayer ? 116 : 136;
+  // Mira is a child too, so her world sprite matches the protagonist's height.
+  const height = (isPlayer || id === "mira") ? 116 : 136;
   const width = height * (sprite.width / sprite.height);
   ctx.fillStyle = "rgba(0,0,0,.32)";
   ctx.fillRect(Math.round(x - width * .23), Math.round(y - 3), Math.round(width * .46), 3);
