@@ -2778,7 +2778,7 @@ function drawIntro() {
     ctx.fillStyle="#f1e8d8";ctx.font="italic 18px Georgia";
     // The two narration lines enter separately instead of appearing as one block.
     caption.lines.forEach((line,i)=>{
-      const lineStart=i===0?.35:2.35;
+      const lineStart = i === 0 ? 0.35 : 2.35;
       const lineAlpha=Math.min(1,Math.max(0,(introSceneElapsed-lineStart)/.42));
       ctx.globalAlpha=fade*lineAlpha;
       ctx.fillText(line,400,493+i*23,630);
