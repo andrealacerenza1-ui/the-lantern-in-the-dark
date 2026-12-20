@@ -10,4 +10,4 @@ Each character has a dedicated folder. Portrait files are the original dialogue 
 
 The heroine's original portrait is stored in `hero/portrait.webp`. Her map sprite and directional frames will be built to match this approved design. The fisherman is a separate character and must never be assigned Elias's assets.
 
-These files are organized source assets; the existing dialogue rendering remains unchanged in this commit. Map sprite integration and directional animation are handled separately so the artwork can be verified before replacing the current map renderer.
+The game now loads these dialogue portraits from their dedicated asset folders instead of embedding their base64 data inside `js/game.js`. Map sprite integration and directional animation are handled separately so each character's artwork can be verified before replacing the current map renderer.
