@@ -392,28 +392,39 @@ function orchestralNote(frequency,duration,instrument,volume) {
 }
 function orchestralChoir(frequency,duration,volume) {
   if(!audioReady()||musicVolume<=0)return;
-  // Bring the choir forward in the mix: it must be clearly audible above piano and flute.
-  const now=audioCtx.currentTime, level=volume*musicVolume/100*narratorVolume/100;
+  // A forward, vowel-shaped three-part choir. Choir is part of the music mix,
+  // so it must not be silenced by the old narrator/detail control.
+  const now=audioCtx.currentTime;
+  const level=Math.min(.14,volume*2.05*musicVolume/100);
   if(level<=0)return;
   try {
     const master=audioCtx.createGain();
     master.gain.setValueAtTime(.0001,now);
-    master.gain.linearRampToValueAtTime(level,now+.42);
-    master.gain.setValueAtTime(level*.9,now+Math.max(.5,duration-.45));
+    master.gain.linearRampToValueAtTime(level,now+.55);
+    master.gain.setValueAtTime(level*.92,now+Math.max(.6,duration-.55));
     master.gain.exponentialRampToValueAtTime(.0001,now+duration);
     master.connect(audioCtx.destination);
-    // A warm three-part "ah" choir: layered harmonics, gentle detuning and slow vibrato.
-    [-11,0,10].forEach((cents,index)=>{
-      const osc=audioCtx.createOscillator(),formant=audioCtx.createBiquadFilter(),voice=audioCtx.createGain();
+    [-13,0,12].forEach((cents,index)=>{
+      const osc=audioCtx.createOscillator();
       const vibrato=audioCtx.createOscillator(),vibratoGain=audioCtx.createGain();
-      osc.type="sawtooth";osc.frequency.value=frequency;osc.detune.value=cents;
-      formant.type="lowpass";formant.frequency.value=index===0?1550:index===1?2050:2450;formant.Q.value=.7;
-      voice.gain.value=index===1?1:.78;
-      vibrato.frequency.value=4.2+index*.25;vibratoGain.gain.value=frequency*.002;
+      const voiceGain=audioCtx.createGain();
+      osc.type=index===1?"sawtooth":"triangle";
+      osc.frequency.setValueAtTime(frequency*(index===2?1.002:1),now);
+      osc.detune.value=cents;
+      vibrato.frequency.value=4.1+index*.35;
+      vibratoGain.gain.value=frequency*.003;
       vibrato.connect(vibratoGain);vibratoGain.connect(osc.frequency);
-      osc.connect(formant);formant.connect(voice);voice.connect(master);
+      voiceGain.gain.value=index===1?.52:.43;
+      osc.connect(voiceGain);voiceGain.connect(master);
+      [[720,.32,5],[1180,.19,6],[2650,.055,7]].forEach(([hz,gainAmount,q])=>{
+        const formant=audioCtx.createBiquadFilter(),formantGain=audioCtx.createGain();
+        formant.type="bandpass";
+        formant.frequency.value=hz*(index===0?.97:index===2?1.035:1);
+        formant.Q.value=q;formantGain.gain.value=gainAmount;
+        osc.connect(formant);formant.connect(formantGain);formantGain.connect(master);
+      });
       vibrato.start(now);osc.start(now);
-      vibrato.stop(now+duration+.05);osc.stop(now+duration+.05);
+      vibrato.stop(now+duration+.06);osc.stop(now+duration+.06);
     });
   } catch(error) {}
 }
