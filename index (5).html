@@ -131,6 +131,8 @@ let narrationSceneIndex = -1;
 let worldTime = 0;
 let lastTime = 0;
 let endingType = "";
+let endingAge = 0;
+let creditsAge = 0;
 
 const flags = {
   lantern: false, met_mira: false, met_archivist: false, met_actor: false,
@@ -332,6 +334,14 @@ function currentMusicTheme() {
   const base = musicThemes[Math.max(0,Math.min(musicThemes.length-1,room))] || musicThemes[0];
   if (state === "puzzle") {
     return {key:"puzzle:"+room,theme:{...base,beat:Math.max(190,base.beat*.72),wave:"triangle",notes:base.notes.map((n,i)=>n*(i%2?1.5:1.25))}};
+  }
+  if (state === "credits") {
+    const themes = {
+      pacifist:{notes:[261.63,329.63,392,523.25,493.88,392,329.63,293.66,349.23,440,523.25,440],beat:690,wave:"sine"},
+      neutral:{notes:[174.61,207.65,233.08,293.66,261.63,233.08,196,174.61,155.56,196,233.08,207.65],beat:760,wave:"triangle"},
+      secret:{notes:[293.66,369.99,440,587.33,659.25,587.33,493.88,440,523.25,659.25,783.99,659.25],beat:510,wave:"sine"}
+    };
+    return {key:"credits:"+endingType,theme:{name:"credits",...(themes[endingType]||themes.neutral)}};
   }
   if (state === "ending" || state === "gameover") {
     return {key:"ending:"+endingType,theme:{name:"ending",notes:[196,233.08,277.18,329.63,293.66,261.63,233.08,196,174.61,220,261.63,233.08],beat:620,wave:"sine"}};
@@ -2570,9 +2580,9 @@ function drawBattle() {
 function beginEnding() {
   if (flags.echo_spared) { finishSecretEnding(); return; }
   endingType = defeated === 0 && spared >= 3 ? "pacifist" : "neutral";
-  flags.ending = endingType; state = "ending";
+  flags.ending = endingType; endingAge = 0; creditsAge = 0; state = "ending";
 }
-function finishSecretEnding() { endingType = "secret"; flags.ending = "secret"; state = "ending"; }
+function finishSecretEnding() { endingType = "secret"; flags.ending = "secret"; endingAge = 0; creditsAge = 0; state = "ending"; }
 function drawEnding() {
   fillBackground("#090b13");
   for (let i = 0; i < 48; i++) {
@@ -2608,7 +2618,68 @@ function drawEnding() {
   const endingLines = endings.flatMap(line => wrapTextFixed(line, 680, "16px Georgia"));
   endingLines.slice(0, 8).forEach((line, index) => ctx.fillText(line, 400, 205 + index * 34));
   ctx.fillStyle = "#bcae83"; ctx.font = "15px Arial";
-  ctx.fillText("PRESS ENTER TO RETURN TO THE TITLE", 400, 520);
+  ctx.fillText("THE STORY WILL CONTINUE...", 400, 520);
+  if (endingAge > 14) {
+    ctx.fillStyle = "rgba(3,4,10," + Math.min(.92,(endingAge-14)/2) + ")";
+    ctx.fillRect(0,0,W,H);
+  }
+}
+
+function drawCredits() {
+  const palettes = {
+    pacifist:{sky:"#111d2a",glow:"#d7c58f",accent:"#f0d9a1",city:"#263b46"},
+    neutral:{sky:"#11101c",glow:"#9c91a8",accent:"#c5b8c9",city:"#282536"},
+    secret:{sky:"#101a2d",glow:"#a8d7e8",accent:"#d4f1ef",city:"#263d58"}
+  };
+  const p=palettes[endingType]||palettes.neutral;
+  const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,p.sky);sky.addColorStop(1,"#080a12");
+  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+  for(let i=0;i<92;i++){
+    const x=(i*149+Math.sin(worldTime*.18+i)*13)%W;
+    const y=(i*83+worldTime*(endingType==="secret"?2.5:.65))%H;
+    ctx.globalAlpha=.25+.55*(.5+.5*Math.sin(worldTime*1.3+i));
+    ctx.fillStyle=i%5===0?p.accent:"#e9e4dc";ctx.fillRect(x,y,i%9===0?3:2,i%9===0?3:2);
+  }
+  ctx.globalAlpha=1;ctx.fillStyle=p.city;
+  for(let i=0;i<16;i++){
+    const x=i*56-10,h=75+(i*47%120);ctx.fillRect(x,420-h,45,h+180);
+    for(let w=0;w<3;w++){
+      ctx.fillStyle=endingType==="pacifist"?"rgba(238,207,139,.55)":endingType==="secret"?"rgba(164,218,233,.5)":"rgba(167,154,176,.18)";
+      ctx.fillRect(x+9+w*12,430-h+(w%2)*24,4,7);
+    }
+    ctx.fillStyle=p.city;
+  }
+  ctx.fillStyle="#11121b";ctx.fillRect(0,420,W,180);
+  const lx=400,ly=455,glow=ctx.createRadialGradient(lx,ly,3,lx,ly,150);
+  glow.addColorStop(0,p.glow+"55");glow.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.fillStyle=glow;ctx.fillRect(lx-155,ly-155,310,310);
+  ctx.strokeStyle=p.accent;ctx.lineWidth=2;ctx.strokeRect(lx-8,ly-18,16,27);
+  ctx.fillStyle=p.accent;ctx.fillRect(lx-4,ly-25,8,7);
+  const credits = {
+    pacifist:["THE QUIET LIGHT","A softer dawn over Vespera","","A GAME BY","ANDREA LACERENZA","","STORY & WORLD","The memories of Vespera","The people who kept a light alive","","CHARACTERS","Elias · Mira · The Archivist","The Actor · The Clockkeeper","Whisper · Murmur · Echo","","MUSIC & ATMOSPHERE","A melody for every memory","A light for every goodbye","","WITH GRATITUDE","To everyone who chose to listen","And to you, for staying until the end","","THE LANTERN IN THE DARK","Some lights never disappear."],
+    neutral:["THE LAST REMAINING SOUND","Some echoes take longer to fade","","A GAME BY","ANDREA LACERENZA","","STORY & WORLD","Vespera, in the quiet after the storm","Every choice leaves a trace","","CHARACTERS","Elias · Mira · The Archivist","The Actor · The Clockkeeper","Whisper · Murmur · The Choir","","MUSIC & ATMOSPHERE","A song for what remains","Silence has its own memories","","WITH GRATITUDE","To every curious traveller","And to you, for reaching the end","","THE LANTERN IN THE DARK","Not every goodbye is the last."],
+    secret:["THE MEMORY BEHIND THE GLASS","Beyond the reflection, a light","","A GAME BY","ANDREA LACERENZA","","STORY & WORLD","For the memories we almost lost","For the names we carried home","","CHARACTERS","Elias · Mira · Echo","The Archivist · The Actor","The Clockkeeper · Whisper · Murmur","","MUSIC & ATMOSPHERE","A choir beneath the stars","A melody that finds its way home","","WITH GRATITUDE","To those who looked a little closer","And to you, who found the hidden light","","THE LANTERN IN THE DARK","Every memory leaves a light behind."]
+  }[endingType]||[];
+  const offset=creditsAge*17;
+  credits.forEach((line,i)=>{
+    const y=675+i*34-offset;if(y<-25||y>H+30||!line)return;
+    const heading=/^(THE |A GAME BY|STORY & WORLD|CHARACTERS|MUSIC & ATMOSPHERE|WITH GRATITUDE)/.test(line);
+    const isName=line==="ANDREA LACERENZA";
+    ctx.textAlign="center";ctx.globalAlpha=Math.max(0,Math.min(1,(y+35)/70,(H+35-y)/70));
+    ctx.fillStyle=isName?"#fff0c8":heading?p.accent:"#ded9d1";
+    ctx.font=isName?"bold 31px Georgia":heading?"bold 15px monospace":"18px Georgia";
+    ctx.shadowColor=isName?p.glow:"transparent";ctx.shadowBlur=isName?18:0;ctx.fillText(line,400,y);
+  });
+  ctx.globalAlpha=1;ctx.shadowBlur=0;
+  ctx.textAlign="left";ctx.fillStyle="rgba(238,220,184,.72)";ctx.font="11px monospace";
+  ctx.fillText("A GAME BY ANDREA LACERENZA",24,28);
+  ctx.textAlign="right";ctx.fillStyle="rgba(238,220,184,.65)";ctx.fillText("THE LANTERN IN THE DARK",776,28);
+  if(creditsAge>65){
+    const a=Math.min(1,(creditsAge-65)/3);ctx.fillStyle="rgba(5,7,14,"+a+")";ctx.fillRect(0,0,W,H);
+    ctx.textAlign="center";ctx.globalAlpha=a;ctx.fillStyle=p.accent;ctx.font="bold 29px Georgia";ctx.fillText("THANK YOU FOR PLAYING",400,270);
+    ctx.fillStyle="#fff0cf";ctx.font="bold 23px Georgia";ctx.fillText("ANDREA LACERENZA",400,322);
+    ctx.fillStyle="#b9b1ae";ctx.font="15px Georgia";ctx.fillText("Some lights never disappear.",400,365);ctx.globalAlpha=1;
+  }
 }
 
 /* --------------------- INVENTORY / STATUS ------------------ */
@@ -3317,7 +3388,12 @@ function update(dt) {
   } else if (state === "gameover") {
     if (pressed("enter", "z")) { state = "title"; battle = null; puzzle = null; dialog = null; }
   } else if (state === "ending") {
-    if (pressed("enter", "z")) { state = "title"; flags.ending = null; }
+    endingAge += dt;
+    if (endingAge >= 16) { state = "credits"; creditsAge = 0; }
+  } else if (state === "credits") {
+    creditsAge += dt;
+    if (creditsAge >= 3 && pressed("enter", "z", " ")) { state = "title"; flags.ending = null; }
+    else if (creditsAge >= 72) { state = "title"; flags.ending = null; }
   } else if (state === "title") {
     if (pressed("enter", "z")) newGame();
     else if (pressed("l")) {
@@ -3427,6 +3503,7 @@ function render() {
   else if (state === "inventory") drawInventory();
   else if (state === "status") drawStatus();
   else if (state === "ending") drawEnding();
+  else if (state === "credits") drawCredits();
   else if (state === "gameover") drawGameOver();
 }
 function loop(timestamp) {
