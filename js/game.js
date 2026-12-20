@@ -3348,33 +3348,42 @@ function drawDialog() {
 }
 function drawSettings() {
   drawTitle();
-  ctx.fillStyle="rgba(3,5,12,.78)";ctx.fillRect(0,0,W,H);
-  ctx.fillStyle="rgba(9,12,25,.97)";ctx.fillRect(145,72,510,455);
-  ctx.strokeStyle="#c4a36d";ctx.lineWidth=2;ctx.strokeRect(145,72,510,455);
-  ctx.strokeStyle="rgba(196,163,109,.28)";ctx.lineWidth=1;ctx.strokeRect(153,80,494,439);
-  ctx.textAlign="center";ctx.fillStyle="#f2dfb7";ctx.font="bold 29px Georgia";ctx.fillText("AUDIO SETTINGS",400,119);
-  ctx.fillStyle="#b9a98e";ctx.font="12px monospace";ctx.fillText("MAKE THE NIGHT SOUND THE WAY YOU LIKE",400,143);
+  ctx.fillStyle="rgba(3,5,12,.84)";ctx.fillRect(0,0,W,H);
+  ctx.fillStyle="rgba(9,12,25,.99)";ctx.fillRect(125,52,550,495);
+  ctx.strokeStyle="#c4a36d";ctx.lineWidth=2;ctx.strokeRect(125,52,550,495);
+  ctx.strokeStyle="rgba(196,163,109,.28)";ctx.lineWidth=1;ctx.strokeRect(133,60,534,479);
+  ctx.textAlign="center";ctx.fillStyle="#f2dfb7";ctx.font="bold 29px Georgia";ctx.fillText("SETTINGS / IMPOSTAZIONI",400,99);
+  ctx.fillStyle="#b9a98e";ctx.font="12px monospace";ctx.fillText("PERSONALIZE YOUR JOURNEY",400,123);
+
   const languageSelected=settingsSelection===0;
-  if(languageSelected){ctx.fillStyle="rgba(210,178,121,.10)";ctx.fillRect(178,157,444,43);ctx.strokeStyle="rgba(210,178,121,.55)";ctx.strokeRect(178,157,444,43);}
-  ctx.textAlign="left";ctx.fillStyle=languageSelected?"#ffe4ad":"#d8cbb6";ctx.font="bold 13px monospace";ctx.fillText((languageSelected?"›  ":"   ")+"LANGUAGE",194,184);
-  ctx.textAlign="right";ctx.fillStyle="#f3dfb8";ctx.font="bold 14px monospace";ctx.fillText(getLanguage()==="it"?"ITALIANO":"ENGLISH",606,184);
-  ctx.fillStyle="#8e8790";ctx.font="10px monospace";ctx.textAlign="left";ctx.fillText("LEFT / RIGHT TO CHANGE",194,197);
+  ctx.fillStyle=languageSelected?"rgba(210,178,121,.19)":"rgba(210,178,121,.09)";
+  ctx.fillRect(158,145,484,83);
+  ctx.strokeStyle=languageSelected?"#e1bd7d":"rgba(210,178,121,.62)";
+  ctx.lineWidth=languageSelected?2:1;ctx.strokeRect(158,145,484,83);
+  ctx.textAlign="left";ctx.fillStyle="#ffe4ad";ctx.font="bold 16px monospace";
+  ctx.fillText("LANGUAGE / LINGUA",180,174);
+  ctx.textAlign="right";ctx.fillStyle="#fff0cf";ctx.font="bold 18px Georgia";
+  ctx.fillText(getLanguage()==="it"?"ITALIANO":"ENGLISH",620,174);
+  ctx.textAlign="center";ctx.fillStyle="#d2bd98";ctx.font="11px monospace";
+  ctx.fillText("CLICK HERE TO SWITCH  ·  LEFT / RIGHT",400,205);
+  ctx.fillText("CLICCA QUI PER CAMBIARE LINGUA",400,219);
+
   const rows=[
     {label:"MUSIC VOLUME",value:musicVolume,detail:"Background music and melodies"},
     {label:"SOUND EFFECTS",value:effectsVolume,detail:"Dialog blips, footsteps and effects"},
     {label:"ARRANGEMENT LAYERS",value:narratorVolume,detail:"Harmony, bass and answering melodies"}
   ];
   rows.forEach((row,i)=>{
-    const y=258+i*75,selected=settingsSelection===i+1;
-    if(selected){ctx.fillStyle="rgba(210,178,121,.10)";ctx.fillRect(178,y-34,444,65);ctx.strokeStyle="rgba(210,178,121,.55)";ctx.strokeRect(178,y-34,444,65);}
-    ctx.textAlign="left";ctx.fillStyle=selected?"#ffe4ad":"#d8cbb6";ctx.font="bold 13px monospace";ctx.fillText((selected?"›  ":"   ")+row.label,194,y-12);
-    ctx.textAlign="right";ctx.fillStyle="#f3dfb8";ctx.font="bold 14px monospace";ctx.fillText(row.value+"%",606,y-12);
-    ctx.fillStyle="#302b35";ctx.fillRect(194,y+2,410,8);
-    ctx.fillStyle="#d0a967";ctx.fillRect(194,y+2,410*row.value/100,8);
-    ctx.fillStyle="#8e8790";ctx.font="10px monospace";ctx.textAlign="left";ctx.fillText(row.detail,194,y+27);
+    const y=276+i*65,selected=settingsSelection===i+1;
+    if(selected){ctx.fillStyle="rgba(210,178,121,.10)";ctx.fillRect(158,y-27,484,56);ctx.strokeStyle="rgba(210,178,121,.55)";ctx.strokeRect(158,y-27,484,56);}
+    ctx.textAlign="left";ctx.fillStyle=selected?"#ffe4ad":"#d8cbb6";ctx.font="bold 12px monospace";ctx.fillText((selected?"›  ":"   ")+row.label,180,y-8);
+    ctx.textAlign="right";ctx.fillStyle="#f3dfb8";ctx.font="bold 13px monospace";ctx.fillText(row.value+"%",620,y-8);
+    ctx.fillStyle="#302b35";ctx.fillRect(180,y+3,440,7);
+    ctx.fillStyle="#d0a967";ctx.fillRect(180,y+3,440*row.value/100,7);
+    ctx.fillStyle="#8e8790";ctx.font="9px monospace";ctx.textAlign="left";ctx.fillText(row.detail,180,y+25);
   });
-  ctx.textAlign="center";ctx.fillStyle="#e9d8b7";ctx.font="12px monospace";ctx.fillText("UP / DOWN SELECT     LEFT / RIGHT CHANGE",400,496);
-  ctx.fillStyle="#b8aa96";ctx.font="11px monospace";ctx.fillText("HOME 0%   END 100%   ENTER / ESC BACK",400,514);
+  ctx.textAlign="center";ctx.fillStyle="#e9d8b7";ctx.font="11px monospace";ctx.fillText("UP / DOWN SELECT     LEFT / RIGHT CHANGE",400,490);
+  ctx.fillStyle="#f0d7a7";ctx.font="bold 12px monospace";ctx.fillText("ENTER / ESC — BACK TO MENU",400,519);
   ctx.textAlign="left";
 }
 function drawGameOver() {
@@ -3455,7 +3464,7 @@ canvas.addEventListener("pointermove",event=>{
   if(state==="title"&&x>=52&&x<=378&&y>=321&&y<=540){
     menuSelection=Math.max(0,Math.min(5,Math.floor((y-321)/38)));
   }else if(state==="settings"&&x>=178&&x<=622&&y>=157&&y<=465){
-    settingsSelection=y<205?0:Math.max(1,Math.min(3,Math.floor((y-220)/75)+1));
+    settingsSelection=y<228?0:Math.max(1,Math.min(3,Math.floor((y-243)/65)+1));
   }else{canvas.style.cursor="default";}
 });
 canvas.addEventListener("pointerdown", event=>{
@@ -3479,12 +3488,12 @@ canvas.addEventListener("pointerdown", event=>{
     return;
   }
   if(state==="settings"){
-    if(y>=157&&y<=465){
-      if(y<205){settingsSelection=0;if(x>=194&&x<=604)selectLanguage(getLanguage()==="it"?"en":"it");}
-      else{const index=Math.max(1,Math.min(3,Math.floor((y-220)/75)+1));settingsSelection=index;
-        if(x>=194&&x<=604){const value=Math.round(Math.max(0,Math.min(100,(x-194)/410*100)));const current=[musicVolume,effectsVolume,narratorVolume][index-1];changeAudioVolume(index-1,value-current);}
+    if(y>=145&&y<=455){
+      if(y<=228){settingsSelection=0;selectLanguage(getLanguage()==="it"?"en":"it");}
+      else{const index=Math.max(1,Math.min(3,Math.floor((y-243)/65)+1));settingsSelection=index;
+        if(x>=180&&x<=620){const value=Math.round(Math.max(0,Math.min(100,(x-180)/440*100)));const current=[musicVolume,effectsVolume,narratorVolume][index-1];changeAudioVolume(index-1,value-current);}
       }
-    }else if(x>=145&&x<=655&&y>=470&&y<=530){state=settingsReturnState;}
+    }else if(x>=125&&x<=675&&y>=475&&y<=545){state=settingsReturnState;}
     return;
   }
   // The first later click only unlocks browser audio; it must never also skip the intro.
