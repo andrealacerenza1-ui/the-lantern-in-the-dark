@@ -2819,8 +2819,10 @@ function drawIntro() {
   ctx.restore();
   ctx.fillStyle="#03050a";ctx.fillRect(0,0,W,35);ctx.fillRect(0,H-35,W,35);
   ctx.globalAlpha=.08;for(let i=0;i<55;i++){const x=(i*137+t*9)%W,y=(i*71+t*17)%H;ctx.fillStyle="#f4e7ce";ctx.fillRect(x,y,1,1);}ctx.globalAlpha=1;
-  // Subtitles use the MP3-backed scene clock. Each shot starts at a measured
-  // vocal marker (PROLOGUE_LYRIC_MARKERS), so the lyric appears with the sung phrase.
+  // Subtitles trail the scene clock slightly because the recorded vocal enters
+  // later than the current caption reveal. Keep text from getting ahead of the singer.
+  const PROLOGUE_SUBTITLE_DELAY = 2.4;
+  const subtitleElapsed = Math.max(0,introSceneElapsed-PROLOGUE_SUBTITLE_DELAY);
   const caption=introScenes[scene];
   if(caption){
     ctx.save();
@@ -2831,17 +2833,16 @@ function drawIntro() {
     ctx.globalAlpha=fade;ctx.fillStyle=band;ctx.fillRect(70,462,660,96);
     ctx.textAlign="center";ctx.shadowColor="rgba(0,0,0,.9)";ctx.shadowBlur=8;
     ctx.fillStyle="#f1e8d8";ctx.font="italic 18px Georgia";
-    // The two narration lines enter separately instead of appearing as one block.
+    // Reveal the narration lines only after the vocal offset has elapsed.
     caption.lines.forEach((line,i)=>{
       const lineStart = i === 0 ? 0.35 : 2.35;
-      const lineAlpha=Math.min(1,Math.max(0,(introSceneElapsed-lineStart)/.42));
+      const lineAlpha=Math.min(1,Math.max(0,(subtitleElapsed-lineStart)/.42));
       ctx.globalAlpha=fade*lineAlpha;
       ctx.fillText(line,400,493+i*23,630);
     });
-    // The lyric subtitle begins on the recorded vocal marker for this scene.
-    // Keep it visible through the opening phrase, then fade before the next shot.
-    const lyricFadeIn=Math.min(1,Math.max(0,introSceneElapsed/.28));
-    const lyricFadeOut=Math.min(1,Math.max(0,(5.0-introSceneElapsed)/.65));
+    // The sung lyric follows the same delayed clock, avoiding subtitles that lead the voice.
+    const lyricFadeIn=Math.min(1,Math.max(0,subtitleElapsed/.28));
+    const lyricFadeOut=Math.min(1,Math.max(0,(5.0-subtitleElapsed)/.65));
     ctx.globalAlpha=fade*lyricFadeIn*lyricFadeOut;
     ctx.fillStyle="#e4c78e";ctx.font="italic 12px Georgia";
     ctx.fillText("♪  "+caption.choir+"  ♪",400,545,620);
