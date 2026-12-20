@@ -337,11 +337,56 @@ function currentMusicTheme() {
     return {key:"ending:"+endingType,theme:{name:"ending",notes:[196,233.08,277.18,329.63,293.66,261.63,233.08,196,174.61,220,261.63,233.08],beat:620,wave:"sine"}};
   }
   if (state === "intro" || state === "loading") {
-    return {key:"prologue",theme:{name:"prologue",notes:[130.81,196,261.63,233.08,174.61,220,196,146.83,164.81,220,261.63,196],beat:590,wave:"sine"}};
+    return {key:"prologue",theme:{name:"prologue",notes:[293.66,349.23,440,523.25],beat:500,wave:"sine"}};
   }
   return {key:"room:"+room,theme:base};
 }
+function orchestralNote(frequency,duration,instrument,volume) {
+  if(!audioReady()||musicVolume<=0)return;
+  const now=audioCtx.currentTime, level=volume*musicVolume/100;
+  try {
+    const out=audioCtx.createGain();out.gain.setValueAtTime(1,now);out.connect(audioCtx.destination);
+    if(instrument==="piano"){
+      [[1,1],[2,.34],[3,.12]].forEach(([ratio,amp])=>{
+        const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+        osc.type="sine";osc.frequency.value=frequency*ratio;gain.gain.setValueAtTime(level*amp,now);
+        gain.gain.exponentialRampToValueAtTime(.0001,now+Math.max(.18,duration));
+        osc.connect(gain);gain.connect(out);osc.start(now);osc.stop(now+duration+.03);
+      });
+    } else {
+      const osc=audioCtx.createOscillator(),filter=audioCtx.createBiquadFilter(),gain=audioCtx.createGain();
+      osc.type=instrument==="violin"?"sawtooth":"sine";osc.frequency.setValueAtTime(frequency,now);
+      filter.type="lowpass";filter.frequency.value=instrument==="violin"?1900:2700;filter.Q.value=.55;
+      if(instrument==="violin"){
+        const vibrato=audioCtx.createOscillator(),vGain=audioCtx.createGain();
+        vibrato.frequency.value=5.1;vGain.gain.value=frequency*.0035;vibrato.connect(vGain);vGain.connect(osc.frequency);vibrato.start(now);vibrato.stop(now+duration+.1);
+        gain.gain.setValueAtTime(.0001,now);gain.gain.linearRampToValueAtTime(level,now+.28);
+        gain.gain.setValueAtTime(level*.82,now+Math.max(.3,duration-.18));
+      }else{
+        gain.gain.setValueAtTime(.0001,now);gain.gain.linearRampToValueAtTime(level,now+.09);
+        gain.gain.setValueAtTime(level*.72,now+Math.max(.1,duration-.16));
+      }
+      gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+      osc.connect(filter);filter.connect(gain);gain.connect(out);osc.start(now);osc.stop(now+duration+.03);
+    }
+    out.gain.setValueAtTime(1,now);out.gain.setValueAtTime(.0001,now+duration+.04);
+  } catch(error) {}
+}
+function playOrchestralPrologue(step) {
+  // Original Vespera theme: intimate piano, singing strings and a clear, breathy flute.
+  const piano=[293.66,349.23,440,523.25,440,349.23,392,466.16,349.23,440,523.25,587.33,523.25,440,392,349.23];
+  const flute=[587.33,523.25,440,392,440,523.25,587.33,698.46,659.25,587.33,523.25,440,392,440,523.25,587.33];
+  const chords=[[146.83,174.61,220],[130.81,155.56,196],[116.54,146.83,174.61],[130.81,164.81,196]];
+  const beat=step%16, bar=Math.floor(step/4)%4;
+  orchestralNote(piano[beat],1.35,"piano",.035);
+  if(beat%4===0){
+    chords[bar].forEach((n,i)=>orchestralNote(n,2.25,"violin",i===0?.018:.013));
+    orchestralNote(chords[bar][0]/2,2.8,"violin",.012);
+  }
+  if(beat%2===0)orchestralNote(flute[beat],1.05,"flute",.019);
+}
 function playMusicBeat(theme, step) {
+  if(theme.name==="prologue"){playOrchestralPrologue(step);return;}
   const note=theme.notes[step%theme.notes.length];
   const duration=theme.beat/1000*.92;
   tone(note,duration,theme.wave,theme.wave==="sawtooth"?.006:.009,"music");
@@ -2960,19 +3005,8 @@ function drawIntro() {
   vignette();
   ctx.fillStyle="#03050a";ctx.fillRect(0,0,W,35);ctx.fillRect(0,H-35,W,35);
   ctx.globalAlpha=.08;for(let i=0;i<55;i++){const x=(i*137+t*9)%W,y=(i*71+t*17)%H;ctx.fillStyle="#f4e7ce";ctx.fillRect(x,y,1,1);}ctx.globalAlpha=1;
-  // Subtitles are restrained and sit inside the lower cinematic bar.
-  ctx.globalAlpha=fade;
-  const subtitleWash=ctx.createLinearGradient(0,480,0,565);
-  subtitleWash.addColorStop(0,"rgba(3,5,10,0)");subtitleWash.addColorStop(.22,"rgba(3,5,10,.72)");subtitleWash.addColorStop(1,"rgba(3,5,10,.88)");
-  ctx.fillStyle=subtitleWash;ctx.fillRect(35,475,730,90);
-  ctx.textAlign="center";ctx.fillStyle="#f4ead8";ctx.font="italic 17px Georgia";
-  ctx.shadowColor="rgba(0,0,0,.9)";ctx.shadowBlur=8;
-  ctx.fillText(introScenes[scene].lines[0],400,515);
-  if(introScenes[scene].lines[1])ctx.fillText(introScenes[scene].lines[1],400,540);
-  ctx.shadowBlur=0;
-  ctx.globalAlpha=1;
+  // No spoken narration or captions: let the orchestral score and images tell the story.
   if(t>59){ctx.textAlign="right";ctx.fillStyle="rgba(218,207,184,.7)";ctx.font="10px monospace";ctx.fillText("PRESS Z TO SKIP",755,579);ctx.textAlign="left";}
-  ctx.fillStyle="#c8b98f";ctx.font="10px monospace";ctx.fillText("V  NARRATOR "+(narratorEnabled?"ON":"OFF")+"   M  MUSIC "+(musicEnabled?"ON":"OFF"),18,579);
   ctx.globalAlpha=1;ctx.textAlign="left";
 }
 
@@ -3180,23 +3214,16 @@ function update(dt) {
   } else if (state === "intro") {
     introAge += dt;
     introSceneElapsed += dt;
-    if (pressed("v")) toggleNarrator();
-    else if (pressed("m")) toggleMusic();
-    if (narratorEnabled && audioUnlocked && narrationSceneIndex !== introSceneIndex) speakIntroScene(introSceneIndex);
-    const waitingForNarration = narratorEnabled && audioUnlocked && narrationSceneIndex === introSceneIndex && !introNarrationDone;
-    if (introSceneElapsed >= 8 && !waitingForNarration) {
+    if (pressed("m")) toggleMusic();
+    if (introSceneElapsed >= 8) {
       if (introSceneExitElapsed < 0) introSceneExitElapsed = 0;
       else introSceneExitElapsed += dt;
-    } else introSceneExitElapsed = -1;
-    if (introSceneExitElapsed >= 0.85) {
-      if (introSceneIndex >= introScenes.length - 1) {
-        stopNarration(); state = "title";
-      } else {
-        introSceneIndex++; introSceneElapsed = 0; introSceneExitElapsed = -1;
-        introNarrationDone = true; narrationSceneIndex = -1;
-      }
     }
-    if (introAge >= 60 && pressed("z", "enter", " ")) { stopNarration(); state = "title"; }
+    if (introSceneExitElapsed >= 0.85) {
+      if (introSceneIndex >= 8) state = "title";
+      else { introSceneIndex++; introSceneElapsed = 0; introSceneExitElapsed = -1; }
+    }
+    if (introAge >= 60 && pressed("z", "enter", " ")) state = "title";
   }
   else if (state === "world") worldUpdate(dt);
   else if (state === "cutscene") {
@@ -3379,7 +3406,7 @@ function unlockGameAudio() {
   }
   // If the gesture happens during the loading screen, update() starts
   // the narrator automatically as soon as the cinematic intro begins.
-  if (state === "intro" && narratorEnabled) speakIntroScene(introSceneIndex);
+
 }
 window.addEventListener("pointerdown", unlockGameAudio, {passive:true});
 window.addEventListener("keydown", unlockGameAudio);
