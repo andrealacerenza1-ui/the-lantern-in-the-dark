@@ -31,7 +31,7 @@ export function drawEliasSprite(pixel, rect, palette, walkFrame = 0) {
   f(15,6,1,2,d); f(15,8,1,2,g);
   // Socket continues into a visible dark lamp stem: no floating head.
   f(9,9,6,1,g); f(10,10,4,2,d); f(9,12,6,1,d);
-  f(10,13,4,3,d);
+  f(10,13,4,4,d);
   // Narrow shoulders join the stem and the coat into one continuous silhouette.
   f(8,16,8,2,d); f(7,17,10,2,d);
   f(9,16,1,2,g); f(14,16,1,2,g);
