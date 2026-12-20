@@ -14,7 +14,8 @@ const nativeFillText = ctx.fillText.bind(ctx);
 ctx.fillText = (value, ...args) => nativeFillText(t(value), ...args);
 const W = 800, H = 600;
 const helpElement=document.getElementById("help");
-if(helpElement)helpElement.textContent=getLanguage()==="it"?"MENU: ↑ / ↓ + INVIO O CLIC · MOVIMENTO: WASD / FRECCE · INTERAGISCI: Z / INVIO · INVENTARIO: X · STATO: C · SALVA: P · PAUSA: ESC":"MENU: ↑ / ↓ + ENTER OR CLICK · MOVE: WASD / ARROWS · INTERACT: Z / ENTER · INVENTORY: X · STATUS: C · SAVE: P · PAUSE: ESC";
+function selectLanguage(value){setLanguage(value);if(helpElement)helpElement.textContent=getLanguage()==="it"?"MENU: ↑ / ↓ + INVIO O CLIC · MOVIMENTO: WASD / FRECCE · INTERAGISCI: Z / INVIO · INVENTARIO: X · STATO: C · SALVA: P · PAUSA: ESC":"MENU: ↑ / ↓ + ENTER OR CLICK · MOVE: WASD / ARROWS · INTERACT: Z / ENTER · INVENTORY: X · STATUS: C · SAVE: P · PAUSE: ESC";}
+if(helpElement)selectLanguage(getLanguage());
 ctx.imageSmoothingEnabled = false;
 
 const PLAYER_HEIGHT = 1.6;
@@ -3301,8 +3302,8 @@ function update(dt) {
     if (pressed("escape", "enter", "o")) state = settingsReturnState;
     else if (pressed("arrowup", "w")) settingsSelection = (settingsSelection + 3) % 4;
     else if (pressed("arrowdown", "s")) settingsSelection = (settingsSelection + 1) % 4;
-    else if (pressed("arrowleft", "a")) { if(settingsSelection===0)setLanguage(getLanguage()==="it"?"en":"it"); else changeAudioVolume(settingsSelection-1, -5); }
-    else if (pressed("arrowright", "d")) { if(settingsSelection===0)setLanguage(getLanguage()==="it"?"en":"it"); else changeAudioVolume(settingsSelection-1, 5); }
+    else if (pressed("arrowleft", "a")) { if(settingsSelection===0)selectLanguage(getLanguage()==="it"?"en":"it"); else changeAudioVolume(settingsSelection-1, -5); }
+    else if (pressed("arrowright", "d")) { if(settingsSelection===0)selectLanguage(getLanguage()==="it"?"en":"it"); else changeAudioVolume(settingsSelection-1, 5); }
     else if (pressed("home")&&settingsSelection>0) changeAudioVolume(settingsSelection-1, -100);
     else if (pressed("end")&&settingsSelection>0) changeAudioVolume(settingsSelection-1, 100);
   }
@@ -3479,7 +3480,7 @@ canvas.addEventListener("pointerdown", event=>{
   }
   if(state==="settings"){
     if(y>=157&&y<=465){
-      if(y<205){settingsSelection=0;if(x>=194&&x<=604)setLanguage(getLanguage()==="it"?"en":"it");}
+      if(y<205){settingsSelection=0;if(x>=194&&x<=604)selectLanguage(getLanguage()==="it"?"en":"it");}
       else{const index=Math.max(1,Math.min(3,Math.floor((y-220)/75)+1));settingsSelection=index;
         if(x>=194&&x<=604){const value=Math.round(Math.max(0,Math.min(100,(x-194)/410*100)));const current=[musicVolume,effectsVolume,narratorVolume][index-1];changeAudioVolume(index-1,value-current);}
       }
