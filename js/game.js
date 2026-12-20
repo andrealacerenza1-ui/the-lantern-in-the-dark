@@ -707,6 +707,7 @@ function finishDialog() {
 }
 function advanceDialog() {
   if (!dialog) return;
+  if(dialog.choice) return;
   const pages = dialog.pagesByLine[dialog.index] || [[""]];
   const currentPage = pages[dialog.page] || [""];
   const pageLength = currentPage.join("\n").length;
@@ -1502,10 +1503,65 @@ function returnToCorridor() {
   notify("You return to the Last Corridor.");
 }
 
+function startChoiceDialog(id, speaker, portrait, question, options) {
+  dialog = { lines:[question], speakers:[speaker], pagesByLine:[paginateText(t(question))],
+    index:0,page:0,reveal:9999,portrait,onEnd:null,
+    choice:{id,options,selected:0} };
+  dialogReturnState="world"; dialogueSoundCursor=0; soundEffect("advance"); state="dialog";
+}
+function chooseDialogOption(index) {
+  if(!dialog?.choice) return;
+  const choice=dialog.choice, option=choice.options[index];
+  if(!option) return;
+  dialog=null; state="world";
+  const key="choice_"+choice.id;
+  flags[key]=true;
+  if(option.kind==="mercy") flags.choice_mercy=(Number(flags.choice_mercy)||0)+1;
+  if(option.kind==="truth") flags.choice_truth=(Number(flags.choice_truth)||0)+1;
+  if(option.kind==="trust") flags.choice_trust=(Number(flags.choice_trust)||0)+1;
+  startDialog([choice.speaker+": "+option.response],choice.portrait,"world",()=>{
+    if(option.kind==="mercy") spared++;
+    if(option.kind==="cruel") defeated++;
+  });
+}
+
 /* ---------------------- NPC INTERACTIONS ------------------- */
 function interact(object) {
   if (!object) return;
   tone(520, 0.07);
+  const choiceSets = {
+    elias:{done:flags.lantern,speaker:"ELIAS",portrait:"elias",question:"ELIAS: Before you go, tell me what you believe a person owes to someone who is afraid.",options:[
+      {label:"A little patience.",it:"Un po' di pazienza.",response:"That is a kinder answer than most people manage. Patience is a lantern that does not burn out quickly.",kind:"mercy"},
+      {label:"The truth, even when it hurts.",it:"La verità, anche quando fa male.",response:"Yes. Though I have learned that truth needs a gentle hand, or it becomes another weapon.",kind:"truth"},
+      {label:"Nothing. Fear is theirs to face.",it:"Niente. La paura spetta a loro affrontarla.",response:"A hard answer. I hope the world gives you more mercy than you are prepared to give it.",kind:"cruel"}
+    ]},
+    mira:{done:flags.met_mira,speaker:"MIRA",portrait:"mira",question:"MIRA: If you found your brother changed by the water, would you still reach for his hand?",options:[
+      {label:"Yes. He is still my brother.",it:"Sì. È sempre mio fratello.",response:"Thank you. I needed to hear someone say that. Maybe love can recognise us when memory cannot.",kind:"mercy"},
+      {label:"I would ask him what he wants.",it:"Gli chiederei cosa vuole lui.",response:"That's fair. I keep deciding what he needs without asking. Maybe I should stop doing that.",kind:"trust"},
+      {label:"I don't know if I could.",it:"Non so se ne sarei capace.",response:"Neither do I. At least you didn't pretend to be certain.",kind:"truth"}
+    ]},
+    archivist:{done:flags.met_archivist,speaker:"THE ARCHIVIST",portrait:"archivist",question:"THE ARCHIVIST: When a painful memory belongs to someone else, should it be preserved or allowed to rest?",options:[
+      {label:"Preserve it. It deserves to be remembered.",it:"Conservarlo. Merita di essere ricordato.",response:"A principled choice. I shall make room for it, though I will not pretend that remembering is painless.",kind:"truth"},
+      {label:"Let it rest. Not every wound needs a record.",it:"Lasciarlo riposare. Non ogni ferita va registrata.",response:"An unexpectedly compassionate answer. Perhaps an archive should know when to close a drawer.",kind:"mercy"},
+      {label:"Ask the person it belongs to.",it:"Chiederlo alla persona a cui appartiene.",response:"Consent. How unfashionably wise. I shall add that to the catalogue.",kind:"trust"}
+    ]},
+    actor:{done:flags.met_actor,speaker:"THE ACTOR",portrait:"actor",question:"THE ACTOR: What makes a performance real: the applause, the audience, or the feeling behind it?",options:[
+      {label:"The feeling behind it.",it:"Il sentimento che c'è dietro.",response:"Bravo! At last, someone who understands the stage is built inside the heart. No ticket required.",kind:"mercy"},
+      {label:"The people who witness it.",it:"Le persone che lo guardano.",response:"Ah, an audience-minded soul! Then perhaps I have not been performing to empty seats after all.",kind:"trust"},
+      {label:"Nothing. It is all an illusion.",it:"Niente. È tutta un'illusione.",response:"A devastating review. And yet... even an illusion can leave a real ache.",kind:"truth"}
+    ]},
+    clockkeeper:{done:flags.met_clockkeeper,speaker:"THE CLOCKKEEPER",portrait:"clockkeeper",question:"THE CLOCKKEEPER: If you could repair one moment in your past, would you change it?",options:[
+      {label:"Yes. Some things should never have happened.",it:"Sì. Certe cose non sarebbero mai dovute accadere.",response:"I understand. But beware: remove one gear and the whole clock may tell a different story.",kind:"truth"},
+      {label:"No. I would rather learn from it.",it:"No. Preferisco imparare da ciò che è successo.",response:"A difficult wisdom. The past remains heavy, but it need not hold the pendulum.",kind:"mercy"},
+      {label:"I would ask who else was affected.",it:"Chiederei chi altro ne ha subito le conseguenze.",response:"You think beyond your own clock. That is rarer than you imagine.",kind:"trust"}
+    ]}
+  };
+  const set=choiceSets[object.id];
+  if(set?.done&&!flags["choice_"+object.id]){
+    startChoiceDialog(object.id,set.speaker,set.portrait,t(set.question),set.options.map(o=>({label:t(o.label),response:t(o.response),kind:o.kind})));
+    dialog.choice.speaker=set.speaker;dialog.choice.portrait=set.portrait;
+    return;
+  }
   switch (object.id) {
     case "elias":
       if (!flags.lantern) {
@@ -3266,7 +3322,12 @@ function update(dt) {
         }
       }
     }
-    if (pressed("escape")) openPause();
+    if(dialog?.choice){
+      if(pressed("arrowup","w"))dialog.choice.selected=(dialog.choice.selected+dialog.choice.options.length-1)%dialog.choice.options.length;
+      else if(pressed("arrowdown","s"))dialog.choice.selected=(dialog.choice.selected+1)%dialog.choice.options.length;
+      else if(pressed("z","enter"))chooseDialogOption(dialog.choice.selected);
+      else if(pressed("escape"))openPause();
+    } else if (pressed("escape")) openPause();
     else if (pressed("z", "enter")) advanceDialog();
   } else if (state === "puzzle") puzzleUpdate(dt);
   else if (state === "battle") battleUpdate(dt);
@@ -3338,6 +3399,17 @@ function drawDialog() {
   ctx.font = "bold 13px monospace"; ctx.fillText(t(speaker), 190, 424);
   ctx.fillStyle = "#fff"; ctx.font = "19px Georgia";
   visibleLines.forEach((line, index) => ctx.fillText(line, 190, 454 + index * 27));
+  if(dialog.choice){
+    ctx.fillStyle="rgba(12,17,29,.97)";ctx.fillRect(184,466,570,101);
+    ctx.strokeStyle="#c4a36d";ctx.lineWidth=1;ctx.strokeRect(184,466,570,101);
+    dialog.choice.options.forEach((option,i)=>{
+      const y=488+i*25,selected=i===dialog.choice.selected;
+      ctx.fillStyle=selected?"#f2d69b":"#d4d0c6";ctx.font=selected?"bold 14px monospace":"13px monospace";
+      ctx.fillText((selected?"▶ ":"  ")+(i+1)+". "+option.label,198,y);
+    });
+    ctx.fillStyle="#b9a98e";ctx.font="10px monospace";ctx.fillText(getLanguage()==="it"?"↑ / ↓ SCEGLI · Z / INVIO CONFERMA":"↑ / ↓ CHOOSE · Z / ENTER CONFIRM",570,559);
+    return;
+  }
   const complete = dialog.reveal >= fullText.length;
   ctx.fillStyle = complete ? "#e5d19c" : "#aaa"; ctx.font = "12px Arial";
   ctx.fillText(complete ? "Z / ENTER — CONTINUE" : "Z / ENTER — REVEAL", 575, 558);
@@ -3498,7 +3570,14 @@ canvas.addEventListener("pointerdown", event=>{
   }
   // The first later click only unlocks browser audio; it must never also skip the intro.
   if(state==="intro"&&audioUnlocked&&introAge>3&&x>560&&y>535){introSkipRequested=true;return;}
-  if(state==="cutscene"){if(x>555&&y<48)cutsceneSkipRequested=true;else if(y>=438)cutsceneAdvanceRequested=true;}
+  if(state==="dialog"&&dialog?.choice){
+    if(y>=470&&y<=555){
+      const index=Math.max(0,Math.min(dialog.choice.options.length-1,Math.floor((y-477)/25)));
+      dialog.choice.selected=index;chooseDialogOption(index);
+    }
+    return;
+  }
+    if(state==="cutscene"){if(x>555&&y<48)cutsceneSkipRequested=true;else if(y>=438)cutsceneAdvanceRequested=true;}
 });
 window.addEventListener("pointerdown", () => { if(state!=="loading") unlockGameAudio(); }, {passive:true});
 window.addEventListener("keydown", () => { if(state!=="loading") unlockGameAudio(); });
