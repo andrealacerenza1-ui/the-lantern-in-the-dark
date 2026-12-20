@@ -49,7 +49,7 @@ loadEmbeddedImage(sprites, "mira", "assets/characters/mira/portrait.webp");
 loadEmbeddedImage(sprites, "archivist", "assets/characters/archivist/portrait.webp");
 loadEmbeddedImage(sprites, "actor", "assets/characters/actor/portrait.webp");
 loadEmbeddedImage(sprites, "clockkeeper", "assets/characters/clockkeeper/portrait.webp");
-loadEmbeddedImage(sprites, "hero", "hero.webp");
+loadEmbeddedImage(sprites, "hero", "assets/characters/hero/portrait.webp");
 loadEmbeddedImage(sprites, "elias", "assets/characters/elias/portrait.webp");
 loadEmbeddedImage(sprites, "shadow", "boss-shadow.webp");
 loadEmbeddedImage(sprites, "mask", "boss-mask.webp");
