@@ -137,11 +137,17 @@ prologueVideoAudio.loop = false;
 prologueVideoAudio.preservesPitch = true;
 prologueVideoAudio.volume = musicVolume / 100;
 prologueVideoAudio.preload = "auto";
+prologueVideoAudio.setAttribute("playsinline", "");
+prologueVideoAudio.setAttribute("webkit-playsinline", "");
 document.body.appendChild(prologueVideoAudio);
+let prologueAudioLoadFailed = false;
+prologueVideoAudio.addEventListener("canplay", () => { prologueAudioLoadFailed = false; preparePrologueAudio(); syncPrologueAudio(); });
+prologueVideoAudio.addEventListener("error", () => { prologueAudioLoadFailed = true; });
+try { prologueVideoAudio.load(); } catch (error) {}
 // Timings measured from the selected Suno recording (68.3 BPM, 4/4).
 // Each new shot begins on the corresponding sung phrase, not at an arbitrary interval.
 const PROLOGUE_LYRIC_MARKERS = [0,17.729,24.026,30.82,37.03,43.776,51.028,63.649,71.731];
-const PROLOGUE_TRACK_DURATION = 89.4;
+const PROLOGUE_TRACK_DURATION = 95.216;
 function getPrologueTotalDuration() {
   const duration = prologueVideoAudio.duration;
   return Number.isFinite(duration) && duration > 0 ? duration : PROLOGUE_TRACK_DURATION;
@@ -164,6 +170,8 @@ function syncPrologueAudio() {
     return;
   }
   preparePrologueAudio();
+  // Wait until the browser has buffered playable audio; retry on the canplay event.
+  if (prologueVideoAudio.readyState < 2 || prologueVideoAudio.error) return;
   const duration = prologueVideoAudio.duration;
   const target = introAge;
   if (Number.isFinite(duration) && target >= duration - 0.08) {
@@ -2903,7 +2911,8 @@ function loadGame() {
 
 /* ------------------------- LOADING SCREEN ------------------------- */
 function drawLoading() {
-  const t=loadingAge, progress=Math.min(1,t/3.4);
+  const t=loadingAge, soundtrackReady=prologueVideoAudio.readyState>=2&&!prologueVideoAudio.error;
+  const progress=Math.min(1,t/3.4);
   // A close-up of the abandoned ticket hall: deliberately unlike the title menu.
   const bg=ctx.createLinearGradient(0,0,0,H);
   bg.addColorStop(0,"#101a1b");bg.addColorStop(.52,"#26302b");bg.addColorStop(1,"#111617");
@@ -2952,7 +2961,8 @@ function drawLoading() {
 
   // A restrained loading indicator, integrated into the ticket-counter panel.
   ctx.textAlign="center";ctx.fillStyle="#c7b98e";ctx.font="bold 12px monospace";
-  const messages=["CHECKING THE DEPARTURE BOARD","LOOKING FOR A VALID TICKET","THE LAST TRAIN IS APPROACHING"];
+  const messages=soundtrackReady?["SOUNDTRACK READY","THE LAST TRAIN IS APPROACHING","WELCOME TO VESPERA"]:
+    ["LOADING YOUR ORIGINAL SOUNDTRACK","BUFFERING THE MUSIC","PREPARING THE LAST TRAIN"];
   ctx.fillText(messages[Math.min(2,Math.floor(progress*3))],400,579);
   ctx.fillStyle="#111817";ctx.fillRect(270,588,260,5);
   ctx.fillStyle="#c3a36a";ctx.fillRect(270,588,260*progress,5);
@@ -3408,7 +3418,9 @@ function update(dt) {
   if (state !== "pause") worldTime += dt;
   if (state === "loading") {
     loadingAge += dt;
-    if (loadingAge >= 3.4) {
+    const soundtrackReady = prologueVideoAudio.readyState >= 2 && !prologueVideoAudio.error;
+    const loadingTimedOut = loadingAge >= 15 || prologueAudioLoadFailed;
+    if (loadingAge >= 3.4 && (soundtrackReady || loadingTimedOut)) {
       state = "intro"; introAge = 0; introSceneIndex = 0; introSceneElapsed = 0;
       introSceneExitElapsed = -1; introNarrationDone = true; narrationSceneIndex = -1; loadingAge = 3.4;
       try { prologueVideoAudio.pause(); prologueVideoAudio.currentTime = 0; } catch (error) {}
