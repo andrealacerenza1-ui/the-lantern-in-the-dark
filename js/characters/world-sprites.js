@@ -518,16 +518,16 @@ export function getDirectionalSprite(id, walkFrame, sourceSprite, facing) {
     } else {
       const flip = facing === "left";
       if (flip) { ctx.translate(24,0); ctx.scale(-1,1); }
-      // Side view: broad trapezoid cloth shade, unmistakable lower metal rim.
-      p(10,0,4,1,"#241d24"); p(9,1,6,1,"#241d24");
-      p(8,2,8,1,"#241d24"); p(7,3,10,1,"#241d24");
-      p(6,4,12,1,"#241d24"); p(5,5,14,1,"#241d24");
-      p(4,6,16,1,"#241d24"); p(3,7,18,1,"#241d24");
-      p(2,8,20,2,"#241d24"); p(2,10,20,2,"#241d24");
-      p(11,0,2,1,"#d4a94f"); p(9,2,6,1,"#f5df9b");
-      p(8,3,8,1,"#f2dc98"); p(7,4,10,1,"#f5df9b");
-      p(6,5,12,1,"#e8c66f"); p(5,6,14,1,"#f5df9b");
-      p(4,7,16,1,"#e8c66f"); p(3,8,18,1,"#f5df9b");
+      // Side profile of a real table-lamp shade: a broad, flat crown,
+      // gently flared cloth sides and a straight lower rim. Never a pointed cone.
+      p(8,0,8,1,"#241d24"); p(7,1,10,1,"#241d24");
+      p(6,2,12,1,"#241d24"); p(5,3,14,1,"#241d24");
+      p(4,4,16,1,"#241d24"); p(3,5,18,1,"#241d24");
+      p(2,6,20,4,"#241d24"); p(2,10,20,2,"#241d24");
+      p(9,0,6,1,"#f5df9b"); p(8,1,8,1,"#f2dc98");
+      p(7,2,10,1,"#f5df9b"); p(6,3,12,1,"#e8c66f");
+      p(5,4,14,1,"#f5df9b"); p(4,5,16,1,"#e8c66f");
+      p(3,6,18,1,"#f5df9b"); p(3,7,18,2,"#f2dc98");
       p(3,9,18,1,"#e8c66f"); p(3,10,18,1,"#d4a94f");
       p(3,11,18,1,"#e6bd69");
       // Pull chain is attached to the rim, not floating beside a candle.
