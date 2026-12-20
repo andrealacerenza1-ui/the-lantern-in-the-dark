@@ -2,6 +2,10 @@ import { pixelCharacterStyle } from "./index.js";
 import { drawFishermanSprite } from "./fisherman.js";
 import { drawHeroSprite } from "./hero.js";
 import { drawEliasSprite } from "./elias.js";
+import { drawMiraSprite } from "./mira.js";
+import { drawArchivistSprite } from "./archivist.js";
+import { drawActorSprite } from "./actor.js";
+import { drawClockkeeperSprite } from "./clockkeeper.js";
 
 const pixelSpriteCache = Object.create(null);
 
@@ -24,6 +28,18 @@ export function makePixelCharacter(id, walkFrame = 0) {
 
   if (id === "hero" || id === "elias") {
     (id === "hero" ? drawHeroSprite : drawEliasSprite)(pixel, rect, style, walkFrame);
+    pixelSpriteCache[cacheKey] = canvasSprite;
+    return canvasSprite;
+  }
+
+  const dedicatedRenderers = {
+    mira: drawMiraSprite,
+    archivist: drawArchivistSprite,
+    actor: drawActorSprite,
+    clockkeeper: drawClockkeeperSprite
+  };
+  if (dedicatedRenderers[id]) {
+    dedicatedRenderers[id](pixel, rect, style, walkFrame);
     pixelSpriteCache[cacheKey] = canvasSprite;
     return canvasSprite;
   }
