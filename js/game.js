@@ -1,7 +1,7 @@
 "use strict";
 
 import { rooms, roomCutscenes, puzzleData, bosses, introScenes, musicThemes, bossMusicThemes, roomObjects } from "./data/content.js";
-import { t, getLanguage, setLanguage } from "./i18n.js?v=it-natural-20261220";
+import { t, getLanguage, setLanguage } from "./i18n.js?v=it-natural-20261220b";
 
 /* =========================================================
    THE LANTERN IN THE DARK
