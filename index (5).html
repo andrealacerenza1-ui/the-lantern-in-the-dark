@@ -35,12 +35,20 @@ ctx.imageSmoothingEnabled = false;
 const PLAYER_HEIGHT = 1.6;
 const keys = Object.create(null);
 const justPressed = new Set();
+let introSkipRequested = false;
+let cutsceneAdvanceRequested = false;
+let cutsceneSkipRequested = false;
 
 window.addEventListener("keydown", event => {
   const key = event.key.toLowerCase();
   if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) event.preventDefault();
   if (!keys[key]) justPressed.add(key);
   keys[key] = true;
+  if (state === "intro" && ["z","enter"," "].includes(key)) introSkipRequested = true;
+  if (state === "cutscene") {
+    if (key === "escape") cutsceneSkipRequested = true;
+    else if (["z","enter"," "].includes(key)) cutsceneAdvanceRequested = true;
+  }
 });
 window.addEventListener("keyup", event => { keys[event.key.toLowerCase()] = false; });
 window.addEventListener("blur", () => {
@@ -3126,7 +3134,7 @@ function drawIntro() {
     ctx.fillText("♪  "+caption.choir+"  ♪",400,545,620);
     ctx.restore();
   }
-  if(t>59){ctx.textAlign="right";ctx.fillStyle="rgba(218,207,184,.7)";ctx.font="10px monospace";ctx.fillText("PRESS Z TO SKIP",755,579);ctx.textAlign="left";}
+  if(t>3){ctx.textAlign="right";ctx.fillStyle="rgba(218,207,184,.88)";ctx.font="11px monospace";ctx.fillText("CLICK HERE OR PRESS Z TO SKIP",755,579);ctx.textAlign="left";}
   ctx.globalAlpha=1;ctx.textAlign="left";
 }
 
@@ -3343,13 +3351,14 @@ function update(dt) {
       if (introSceneIndex >= 8) state = "title";
       else { introSceneIndex++; introSceneElapsed = 0; introSceneExitElapsed = -1; }
     }
-    if (introAge >= 60 && pressed("z", "enter", " ")) state = "title";
+    if (introAge >= 3 && (introSkipRequested || pressed("z", "enter", " "))) { introSkipRequested=false;state="title";musicSceneKey="";musicNextAt=0; }
   }
   else if (state === "world") worldUpdate(dt);
   else if (state === "cutscene") {
     if (cutscene) cutscene.age += dt;
-    if (pressed("escape")) finishCutscene();
-    else if (pressed("z", "enter", " ") && cutscene) {
+    if (cutsceneSkipRequested || pressed("escape")) { cutsceneSkipRequested=false;cutsceneAdvanceRequested=false;finishCutscene(); }
+    else if ((cutsceneAdvanceRequested || pressed("z", "enter", " ")) && cutscene) {
+      cutsceneAdvanceRequested=false;
       const beat = roomCutscenes[cutscene.room].beats[cutscene.index];
       if (cutscene.age * 42 < beat.text.length) cutscene.age = beat.text.length / 42 + 0.05;
       else advanceCutscene();
@@ -3519,19 +3528,23 @@ requestAnimationFrame(loop);
 /* Unlock audio on the first ordinary interaction: no need to press M. */
 function unlockGameAudio() {
   audioUnlocked = true;
-  // Resume the browser audio context directly inside the user's gesture.
-  audioReady();
-  if (musicEnabled && (state === "title" || state === "intro" || state === "loading")) {
-    startMusic();
-    // Some browsers finish resuming AudioContext asynchronously.
-    if (audioCtx && audioCtx.state === "suspended") {
-      audioCtx.resume().then(() => {
-        if (musicEnabled && (state === "title" || state === "intro" || state === "loading")) startMusic();
-      }).catch(() => {});
-    }
-  }
-
+  if (!audioReady()) return;
+  const context=audioCtx;
+  const resume=context.state==="suspended" ? context.resume() : Promise.resolve();
+  Promise.resolve(resume).then(()=>{
+    if(!musicEnabled)return;
+    musicSceneKey="";musicNextAt=0;
+    if(!musicTimer)startMusic();
+  }).catch(()=>{});
+  if(musicEnabled&&!musicTimer)startMusic();
 }
+canvas.addEventListener("pointerdown", event=>{
+  const rect=canvas.getBoundingClientRect();
+  const x=(event.clientX-rect.left)*W/rect.width;
+  const y=(event.clientY-rect.top)*H/rect.height;
+  if(state==="intro"&&introAge>3&&x>560&&y>535){introSkipRequested=true;return;}
+  if(state==="cutscene"){if(x>555&&y<48)cutsceneSkipRequested=true;else if(y>=438)cutsceneAdvanceRequested=true;}
+});
 window.addEventListener("pointerdown", unlockGameAudio, {passive:true});
 window.addEventListener("keydown", unlockGameAudio);
 </script>
