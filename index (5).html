@@ -703,13 +703,11 @@ function drawCutsceneEffect(kind,age){
  ctx.restore();
 }
 function drawCinematicCharacter(id,x,y,moving,facing="down"){
- const frame=moving?Math.floor(worldTime*10)%2:Math.floor(worldTime*1.8+x*.01)%2,baseSprite=makePixelCharacter(id,frame),sprite=facing==="up"?getBackFacingSprite(id,frame,baseSprite):baseSprite,height=id==="hero"?116:136,width=height*(sprite.width/sprite.height),bob=moving?0:Math.round(Math.sin(worldTime*2.2+x*.02)*1.5),drawX=Math.round(x-width/2),drawY=Math.round(y-height+bob);
+ const frame=moving?Math.floor(worldTime*10)%2:Math.floor(worldTime*1.8+x*.01)%2,baseSprite=makePixelCharacter(id,frame),sprite=getDirectionalSprite(id,frame,baseSprite,facing),height=id==="hero"?116:136,width=height*(sprite.width/sprite.height),bob=moving?0:Math.round(Math.sin(worldTime*2.2+x*.02)*1.5),drawX=Math.round(x-width/2),drawY=Math.round(y-height+bob);
  ctx.fillStyle="rgba(0,0,0,.35)";ctx.beginPath();ctx.ellipse(x,y-2,width*.24,5,0,0,Math.PI*2);ctx.fill();
  ctx.save();ctx.imageSmoothingEnabled=false;
- // Keep the pixel art crisp while characters turn toward their actual path.
- if(facing==="left"){ctx.translate(drawX+width,0);ctx.scale(-1,1);ctx.drawImage(sprite,0,drawY,Math.round(width),Math.round(height));}
- else if(facing==="up"){ctx.drawImage(sprite,drawX,drawY,Math.round(width),Math.round(height));}
- else ctx.drawImage(sprite,drawX,drawY,Math.round(width),Math.round(height));
+ // Use the same front, profile and rear sprites as ordinary exploration.
+ ctx.drawImage(sprite,drawX,drawY,Math.round(width),Math.round(height));
  ctx.restore();
 }
 function drawCutscene(){
