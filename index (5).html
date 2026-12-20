@@ -194,7 +194,12 @@ function syncPrologueAudio() {
     return;
   }
   prologueVideoAudio.muted = false;
-  prologueVideoAudio.volume = musicVolume / 100;
+  // The prologue recording is mastered louder than the rest of the game.
+  // Keep it cinematic but comfortably below full output, with gentle fades.
+  const introFadeIn = Math.min(1, Math.max(0, introAge / 2.8));
+  const introFadeOut = Math.min(1, Math.max(0, (getPrologueTotalDuration() - introAge) / 3.2));
+  const introMaster = 0.38 * introFadeIn * introFadeOut;
+  prologueVideoAudio.volume = (musicVolume / 100) * introMaster;
   const duration = prologueVideoAudio.duration;
   const target = introAge;
   if (Number.isFinite(duration) && target >= duration - 0.08) {
