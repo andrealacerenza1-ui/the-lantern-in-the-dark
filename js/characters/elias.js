@@ -16,16 +16,17 @@ export function drawEliasSprite(pixel, rect, palette, walkFrame = 0) {
   const m="#76513a", q="#a07850", p="#17151e", s="#100f15";
   const f=(x,y,a,h,col)=>{pixel.fillStyle=col;pixel.fillRect(x,y,a,h);};
 
-  // Front: taller than wide. Narrow, straight-sided shade with stepped rim.
-  f(8,0,8,1,d); f(7,1,10,1,r);
-  f(5,2,14,1,d); f(4,3,16,1,d);
-  f(4,4,16,9,d); f(5,13,14,1,d);
-  f(8,1,8,1,g); f(6,2,12,1,c);
-  f(5,3,14,1,g); f(5,4,14,3,w);
-  f(5,7,14,3,c); f(5,10,14,2,w);
-  f(5,12,14,1,g); f(6,13,12,1,r);
-  f(7,5,2,1,g); f(16,5,2,1,g);
-  f(7,9,2,1,g); f(16,9,2,1,g);
+  // Front: distinctly narrow and vertically elongated, with a flat stepped shade.
+  // Keep the lamp narrower than the shoulders; never let it read as a square head.
+  f(9,0,6,1,d); f(8,1,8,1,r);
+  f(7,2,10,1,d); f(6,3,12,1,d);
+  f(6,4,12,9,d); f(7,13,10,1,d);
+  f(9,1,6,1,g); f(8,2,8,1,c);
+  f(7,3,10,1,g); f(7,4,10,3,w);
+  f(7,7,10,3,c); f(7,10,10,2,w);
+  f(7,12,10,1,g); f(8,13,8,1,r);
+  f(8,5,2,1,g); f(14,5,2,1,g);
+  f(8,9,2,1,g); f(14,9,2,1,g);
   // Chain hangs from the right edge, not beyond the silhouette excessively.
   f(19,11,1,3,d); f(19,14,1,2,g); f(18,16,2,1,d);
   // Socket and stem.
