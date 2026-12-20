@@ -16,21 +16,21 @@ export function drawEliasSprite(pixel, rect, palette, walkFrame = 0) {
   const m="#76513a", q="#a07850", p="#17151e", s="#100f15";
   const f=(x,y,a,h,col)=>{pixel.fillStyle=col;pixel.fillRect(x,y,a,h);};
 
-  // Front: distinctly narrow and vertically elongated, with a flat stepped shade.
-  // Keep the lamp narrower than the shoulders; never let it read as a square head.
-  f(9,0,6,1,d); f(8,1,8,1,r);
-  f(7,2,10,1,d); f(6,3,12,1,d);
-  f(6,4,12,9,d); f(7,13,10,1,d);
-  f(9,1,6,1,g); f(8,2,8,1,c);
-  f(7,3,10,1,g); f(7,4,10,3,w);
-  f(7,7,10,3,c); f(7,10,10,2,w);
-  f(7,12,10,1,g); f(8,13,8,1,r);
-  f(8,5,2,1,g); f(14,5,2,1,g);
-  f(8,9,2,1,g); f(14,9,2,1,g);
+  // Front: Elias IS the lamp. Make the shade tall and unmistakably slim,
+  // with a small flat crown and only a modestly flared stepped lower rim.
+  f(10,0,4,1,d); f(9,1,6,1,r);
+  f(8,2,8,1,d); f(7,3,10,1,d);
+  f(7,4,10,8,d); f(8,12,8,1,d); f(9,13,6,1,d);
+  f(10,1,4,1,g); f(9,2,6,1,c);
+  f(8,3,8,1,g); f(8,4,8,3,w);
+  f(8,7,8,3,c); f(8,10,8,2,w);
+  f(8,12,8,1,g); f(9,13,6,1,r);
+  f(9,5,1,1,g); f(15,5,1,1,g);
+  f(9,9,1,1,g); f(15,9,1,1,g);
   // Chain hangs from the right edge, not beyond the silhouette excessively.
-  f(19,11,1,3,d); f(19,14,1,2,g); f(18,16,2,1,d);
+  f(17,11,1,3,d); f(17,14,1,2,g); f(16,16,2,1,d);
   // Socket and stem.
-  f(9,14,6,1,g); f(10,15,4,2,d); f(9,17,6,1,d);
+  f(10,14,4,1,g); f(10,15,4,2,d); f(9,17,6,1,d);
 
   // Very slim dark coat: narrow shoulders, fitted waist, long silhouette.
   f(9,18,6,1,d); f(7,19,10,9,d);
