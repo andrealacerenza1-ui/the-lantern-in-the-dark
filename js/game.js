@@ -3373,9 +3373,9 @@ canvas.addEventListener("pointermove",event=>{
   const y=(event.clientY-rect.top)*H/rect.height;
   if(state==="title"&&x>=52&&x<=378&&y>=321&&y<=540){
     menuSelection=Math.max(0,Math.min(5,Math.floor((y-321)/38)));
-  }else if(state==="settings"&&y>=181&&y<=455){
+  }else if(state==="settings"&&x>=178&&x<=622&&y>=181&&y<=455){
     settingsSelection=Math.max(0,Math.min(2,Math.floor((y-181)/88)));
-  }
+  }else{canvas.style.cursor="default";}
 });
 canvas.addEventListener("pointerdown", event=>{
   const rect=canvas.getBoundingClientRect();
@@ -3406,7 +3406,7 @@ canvas.addEventListener("pointerdown", event=>{
         const current=[musicVolume,effectsVolume,narratorVolume][index];
         changeAudioVolume(index,value-current);
       }
-    }else if(y>=470){state=settingsReturnState;}
+    }else if(x>=145&&x<=655&&y>=470&&y<=530){state=settingsReturnState;}
     return;
   }
   // The first later click only unlocks browser audio; it must never also skip the intro.
