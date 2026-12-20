@@ -29,8 +29,12 @@ export function drawEliasSprite(pixel, rect, palette, walkFrame = 0) {
   f(8,8,8,1,g); f(9,8,6,1,r);
   // Fine pull-chain on the right, within the 9px overall head silhouette.
   f(15,6,1,2,d); f(15,8,1,2,g);
-  // Compact socket and stem.
+  // Socket continues into a visible dark lamp stem: no floating head.
   f(9,9,6,1,g); f(10,10,4,2,d); f(9,12,6,1,d);
+  f(10,13,4,4,d);
+  // Narrow shoulders join the stem and the coat into one continuous silhouette.
+  f(8,16,8,2,d); f(7,17,10,2,d);
+  f(9,16,1,2,g); f(14,16,1,2,g);
 
   // Very slim dark coat: narrow shoulders, fitted waist, long silhouette.
   f(9,18,6,1,d); f(7,19,10,9,d);
