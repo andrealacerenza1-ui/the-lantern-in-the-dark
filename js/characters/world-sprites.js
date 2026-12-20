@@ -474,8 +474,9 @@ export function getDirectionalSprite(id, walkFrame, sourceSprite, facing) {
       p(9,16,9,10,"#241b2a");
       p(10,17,7,8,"#7946a5");
       p(11,18,5,1,"#c99be8");
-      p(7,17,4,7,"#241b2a");
-      p(8,18,3,5,"#7946a5");
+      // Forward arm reaches the lantern; the lamp stays in front of the body.
+      p(15,17,4,7,"#241b2a");
+      p(16,18,2,5,"#7946a5");
       p(8,26,9,4,"#282333");
       p(10,30,3,3,"#e8c9ad");
       p(14,30,2,3,"#e8c9ad");
@@ -483,8 +484,13 @@ export function getDirectionalSprite(id, walkFrame, sourceSprite, facing) {
       p(13,33+(1-step),5,2,"#30213f");
       p(8,35,6,1,"#241b2a");
       p(13,35,6,1,"#241b2a");
-      // The carried lantern is visible in profile, hanging ahead of her.
-      p(3,21,3,5,"#241b2a"); p(4,22,1,3,"#f3c96e"); p(3,20,3,1,"#c99be8");
+      // Hand grips the lantern in front of her while walking.
+      // The whole profile is mirrored for left-facing movement, keeping it forward.
+      p(18,22,2,2,"#e8c9ad");
+      p(19,21,3,1,"#c99be8");
+      p(19,22,3,5,"#241b2a");
+      p(20,23,1,3,"#f3c96e");
+      p(19,27,3,1,"#241b2a");
     }
     directionalSpriteCache[key] = directional;
     return directional;
