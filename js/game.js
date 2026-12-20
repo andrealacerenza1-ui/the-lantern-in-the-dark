@@ -1375,21 +1375,22 @@ function getDirectionalSprite(id, walkFrame, sourceSprite, facing) {
   const style = pixelCharacterStyle[id] || pixelCharacterStyle.hero;
   if (id === "elias") {
     // Rotate the lantern silhouette, never invent a face or hair.
-    face.drawImage(sourceSprite, 0, 0);
-    if (facing === "left") {
-      face.clearRect(0, 0, directional.width, directional.height);
-      face.translate(directional.width, 0); face.scale(-1, 1); face.drawImage(sourceSprite, 0, 0);
-    } else if (facing === "up") {
-      face.fillStyle = "#30251f"; face.fillRect(7,5,10,10);
-      face.fillStyle = "#9b6b35"; face.fillRect(8,6,8,8);
-      face.fillStyle = "#c18a42"; face.fillRect(10,7,4,6);
-      face.fillStyle = "#e6bd68"; face.fillRect(7,14,10,2);
-    } else if (facing === "right") {
+    if (facing === "left" || facing === "right") {
+      if (facing === "left") { face.translate(directional.width, 0); face.scale(-1, 1); }
+      face.drawImage(sourceSprite, 0, 0);
       face.clearRect(5,5,14,11);
       face.fillStyle = "#30251f"; face.fillRect(8,5,8,11);
       face.fillStyle = "#b87936"; face.fillRect(9,6,6,9);
       face.fillStyle = "#f0b94f"; face.fillRect(10,7,4,7);
       face.fillStyle = "#e6bd68"; face.fillRect(7,7,2,6); face.fillRect(15,7,2,6);
+    } else {
+      face.drawImage(sourceSprite, 0, 0);
+      if (facing === "up") {
+        face.fillStyle = "#30251f"; face.fillRect(7,5,10,10);
+        face.fillStyle = "#9b6b35"; face.fillRect(8,6,8,8);
+        face.fillStyle = "#c18a42"; face.fillRect(10,7,4,6);
+        face.fillStyle = "#e6bd68"; face.fillRect(7,14,10,2);
+      }
     }
     directionalSpriteCache[key] = directional;
     return directional;
