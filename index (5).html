@@ -708,7 +708,7 @@ function drawCinematicCharacter(id,x,y,moving,facing="down"){
  ctx.save();ctx.imageSmoothingEnabled=false;
  // Keep the pixel art crisp while characters turn toward their actual path.
  if(facing==="left"){ctx.translate(drawX+width,0);ctx.scale(-1,1);ctx.drawImage(sprite,0,drawY,Math.round(width),Math.round(height));}
- else if(facing==="up"){ctx.translate(0,drawY+height);ctx.scale(1,-1);ctx.drawImage(sprite,drawX,0,Math.round(width),Math.round(height));}
+ else if(facing==="up"){ctx.drawImage(sprite,drawX,drawY,Math.round(width),Math.round(height));}
  else ctx.drawImage(sprite,drawX,drawY,Math.round(width),Math.round(height));
  ctx.restore();
 }
@@ -1638,9 +1638,9 @@ function drawCharacter(id, x, y, isPlayer = false) {
       ctx.scale(-1, 1);
       ctx.drawImage(sprite, 0, drawY, Math.round(width), Math.round(height));
     } else if (playerFacing === "up") {
-      ctx.translate(0, drawY + height);
-      ctx.scale(1, -1);
-      ctx.drawImage(sprite, drawX, 0, Math.round(width), Math.round(height));
+      // The sprite is front-facing; flipping it vertically turns the child upside down.
+      // Keep it upright until a dedicated back-facing sprite is available.
+      ctx.drawImage(sprite, drawX, drawY, Math.round(width), Math.round(height));
     } else {
       ctx.drawImage(sprite, drawX, drawY, Math.round(width), Math.round(height));
     }
