@@ -493,17 +493,14 @@ export function getDirectionalSprite(id, walkFrame, sourceSprite, facing) {
   if (id === "elias") {
     if (facing === "up") {
       // Rear of the broad fabric lampshade, with a flat cap and strong lower rim.
-      p(10,0,4,1,"#241d24"); p(9,1,6,1,"#241d24");
-      p(8,2,8,1,"#241d24"); p(7,3,10,1,"#241d24");
-      p(6,4,12,1,"#241d24"); p(5,5,14,1,"#241d24");
-      p(4,6,16,1,"#241d24"); p(3,7,18,1,"#241d24");
-      p(2,8,20,3,"#241d24"); p(2,11,20,2,"#241d24");
-      p(11,0,2,1,"#d4a94f"); p(9,2,6,1,"#f5df9b");
-      p(8,3,8,1,"#f0d58b"); p(7,4,10,1,"#f5df9b");
-      p(6,5,12,1,"#e8c66f"); p(5,6,14,1,"#f5df9b");
-      p(4,7,16,1,"#e8c66f"); p(3,8,18,1,"#f5df9b");
-      p(3,9,18,1,"#e8c66f"); p(3,10,18,1,"#d4a94f");
-      p(3,11,18,1,"#e6bd69"); p(10,13,4,1,"#d4a94f");
+      // Flat stepped lampshade: broad rectangular crown, never a pointed cone.
+      p(7,0,10,1,"#241d24"); p(5,1,14,1,"#241d24");
+      p(4,2,16,1,"#241d24"); p(3,3,18,1,"#241d24");
+      p(3,4,18,5,"#241d24"); p(4,9,16,1,"#241d24");
+      p(7,0,10,1,"#d4a94f"); p(5,1,14,1,"#f5df9b");
+      p(4,2,16,1,"#f0d58b"); p(3,3,18,1,"#f5df9b");
+      p(3,4,18,2,"#e8c66f"); p(3,6,18,2,"#f5df9b");
+      p(3,8,18,1,"#e8c66f"); p(4,9,16,1,"#d4a94f"); p(10,13,4,1,"#d4a94f");
       p(10,14,4,3,"#29212d");
       p(9,16,6,2,"#241d24");
       p(5,18,14,11,"#241d24"); p(6,19,12,9,"#786071");
@@ -520,16 +517,14 @@ export function getDirectionalSprite(id, walkFrame, sourceSprite, facing) {
       if (flip) { ctx.translate(24,0); ctx.scale(-1,1); }
       // Side profile of a real table-lamp shade: a broad, flat crown,
       // gently flared cloth sides and a straight lower rim. Never a pointed cone.
-      p(8,0,8,1,"#241d24"); p(7,1,10,1,"#241d24");
-      p(6,2,12,1,"#241d24"); p(5,3,14,1,"#241d24");
-      p(4,4,16,1,"#241d24"); p(3,5,18,1,"#241d24");
-      p(2,6,20,4,"#241d24"); p(2,10,20,2,"#241d24");
-      p(9,0,6,1,"#f5df9b"); p(8,1,8,1,"#f2dc98");
-      p(7,2,10,1,"#f5df9b"); p(6,3,12,1,"#e8c66f");
-      p(5,4,14,1,"#f5df9b"); p(4,5,16,1,"#e8c66f");
-      p(3,6,18,1,"#f5df9b"); p(3,7,18,2,"#f2dc98");
-      p(3,9,18,1,"#e8c66f"); p(3,10,18,1,"#d4a94f");
-      p(3,11,18,1,"#e6bd69");
+      // Side profile keeps the shade's flat crown and stepped rectangular body.
+      p(7,0,10,1,"#241d24"); p(5,1,14,1,"#241d24");
+      p(4,2,16,1,"#241d24"); p(3,3,18,1,"#241d24");
+      p(3,4,18,5,"#241d24"); p(4,9,16,1,"#241d24");
+      p(7,0,10,1,"#f5df9b"); p(5,1,14,1,"#f2dc98");
+      p(4,2,16,1,"#f5df9b"); p(3,3,18,1,"#e8c66f");
+      p(3,4,18,2,"#f5df9b"); p(3,6,18,2,"#f2dc98");
+      p(3,8,18,1,"#e8c66f"); p(4,9,16,1,"#d4a94f");
       // Pull chain is attached to the rim, not floating beside a candle.
       p(20,11,1,3,"#241d24"); p(20,14,1,2,"#e6bd69");
       p(19,16,3,2,"#241d24"); p(20,16,1,1,"#f2d17b");
