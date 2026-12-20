@@ -29,3 +29,10 @@
 2. Map top-level shared variables and function dependencies in `js/game.js`.
 3. Extract independent data (room definitions, dialogue content, enemy/battle patterns) into modules only where dependencies are clear.
 4. Keep binary assets external and avoid duplicate embedded copies.
+
+
+## Data modules
+
+- `js/data/content.js` contains the room names, room cutscene dialogue/positions, puzzle definitions, boss definitions, intro captions, and music theme tables. It exports these as data-only ES module bindings.
+- `js/game.js` imports those definitions and retains the runtime systems and shared state. Keep behavior in the runtime until dependencies are explicitly mapped; do not move functions by text range alone.
+- The HTML loads `js/game.js` as an ES module so the data imports resolve in the browser.
