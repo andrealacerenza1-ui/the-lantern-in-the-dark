@@ -476,10 +476,10 @@ export function getDirectionalSprite(id, walkFrame, sourceSprite, facing) {
       p(11,18,5,1,"#c99be8");
       // A slim, stepped sleeve and forearm: no large square block.
       // Keep the far arm hidden behind the torso in profile.
-      p(15,18,3,3,"#241b2a");
-      p(16,19,2,2,"#7946a5");
+      p(15,18,2,3,"#241b2a");
+      p(16,19,1,2,"#7946a5");
       p(17,20,2,1,"#e8c9ad");
-      p(18,20,2,2,"#e8c9ad");
+      p(18,20,1,2,"#e8c9ad");
       p(8,26,9,4,"#282333");
       p(10,30,3,3,"#e8c9ad");
       p(14,30,2,3,"#e8c9ad");
@@ -489,10 +489,10 @@ export function getDirectionalSprite(id, walkFrame, sourceSprite, facing) {
       p(13,35,6,1,"#241b2a");
       // Small lantern held directly in the hand, ahead of the body.
       // Mirroring the complete profile keeps it in front when facing left.
-      p(20,21,3,1,"#c99be8");
-      p(20,22,3,5,"#241b2a");
-      p(21,23,1,3,"#f3c96e");
-      p(20,27,3,1,"#241b2a");
+      p(20,21,2,1,"#c99be8");
+      p(20,22,2,4,"#241b2a");
+      p(21,23,1,2,"#f3c96e");
+      p(20,26,2,1,"#241b2a");
     }
     directionalSpriteCache[key] = directional;
     return directional;
