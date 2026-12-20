@@ -25,6 +25,7 @@ window.addEventListener("keydown", event => {
   if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) event.preventDefault();
   if (!keys[key]) justPressed.add(key);
   keys[key] = true;
+  if (state === "loading" && ["z","enter"," "].includes(key)) beginIntroFromLoading();
   if (state === "intro" && ["z","enter"," "].includes(key)) introSkipRequested = true;
   if (state === "cutscene") {
     if (key === "escape") cutsceneSkipRequested = true;
@@ -3110,7 +3111,6 @@ function worldUpdate(dt) {
   if (pressed("c")) { state = "status"; return; }
   if (pressed("p")) { saveGame(); return; }
   if (pressed("m")) { toggleMusic(); return; }
-  if (pressed("s")) { toggleSoundEffects(); return; }
 
   let dx = 0, dy = 0;
   if (held("arrowleft", "a")) dx--;
