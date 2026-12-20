@@ -5,7 +5,8 @@ export default defineCharacter("mira", {
 }, { height:116, role:"child" });
 
 
-export function drawMiraSprite(pixel, rect, palette) {
+export function drawMiraSprite(pixel, rect, palette, walkFrame = 0) {
+  const step = walkFrame ? 1 : 0;
   const { outline, coat, trim, skin, shoes } = palette;
   rect(9,2,6,1,outline); rect(7,3,10,2,outline);
   rect(6,5,12,7,"#704653"); rect(8,5,8,7,skin);
@@ -18,6 +19,6 @@ export function drawMiraSprite(pixel, rect, palette) {
   rect(7,16,10,8,coat); rect(8,17,8,2,trim);
   rect(4,17,3,7,coat); rect(17,17,3,7,coat);
   rect(4,23,3,2,skin); rect(17,23,3,2,skin);
-  rect(8,25,8,4,outline); rect(9,29,2,3,shoes); rect(13,29,2,3,shoes);
-  rect(6,32,6,2,outline); rect(12,32,6,2,outline);
+  rect(8,25,8,4,outline); rect(9,29+step,2,3,shoes); rect(13,29+(1-step),2,3,shoes);
+  rect(6,32+step,6,2,outline); rect(12,32+(1-step),6,2,outline);
 }
