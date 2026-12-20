@@ -491,64 +491,50 @@ export function getDirectionalSprite(id, walkFrame, sourceSprite, facing) {
   }
 
   if (id === "elias") {
-    const flip = facing === "left";
-    if (flip) { ctx.translate(24,0); ctx.scale(-1,1); }
-    // Rear and profile views use the same elongated, broad stepped shade as
-    // the front. The top is flat/rounded by short steps, never a triangle.
-    const dark="#211b22", rim="#8b5d2c", gold="#e6bd69";
-    const cream="#f4e3b0", light="#fff0c8", brown="#493329";
-    const coat="#30231f", mid="#76513a", panel="#a07850";
-    const pants="#17151e", shoes="#100f15";
-    if (facing === "up") {
-      // Back of the shade: broad crown, long vertical sides and stepped rim.
-      p(6,0,12,1,dark); p(5,1,14,1,rim);
-      p(3,2,18,1,dark); p(2,3,20,1,dark);
-      p(2,4,20,7,dark); p(3,11,18,1,dark); p(4,12,16,1,dark);
-      p(6,1,12,1,gold); p(4,2,16,1,cream);
-      p(3,3,18,1,gold); p(3,4,18,2,cream);
-      p(3,6,18,3,light); p(3,9,18,2,cream);
-      p(3,11,18,1,gold); p(4,12,16,1,rim);
-      p(8,5,8,1,gold); p(7,8,10,1,gold);
-      // Rear socket and back of the dark brown coat.
-      p(9,13,6,1,gold); p(10,14,4,3,dark);
-      p(5,17,14,11,dark); p(6,18,12,9,brown);
-      p(8,19,3,7,mid); p(13,19,3,7,mid);
-      p(10,19,4,8,coat); p(3,19,4,8,dark); p(17,19,4,8,dark);
-      p(4,20,2,6,coat); p(18,20,2,6,coat);
-    } else {
-      // Profile: show the shade's depth and long, flat lower rim.
-      p(6,0,12,1,dark); p(5,1,14,1,rim);
-      p(3,2,18,1,dark); p(2,3,19,1,dark);
-      p(2,4,19,7,dark); p(3,11,18,1,dark);
-      p(4,12,17,1,dark);
-      p(6,1,12,1,gold); p(4,2,16,1,cream);
-      p(3,3,17,1,gold); p(3,4,17,2,light);
-      p(3,6,17,3,cream); p(3,9,17,2,light);
-      p(3,11,17,1,gold); p(4,12,16,1,rim);
-      p(6,5,2,4,light); p(14,5,2,4,cream);
-      // Chain is attached to the right rim and follows the body in profile.
-      p(20,10,1,3,dark); p(20,13,1,2,gold); p(19,15,2,1,dark);
-      // Socket/stem is visibly connected to the shade.
-      p(10,13,6,1,gold); p(11,14,4,1,dark);
-      p(11,15,4,2,dark); p(10,16,6,1,dark);
-      // Side of coat, with the lighter front panel and dark sleeves.
-      p(9,17,10,1,dark); p(8,18,12,10,dark);
-      p(9,18,9,9,brown); p(11,19,5,8,mid);
-      p(13,19,3,8,panel); p(7,19,3,8,dark);
-      p(8,20,2,6,coat); p(18,20,2,6,coat);
+    const flip=facing==="left";
+    if(flip){ctx.translate(24,0);ctx.scale(-1,1);}
+    const d="#211b22",g="#e6bd69",r="#8b5d2c";
+    const c="#f4e3b0",w="#fff0c8",b="#493329";
+    const m="#76513a",q="#a07850",p="#17151e",shoe="#100f15";
+    if(facing==="up"){
+      // Rear view: tall, narrow shade, same proportions as the front.
+      p(8,0,8,1,d); p(7,1,10,1,r); p(5,2,14,1,d);
+      p(4,3,16,1,d); p(4,4,16,9,d); p(5,13,14,1,d);
+      p(8,1,8,1,g); p(6,2,12,1,c); p(5,3,14,1,g);
+      p(5,4,14,3,c); p(5,7,14,3,w); p(5,10,14,2,c);
+      p(5,12,14,1,g); p(6,13,12,1,r);
+      p(9,14,6,1,g); p(10,15,4,3,d);
+      // Narrow back of the coat, fitted waist and thin legs.
+      p(8,18,8,1,d); p(7,19,10,9,d); p(8,19,8,8,b);
+      p(9,20,2,6,m); p(13,20,2,6,m); p(11,20,2,7,q);
+      p(6,20,2,7,d); p(16,20,2,7,d);
+    }else{
+      // True profile: compress the shade to a slim 10-12px silhouette.
+      // Its vertical height is retained; it must not look wide from the side.
+      p(10,0,5,1,d); p(9,1,7,1,r);
+      p(8,2,9,1,d); p(7,3,10,1,d);
+      p(7,4,10,9,d); p(8,13,9,1,d);
+      p(10,1,5,1,g); p(9,2,7,1,c);
+      p(8,3,9,1,g); p(8,4,9,3,w);
+      p(8,7,9,3,c); p(8,10,9,2,w);
+      p(8,12,9,1,g); p(9,13,7,1,r);
+      p(8,11,1,3,d); p(8,14,1,2,g); p(8,16,2,1,d);
+      // Small socket beneath the shade, not a long neck.
+      p(10,14,5,1,g); p(11,15,3,2,d); p(10,17,5,1,d);
+      // Very thin side-on coat, narrow sleeves and close-fitting trousers.
+      p(10,18,7,1,d); p(9,19,8,9,d); p(10,19,6,8,b);
+      p(11,20,4,6,m); p(13,20,2,7,q);
+      p(8,20,2,7,d); p(16,20,2,7,d);
+      p(9,27,7,2,d);
     }
-    // Both views share the same narrow black trousers and shoes.
-    p(7,27,11,2,dark);
-    p(9,28,3,5,pants); p(14,28,3,5,pants);
-    p(9,31+step,3,2,pants); p(14,31+(1-step),3,2,pants);
-    p(7,33+step,6,2,shoes); p(13,33+(1-step),6,2,shoes);
-    p(7,33+step,5,1,dark); p(14,33+(1-step),5,1,dark);
-    if (facing === "up") {
-      p(11,21,2,1,gold); p(11,24,2,1,gold);
-    } else {
-      p(14,22,1,1,gold); p(14,25,1,1,gold);
-    }
-    directionalSpriteCache[key] = directional;
+    const st=step;
+    p(9,28,2,5,p); p(13,28,2,5,p);
+    p(9,32+st,2,1,p); p(13,32+(1-st),2,1,p);
+    p(7,33+st,5,2,shoe); p(12,33+(1-st),5,2,shoe);
+    p(7,33+st,4,1,d); p(13,33+(1-st),4,1,d);
+    if(facing==="up"){p(11,22,2,1,g);p(11,25,2,1,g);}
+    else {p(13,22,1,1,g);p(13,25,1,1,g);}
+    directionalSpriteCache[key]=directional;
     return directional;
   }
 
