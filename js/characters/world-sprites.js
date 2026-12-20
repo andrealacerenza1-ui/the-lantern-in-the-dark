@@ -74,8 +74,7 @@ export function makePixelCharacter(id, walkFrame = 0) {
     rect(13,29,2,3,"#d5a5d7"); rect(7,32,5,2,"#30233f");
     rect(12,32,5,2,"#30233f"); rect(6,34,6,1,"#211827"); rect(12,34,6,1,"#211827");
   } else if (id === "elias") {
-    // Elias: a complete travelling coat and boots beneath a real lantern head.
-    // The lantern has glass and a warm core, but absolutely no human face or hair.
+    // Legacy fallback only: Elias is rendered by drawEliasSprite above as a table-lamp-headed traveller.
     rect(8,1,8,1,"#30251f"); rect(6,2,12,2,"#30251f");
     rect(5,4,14,8,"#30251f"); rect(7,5,10,6,"#9b6b35");
     rect(8,6,8,4,"#c18a42"); rect(10,6,4,5,"#f0b94f");
@@ -250,7 +249,7 @@ export function makePixelCharacter(id, walkFrame = 0) {
     return canvasSprite;
   }
 
-  // Elias has a featureless lantern for a head: absolutely no eyes, mouth or hair.
+  // Legacy fallback only; the dedicated Elias renderer above draws his fabric lampshade, socket and stem.
   if (id === "elias") {
     pixel.clearRect(0, 0, canvasSprite.width, canvasSprite.height);
     rect(8,1,8,2,"#6b4828"); rect(9,0,6,2,"#e5bd69"); rect(7,3,10,2,"#3a2a20");
@@ -331,8 +330,7 @@ export function makePixelCharacter(id, walkFrame = 0) {
     rect(6, 6, 3, 5, hair);
     rect(15, 6, 3, 4, hair);
     if (id === "hero") {
-      // The heroine has medium-length brown hair: soft side locks reach just
-      // below the shoulders, without turning into long hair.
+      // Legacy fallback only; the dedicated heroine renderer above controls her bob silhouette.
       rect(6, 10, 2, 6, outline);
       rect(7, 10, 2, 6, hair);
       rect(16, 10, 2, 6, outline);
@@ -381,8 +379,7 @@ export function makePixelCharacter(id, walkFrame = 0) {
   rect(14, 20, 2, 2, trim);
 
   if (id === "hero") {
-    // The protagonist is a girl with long chestnut-brown hair and a violet top.
-    // Longer side locks and a small back lock make her silhouette distinct.
+    // Legacy fallback only; the dedicated heroine renderer above uses a short rounded chestnut bob.
     rect(5, 8, 3, 12, hair);
     rect(16, 7, 3, 13, hair);
     rect(17, 8, 2, 8, "#87583b");
