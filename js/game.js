@@ -2457,6 +2457,42 @@ function loadGame() {
 }
 
 /* ------------------------- LOADING SCREEN ------------------------- */
+function beginIntroFromLoading() {
+  if (state !== "loading") return;
+
+  // This real button press unlocks both Web Audio and the prologue MP3.
+  audioUnlocked = true;
+  audioUnlockJustOccurred = true;
+  prologueAudioLoadFailed = false;
+  state = "intro";
+  introAge = 0;
+  introSceneIndex = 0;
+  introSceneElapsed = 0;
+  introSceneExitElapsed = -1;
+  loadingAge = Math.max(3.4, loadingAge);
+
+  try {
+    prologueVideoAudio.pause();
+    prologueVideoAudio.currentTime = 0;
+    prologueVideoAudio.playbackRate = 1;
+    prologueVideoAudio.muted = false;
+    prologueVideoAudio.volume = musicVolume / 100;
+  } catch (error) {}
+
+  // Call play() synchronously from the Continue click so autoplay protection
+  // cannot block the cinematic soundtrack.
+  if (musicEnabled && musicVolume > 0) {
+    const playback = prologueVideoAudio.play();
+    if (playback && playback.catch) playback.catch(() => { prologueAudioLoadFailed = true; });
+  }
+
+  audioReady();
+  if (audioCtx && audioCtx.state === "suspended") {
+    audioCtx.resume().catch(() => {});
+  }
+  if (musicEnabled && !musicTimer) startMusic();
+}
+
 function drawLoading() {
   const t=loadingAge, soundtrackReady=prologueVideoAudio.readyState>=2&&!prologueVideoAudio.error;
   const progress=Math.min(1,t/3.4);
@@ -2505,6 +2541,21 @@ function drawLoading() {
   // Dust catches the weak ceiling light.
   for(let i=0;i<34;i++){const x=(i*83+Math.sin(t*.8+i)*17+800-(t*(7+i%4)*2)%800)%800,y=35+(i*61+t*(9+i%3)*3)%400;ctx.globalAlpha=.12+.34*(.5+.5*Math.sin(t*1.9+i));ctx.fillStyle=i%4===0?"#e2c78e":"#c3c4a8";ctx.fillRect(x,y,2,2);}
   ctx.globalAlpha=1;
+
+  // A clear Continue button sits on the ticket counter.
+  const buttonPulse = .72 + .28 * Math.sin(t * 3.1);
+  ctx.fillStyle = "rgba(10,17,17,.96)";
+  ctx.fillRect(305,520,190,38);
+  ctx.strokeStyle = "rgba(221,190,127," + buttonPulse + ")";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(305,520,190,38);
+  ctx.strokeStyle = "rgba(221,190,127,.28)";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(311,526,178,26);
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#f3dfb7";
+  ctx.font = "bold 14px Georgia";
+  ctx.fillText("CONTINUE  ›",400,544);
 
   // A restrained loading indicator, integrated into the ticket-counter panel.
   ctx.textAlign="center";ctx.fillStyle="#c7b98e";ctx.font="bold 12px monospace";
@@ -2950,19 +3001,9 @@ function worldUpdate(dt) {
 function update(dt) {
   if (state !== "pause") worldTime += dt;
   if (state === "loading") {
+    // The title sequence waits here until the player presses CONTINUE.
+    // The click itself is the browser-approved gesture that unlocks audio.
     loadingAge += dt;
-    const soundtrackReady = prologueVideoAudio.readyState >= 2 && !prologueVideoAudio.error;
-    const loadingTimedOut = loadingAge >= 15;
-    if (loadingAge >= 3.4 && (soundtrackReady || loadingTimedOut)) {
-      state = "intro"; introAge = 0; introSceneIndex = 0; introSceneElapsed = 0;
-      introSceneExitElapsed = -1; loadingAge = 3.4;
-      try {
-        prologueVideoAudio.currentTime = 0;
-        prologueVideoAudio.volume = musicVolume / 100;
-        prologueVideoAudio.muted = false;
-      } catch (error) {}
-      syncPrologueAudio();
-    }
   } else if (state === "intro") {
     // Once the MP3 is actually playing, its media clock is the master clock.
     // This keeps every shot aligned even if requestAnimationFrame is throttled.
@@ -3197,9 +3238,16 @@ canvas.addEventListener("pointerdown", event=>{
   const rect=canvas.getBoundingClientRect();
   const x=(event.clientX-rect.left)*W/rect.width;
   const y=(event.clientY-rect.top)*H/rect.height;
-  // The first click only unlocks browser audio; it must never also skip the intro.
+
+  // Continue is the only way out of the loading screen.
+  if(state==="loading"){
+    if(x>=305&&x<=495&&y>=520&&y<=558) beginIntroFromLoading();
+    return;
+  }
+
+  // The first later click only unlocks browser audio; it must never also skip the intro.
   if(state==="intro"&&audioUnlocked&&introAge>3&&x>560&&y>535){introSkipRequested=true;return;}
   if(state==="cutscene"){if(x>555&&y<48)cutsceneSkipRequested=true;else if(y>=438)cutsceneAdvanceRequested=true;}
 });
-window.addEventListener("pointerdown", unlockGameAudio, {passive:true});
-window.addEventListener("keydown", unlockGameAudio);
+window.addEventListener("pointerdown", () => { if(state!=="loading") unlockGameAudio(); }, {passive:true});
+window.addEventListener("keydown", () => { if(state!=="loading") unlockGameAudio(); });
