@@ -1361,6 +1361,18 @@ function getDirectionalSprite(id, walkFrame, sourceSprite, facing) {
     directionalSpriteCache[key] = directional;
     return directional;
   }
+  // Non-human silhouettes keep their original anatomy when turning; never
+  // paint a generic human face or hairstyle over a mask, ghost, moth or shadow.
+  if (["shadow","mask","choir","murmur","whisper","echo"].includes(id)) {
+    if (facing === "left") {
+      face.clearRect(0,0,directional.width,directional.height);
+      face.translate(directional.width,0);
+      face.scale(-1,1);
+      face.drawImage(sourceSprite,0,0);
+    }
+    directionalSpriteCache[key] = directional;
+    return directional;
+  }
   if (facing === "up") {
     // Hide the face completely and reveal the back of the hairstyle.
     face.fillStyle = style.hair;
