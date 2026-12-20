@@ -474,9 +474,10 @@ export function getDirectionalSprite(id, walkFrame, sourceSprite, facing) {
       p(9,16,9,10,"#241b2a");
       p(10,17,7,8,"#7946a5");
       p(11,18,5,1,"#c99be8");
-      // Forward arm reaches the lantern; the lamp stays in front of the body.
-      p(15,17,4,7,"#241b2a");
-      p(16,18,2,5,"#7946a5");
+      // The near arm is extended forward, beyond the front of the torso.
+      // Its hand and lantern sit clearly ahead of the chest in side view.
+      p(15,17,6,6,"#241b2a");
+      p(16,18,4,4,"#7946a5");
       p(8,26,9,4,"#282333");
       p(10,30,3,3,"#e8c9ad");
       p(14,30,2,3,"#e8c9ad");
@@ -484,13 +485,13 @@ export function getDirectionalSprite(id, walkFrame, sourceSprite, facing) {
       p(13,33+(1-step),5,2,"#30213f");
       p(8,35,6,1,"#241b2a");
       p(13,35,6,1,"#241b2a");
-      // Hand grips the lantern in front of her while walking.
-      // The whole profile is mirrored for left-facing movement, keeping it forward.
-      p(18,22,2,2,"#e8c9ad");
-      p(19,21,3,1,"#c99be8");
-      p(19,22,3,5,"#241b2a");
-      p(20,23,1,3,"#f3c96e");
-      p(19,27,3,1,"#241b2a");
+      // Clearly visible hand held out in front of her, gripping the lantern handle.
+      // Mirroring the complete profile also moves both to the forward side when facing left.
+      p(20,22,2,2,"#e8c9ad");
+      p(21,21,3,1,"#c99be8");
+      p(22,22,2,5,"#241b2a");
+      p(23,23,1,3,"#f3c96e");
+      p(22,27,2,1,"#241b2a");
     }
     directionalSpriteCache[key] = directional;
     return directional;
