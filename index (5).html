@@ -139,12 +139,13 @@ prologueVideoAudio.volume = musicVolume / 100;
 prologueVideoAudio.style.display = "none";
 document.body.appendChild(prologueVideoAudio);
 const PROLOGUE_SCENE_SECONDS = 8.8666666667;
-const PROLOGUE_DURATION_SECONDS = 9 * PROLOGUE_SCENE_SECONDS;
-function preparePrologueAudio() {
+function getPrologueSceneDuration() {
   const duration = prologueVideoAudio.duration;
-  if (Number.isFinite(duration) && duration > 0) {
-    prologueVideoAudio.playbackRate = Math.max(0.5, Math.min(2, duration / PROLOGUE_DURATION_SECONDS));
-  }
+  return Number.isFinite(duration) && duration > 0 ? duration / 9 : PROLOGUE_SCENE_SECONDS;
+}
+function preparePrologueAudio() {
+  // Keep the uploaded recording at its original tempo; the scene timeline adapts to it.
+  prologueVideoAudio.playbackRate = 1;
 }
 function syncPrologueAudio() {
   if (state !== "intro" || !musicEnabled || !audioUnlocked || musicVolume <= 0) {
@@ -153,7 +154,7 @@ function syncPrologueAudio() {
   }
   preparePrologueAudio();
   const duration = prologueVideoAudio.duration;
-  const target = introAge * prologueVideoAudio.playbackRate;
+  const target = introAge;
   if (Number.isFinite(duration) && target >= duration - 0.08) {
     if (!prologueVideoAudio.paused) prologueVideoAudio.pause();
     return;
@@ -2992,7 +2993,7 @@ function toggleNarrator() {
   notify("Narrator " + (narratorEnabled ? "ON" : "OFF"));
 }
 function drawIntro() {
-  const t=introAge, scene=introSceneIndex, local=Math.min(1,introSceneElapsed/8);
+  const t=introAge, scene=introSceneIndex, local=Math.min(1,introSceneElapsed/getPrologueSceneDuration());
   const ease=v=>v*v*(3-2*v);
   const fadeIn=ease(Math.min(1,local*3.2));
   const fadeOut=introSceneExitElapsed>=0 ? 1-ease(Math.min(1,introSceneExitElapsed/0.85)) : 1;
@@ -3398,7 +3399,7 @@ function update(dt) {
     introSceneElapsed += dt;
     syncPrologueAudio();
     if (pressed("m")) toggleMusic();
-    if (introSceneElapsed >= 8) {
+    if (introSceneElapsed >= getPrologueSceneDuration() - 0.85) {
       if (introSceneExitElapsed < 0) introSceneExitElapsed = 0;
       else introSceneExitElapsed += dt;
     }
