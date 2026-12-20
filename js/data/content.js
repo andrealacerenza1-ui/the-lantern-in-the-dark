@@ -15,7 +15,7 @@ export const rooms = [
 ];
 
 export const musicThemes = [
-  {name:"platform",mood:"melancholy",lead:"piano",pad:"strings",counter:"bell",notes:[196,220,246.94,293.66,261.63,220,196,174.61,196,220,261.63,293.66,329.63,293.66,261.63,220],beat:520,wave:"sine"},
+  {name:"platform",mood:"melancholy",harmony:"major",lead:"piano",pad:"strings",counter:"bell",notes:[196,220,246.94,293.66,261.63,220,196,174.61,196,220,261.63,293.66,329.63,293.66,261.63,220],beat:520,wave:"sine"},
   {name:"flooded",mood:"dream",lead:"flute",pad:"pad",counter:"bell",notes:[146.83,174.61,196,220,261.63,220,196,174.61,164.81,196,220,261.63,293.66,261.63,220,196],beat:590,wave:"triangle"},
   {name:"archive",mood:"mystery",lead:"pluck",pad:"strings",counter:"bell",notes:[220,261.63,293.66,329.63,392,329.63,293.66,261.63,220,246.94,293.66,349.23,329.63,293.66,261.63,220],beat:430,wave:"sine"},
   {name:"theatre",mood:"uneasy",lead:"piano",pad:"strings",counter:"bell",notes:[164.81,196,246.94,293.66,329.63,293.66,246.94,220,196,233.08,277.18,329.63,311.13,277.18,233.08,196],beat:390,wave:"triangle"},
@@ -23,7 +23,7 @@ export const musicThemes = [
   {name:"last corridor",mood:"dread",lead:"piano",pad:"strings",counter:"bell",notes:[174.61,196,207.65,246.94,277.18,246.94,207.65,196,185,207.65,233.08,277.18,311.13,277.18,233.08,207.65],beat:510,wave:"triangle"},
   {name:"mirror room",mood:"wonder",lead:"bell",pad:"pad",counter:"flute",notes:[233.08,277.18,311.13,369.99,415.3,369.99,311.13,277.18,246.94,293.66,349.23,415.3,466.16,415.3,349.23,293.66],beat:460,wave:"sine"},
   {name:"faces",mood:"uneasy",lead:"pluck",pad:"strings",counter:"bell",notes:[155.56,185,196,233.08,261.63,233.08,196,185,174.61,207.65,233.08,277.18,293.66,277.18,233.08,207.65],beat:470,wave:"triangle"},
-  {name:"service hall",mood:"nostalgia",lead:"piano",pad:"pad",counter:"bell",notes:[196,220,261.63,293.66,329.63,293.66,261.63,220,185,220,246.94,293.66,311.13,293.66,246.94,220],beat:540,wave:"sine"},
+  {name:"service hall",mood:"nostalgia",harmony:"major",lead:"piano",pad:"pad",counter:"bell",notes:[196,220,261.63,293.66,329.63,293.66,261.63,220,185,220,246.94,293.66,311.13,293.66,246.94,220],beat:540,wave:"sine"},
   {name:"drowned passage",mood:"dream",lead:"flute",pad:"strings",counter:"bell",notes:[138.59,164.81,185,207.65,246.94,207.65,185,164.81,146.83,174.61,196,220,261.63,220,196,174.61],beat:600,wave:"triangle"},
   {name:"paper gallery",mood:"curiosity",lead:"pluck",pad:"pad",counter:"bell",notes:[207.65,246.94,277.18,311.13,369.99,311.13,277.18,246.94,220,261.63,293.66,349.23,392,349.23,293.66,261.63],beat:420,wave:"sine"},
   {name:"backstage",mood:"playful",lead:"piano",pad:"strings",counter:"bell",notes:[185,220,246.94,277.18,329.63,277.18,246.94,220,196,233.08,277.18,329.63,369.99,329.63,277.18,233.08],beat:400,wave:"triangle"},
