@@ -96,7 +96,6 @@ let introAge = 0;
 let introSceneIndex = 0;
 let introSceneElapsed = 0;
 let introSceneExitElapsed = -1;
-let introNarrationDone = true;
 let previousState = "world";
 let dialogReturnState = "world";
 let dialog = null;
@@ -218,8 +217,6 @@ let dialogueSoundCursor = 0;
 let musicStep = 0;
 let audioUnlocked = false;
 let audioUnlockJustOccurred = false;
-let narratorEnabled = true;
-let narrationSceneIndex = -1;
 let worldTime = 0;
 let lastTime = 0;
 let endingType = "";
@@ -3007,47 +3004,6 @@ const introScenes = [
   {lines:["Elias knelt so he would not seem so tall.","For the first time in years, he did not know what to say."],choir:"A hand may guide, but cannot choose."},
   {lines:["He offered his hand. The girl looked at the light, then at him.","And somewhere, deep in Vespera, one forgotten star began to burn."],choir:"Carry the light. Remember us."}
 ];
-function stopNarration() {
-  try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch(error) {}
-  narrationSceneIndex = -1;
-}
-function speakIntroScene(index) {
-  if (!narratorEnabled || !audioUnlocked || state !== "intro" || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
-  const scene = introScenes[index];
-  if (!scene || narrationSceneIndex === index) return;
-  try {
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(scene.lines[0]);
-    utterance.lang = "en-GB"; utterance.rate = 0.9; utterance.pitch = 0.52; utterance.volume = narratorVolume / 100;
-    const voices = window.speechSynthesis.getVoices();
-    // Prefer a mature-sounding British male voice when the browser provides one.
-    // SpeechSynthesis has no standard gender/depth metadata, so use common voice-name hints.
-    const maleVoiceHint = /(daniel|george|arthur|oliver|ryan|brian|david|james|thomas|fred|guy|mark|english male)/i;
-    const british = voices.filter(v => /^en-GB/i.test(v.lang));
-    const english = voices.find(v => /^en-GB/i.test(v.lang) && maleVoiceHint.test(v.name))
-      || voices.find(v => /^en/i.test(v.lang) && maleVoiceHint.test(v.name))
-      || british[0]
-      || voices.find(v => /^en/i.test(v.lang));
-    if (english) utterance.voice = english;
-    // A lower pitch and slower cadence give the narration a deep, calm, storybook gravitas.
-    utterance.rate = 0.74; utterance.pitch = 0.52; utterance.volume = narratorVolume / 100;
-    narrationSceneIndex = index;
-    introNarrationDone = false;
-    utterance.onend = () => {
-      if (state === "intro" && introSceneIndex === index) introNarrationDone = true;
-    };
-    utterance.onerror = () => {
-      if (state === "intro" && introSceneIndex === index) introNarrationDone = true;
-    };
-    window.speechSynthesis.speak(utterance);
-  } catch(error) { narrationSceneIndex = -1; introNarrationDone = true; }
-}
-function toggleNarrator() {
-  narratorEnabled = !narratorEnabled;
-  if (!narratorEnabled) { stopNarration(); introNarrationDone = true; }
-  else if (state === "intro") speakIntroScene(introSceneIndex);
-  notify("Narrator " + (narratorEnabled ? "ON" : "OFF"));
-}
 function drawIntro() {
   const t=introAge, scene=introSceneIndex, local=Math.min(1,introSceneElapsed/getPrologueSceneDuration());
   const ease=v=>v*v*(3-2*v);
@@ -3362,7 +3318,6 @@ function drawTitle() {
   ctx.fillText("L     LOAD MEMORY", 84, 391);
   ctx.fillStyle = "#b8b0b4"; ctx.font = "14px monospace";
   ctx.fillText("M   MUSIC       " + (musicEnabled ? "ON" : "OFF"), 84, 425);
-  ctx.fillText("V   NARRATOR    " + (narratorEnabled ? "ON" : "OFF"), 84, 451);
   ctx.fillText("S   EFFECTS     " + (soundEffectsEnabled ? "ON" : "OFF"), 84, 475);
   ctx.fillStyle = "#fff0cf"; ctx.font = "bold 15px Georgia";
   ctx.fillText("O   SETTINGS", 84, 505);
@@ -3448,14 +3403,13 @@ function update(dt) {
     const loadingTimedOut = loadingAge >= 15;
     if (loadingAge >= 3.4 && (soundtrackReady || loadingTimedOut)) {
       state = "intro"; introAge = 0; introSceneIndex = 0; introSceneElapsed = 0;
-      introSceneExitElapsed = -1; introNarrationDone = true; narrationSceneIndex = -1; loadingAge = 3.4;
+      introSceneExitElapsed = -1; loadingAge = 3.4;
       try {
         prologueVideoAudio.currentTime = 0;
         prologueVideoAudio.volume = musicVolume / 100;
         prologueVideoAudio.muted = false;
       } catch (error) {}
       syncPrologueAudio();
-      if (audioUnlocked && narratorEnabled) speakIntroScene(0);
     }
   } else if (state === "intro") {
     // Once the MP3 is actually playing, its media clock is the master clock.
@@ -3471,7 +3425,6 @@ function update(dt) {
     while (introSceneIndex < 8 && introAge >= getPrologueSceneStart(introSceneIndex+1)) {
       introSceneIndex++;
       introSceneExitElapsed = -1;
-      if (audioUnlocked && narratorEnabled) speakIntroScene(introSceneIndex);
     }
     const sceneStart = getPrologueSceneStart(introSceneIndex);
     const sceneEnd = sceneStart + getPrologueSceneDuration(introSceneIndex);
@@ -3480,12 +3433,10 @@ function update(dt) {
     introSceneExitElapsed = introAge >= fadeStart ? Math.min(0.85,introAge-fadeStart) : -1;
     if (introAge >= getPrologueTotalDuration()) {
       state = "title";
-      stopNarration();
     }
     if (introAge >= 3 && !audioUnlockJustOccurred && (introSkipRequested || pressed("z", "enter", " "))) {
       introSkipRequested=false;
       state="title";
-      stopNarration();
       if (!prologueVideoAudio.paused) prologueVideoAudio.pause();
       musicSceneKey="";musicNextAt=0;
     }
@@ -3546,7 +3497,6 @@ function update(dt) {
       if (loadGame()) { notify("Game loaded."); startMusic(); }
       else notify("No saved game found.");
     } else if (pressed("m")) toggleMusic();
-    else if (pressed("v")) toggleNarrator();
     else if (pressed("s")) toggleSoundEffects();
     else if (pressed("o")) { settingsReturnState = "title"; settingsSelection = 0; state = "settings"; }
   } else if (state === "settings") {
@@ -3669,7 +3619,6 @@ function unlockGameAudio() {
   audioUnlocked = true;
   // A fresh user gesture is also the retry path if the browser rejected an earlier play().
   prologueAudioLoadFailed = false;
-  if (state === "intro" && narratorEnabled && narrationSceneIndex !== introSceneIndex) speakIntroScene(introSceneIndex);
   // Start the MP3 directly inside the first user gesture. During loading it
   // runs muted, then is reset and unmuted exactly when the intro begins.
   if (state === "loading") {
