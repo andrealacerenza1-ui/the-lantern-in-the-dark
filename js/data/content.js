@@ -114,7 +114,7 @@ export const puzzleData = {
     time: 55
   },
   stage: { title: "THE HOLLOW PERFORMANCE", type: "sequence", time: 35 },
-  clock: { title: "THE CLOCKWORK CHAPEL", type: "sequence", time: 22 }
+  clock: { title: "THE CLOCKWORK CHAPEL", type: "sequence", time: 18 }
 };
 
 export const bosses = {
