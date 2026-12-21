@@ -1366,13 +1366,29 @@ function drawObject(object) {
     return;
   }
   if (id === "mirror") {
+    // The mirror now rests on the floor and is tall enough to show a reflection.
     const shimmer = 0.5 + Math.sin(worldTime * 2) * 0.15;
     ctx.fillStyle = `rgba(143,195,225,${0.12 + shimmer * 0.12})`;
-    ctx.beginPath(); ctx.ellipse(x, y - 35, 32, 54, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#263b53"; ctx.fillRect(x - 20, y - 78, 40, 78);
-    ctx.fillStyle = "#9ec9da"; ctx.fillRect(x - 15, y - 72, 30, 65);
-    ctx.fillStyle = "#2c3a55"; ctx.fillRect(x - 10, y - 66, 20, 53);
-    ctx.strokeStyle = "#d6edf0"; ctx.lineWidth = 3; ctx.strokeRect(x - 20, y - 78, 40, 78);
+    ctx.beginPath(); ctx.ellipse(x, y - 69, 43, 76, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#17263c"; ctx.fillRect(x - 31, y - 151, 62, 151);
+    ctx.fillStyle = "#9ec9da"; ctx.fillRect(x - 25, y - 145, 50, 139);
+    ctx.fillStyle = "rgba(25,48,72,.72)"; ctx.fillRect(x - 19, y - 139, 38, 127);
+    // A small, reversed image of the heroine follows her position and direction.
+    const reflectionFrame = Math.floor(worldTime * 1.8) % 2;
+    const reflectionBase = makePixelCharacter("hero", reflectionFrame);
+    const reflectionSprite = getDirectionalSprite("hero", reflectionFrame, reflectionBase,
+      player.x < x ? "left" : "right");
+    ctx.save();
+    ctx.globalAlpha = 0.72;
+    ctx.translate(x, 0);
+    ctx.scale(-1, 1);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(reflectionSprite, -10, y - 116, 20, 42);
+    ctx.restore();
+    ctx.strokeStyle = "#d6edf0"; ctx.lineWidth = 4;
+    ctx.strokeRect(x - 31, y - 151, 62, 151);
+    ctx.strokeStyle = "rgba(235,250,255,.55)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x - 20, y - 139); ctx.lineTo(x - 20, y - 10); ctx.stroke();
     return;
   }
   /* Each puzzle object has its own silhouette. */
