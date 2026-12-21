@@ -53,12 +53,12 @@ export const roomCutscenes = {
 {speaker:"MIRA",text:"I have. Most of them listened. One of them was my brother. He listened to the water instead.",fx:"water",positions:{hero:[350,455],mira:[360,455]}},
 {speaker:"NARRATOR",text:"A second lantern glimmers beneath the surface. Its reflection waves, though the light above it remains perfectly still.",fx:"water",positions:{hero:[350,455],mira:[360,455],echo:[390,492]}}
 ]},
-2:{start:{hero:[-80,455],archivist:[620,455]},beats:[
-{speaker:"NARRATOR",text:"The Archive smells of dust, rain and paper left too close to a candle. Somewhere, a page turns by itself.",fx:"pages",positions:{hero:[210,455],archivist:[560,455]}},
-{speaker:"THE ARCHIVIST",text:"Careful. The shelves are arranged by regret. If you put your hand in the wrong place, you may retrieve someone else's.",fx:"pages",positions:{hero:[270,455],archivist:[500,455]}},
-{speaker:"HERO",text:"Can a person really forget something that happened to someone else?",fx:"pages",positions:{hero:[325,455],archivist:[450,455]}},
-{speaker:"THE ARCHIVIST",text:"Certainly. It is much easier than forgetting something that happened to you. That is why the Archive is so full.",fx:"pages",positions:{hero:[360,455],archivist:[420,455]}},
-{speaker:"NARRATOR",text:"A loose page drifts into your hand. The ink is faded, but the handwriting is unmistakably yours. The date has been scratched away.",fx:"pages",positions:{hero:[380,455],archivist:[420,455]}}
+2:{start:{hero:[-80,505],archivist:[620,505]},beats:[
+{speaker:"NARRATOR",text:"The Archive smells of dust, rain and paper left too close to a candle. Somewhere, a page turns by itself.",fx:"pages",positions:{hero:[210,505],archivist:[560,505]}},
+{speaker:"THE ARCHIVIST",text:"Careful. The shelves are arranged by regret. If you put your hand in the wrong place, you may retrieve someone else's.",fx:"pages",positions:{hero:[270,505],archivist:[500,505]}},
+{speaker:"HERO",text:"Can a person really forget something that happened to someone else?",fx:"pages",positions:{hero:[325,505],archivist:[450,505]}},
+{speaker:"THE ARCHIVIST",text:"Certainly. It is much easier than forgetting something that happened to you. That is why the Archive is so full.",fx:"pages",positions:{hero:[360,505],archivist:[420,505]}},
+{speaker:"NARRATOR",text:"A loose page drifts into your hand. The ink is faded, but the handwriting is unmistakably yours. The date has been scratched away.",fx:"pages",positions:{hero:[380,505],archivist:[420,505]}}
 ]},
 3:{start:{hero:[-80,455],actor:[650,455]},beats:[
 {speaker:"THE ACTOR",text:"Places, everyone! The leading role has arrived. A little late, perhaps, but all the best tragedies begin behind schedule.",fx:"spotlight",positions:{hero:[215,455],actor:[570,455]}},
@@ -150,10 +150,10 @@ export const roomObjects = {
     { id: "exit", name: "The Floodgate", x: 765, y: 455 }
   ],
   2: [
-    { id: "return_passage", name: "Back to the Flooded Gallery", x: 55, y: 455, target: 9 },
-    { id: "archivist", name: "The Archivist", x: 260, y: 450 },
-    { id: "archive", name: "The Index", x: 510, y: 455 },
-    { id: "exit", name: "The Archive Door", x: 765, y: 455 }
+    { id: "return_passage", name: "Back to the Flooded Gallery", x: 55, y: 505, target: 9 },
+    { id: "archivist", name: "The Archivist", x: 300, y: 505 },
+    { id: "archive", name: "The Index", x: 525, y: 505 },
+    { id: "exit", name: "The Archive Door", x: 765, y: 505 }
   ],
   3: [
     { id: "return_passage", name: "Back to the Archive Corridor", x: 55, y: 455, target: 10 },
