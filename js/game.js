@@ -1415,8 +1415,13 @@ function drawObject(object) {
 function nearestObject() {
   let nearest = null, bestDistance = Infinity;
   for (const object of roomObjects[room] || []) {
-    const distance = Math.hypot(player.x - object.x, player.y - object.y);
-    if (distance < 98 && distance < bestDistance) { nearest = object; bestDistance = distance; }
+    const objectX = object.id === "elias" && flags.lantern ? eliasFollower.x : object.x;
+    const objectY = object.id === "elias" && flags.lantern ? eliasFollower.y : object.y;
+    const distance = Math.hypot(player.x - objectX, player.y - objectY);
+    if (distance < 98 && distance < bestDistance) {
+      nearest = object.id === "elias" && flags.lantern ? { ...object, x: objectX, y: objectY } : object;
+      bestDistance = distance;
+    }
   }
   return nearest;
 }
