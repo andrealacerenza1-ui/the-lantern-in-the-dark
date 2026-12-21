@@ -2005,7 +2005,7 @@ function startPuzzle(id) {
   const data = puzzleData[id];
   if (!data) return;
   const sequence = id === "stage" ? makeArrowSequence(10) :
-    id === "clock" ? makeArrowSequence(16) : [];
+    id === "clock" ? makeArrowSequence(24) : [];
   const targets = id === "tide"
     ? Array.from({length:5}, () => 0.16 + Math.random() * 0.68)
     : [];
