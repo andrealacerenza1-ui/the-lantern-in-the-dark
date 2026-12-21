@@ -552,15 +552,27 @@ export function getDirectionalSprite(id, walkFrame, sourceSprite, facing) {
       p(9,20,2,6,m); p(13,20,2,6,m); p(11,20,2,7,q);
       p(6,20,2,7,d); p(16,20,2,7,d);
     }else{
-      // Side-on: enlarge only the lampshade, keeping the socket and body unchanged.
-      // The wider, gently flared silhouette makes the lamp read clearly in profile.
-      p(10,0,4,1,d); p(8,1,8,1,d); p(7,2,10,1,d);
-      p(7,3,10,1,d); p(7,4,10,1,d); p(7,5,10,1,d);
-      p(7,6,10,1,d); p(7,7,10,1,d); p(7,8,10,1,d);
-      p(10,0,4,1,g); p(8,1,8,1,c); p(7,2,10,1,g);
-      p(7,3,10,1,c); p(7,4,10,2,w); p(7,6,10,2,c);
-      p(7,8,10,1,g);
-      p(16,6,1,2,d); p(16,8,1,2,g);
+      // Side-on: a broad, flared table-lamp shade, not a rectangular head.
+      // Only the lampshade changes; the socket, neck and body stay the same.
+      p(9,0,6,1,d);
+      p(6,1,12,1,d);
+      p(4,2,16,1,d);
+      p(2,3,20,1,d);
+      p(1,4,22,1,d);
+      p(2,5,20,1,d);
+      p(3,6,18,1,d);
+      p(5,7,14,1,d);
+      p(8,8,8,1,d);
+      p(9,0,6,1,g);
+      p(6,1,12,1,c);
+      p(4,2,16,1,g);
+      p(2,3,20,1,c);
+      p(1,4,22,1,w);
+      p(2,5,20,1,c);
+      p(3,6,18,1,c);
+      p(5,7,14,1,g);
+      p(8,8,8,1,g);
+      p(18,6,1,2,d); p(18,8,1,2,g);
       // Compact socket and slim side-on body.
       p(10,9,3,1,g); p(10,10,4,1,d); p(10,11,4,1,d);
       p(10,12,5,1,d); p(10,13,5,1,d); p(10,14,5,1,d);
