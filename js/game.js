@@ -1497,8 +1497,8 @@ function drawWorld() {
     if (["exit", "secret_exit", "annex_gate", "return_corridor", "corridor_back", "corridor_forward", "return_passage", "drawer", "shelf", "window", "mirror", "tide", "archive", "stage", "clock"].includes(object.id)) drawObject(object);
     else drawCharacter(object.id, object.x, object.y);
   }
-  if (flags.lantern) drawCharacter("elias", eliasFollower.x, eliasFollower.y, false, eliasFollower.moving);
   drawCharacter("hero", player.x, player.y, true);
+  if (flags.lantern) drawCharacter("elias", eliasFollower.x, eliasFollower.y, false, eliasFollower.moving);
   drawAtmosphereVignette();
 
   ctx.fillStyle = "rgba(0,0,0,.48)"; ctx.fillRect(17, 82, 190, 65);
@@ -3357,14 +3357,7 @@ function getRoomWalkableTop(x) {
 }
 function updateEliasFollower(dt) {
   if (!flags.lantern) return;
-  // Reposition Elias beside the heroine after any room transition or save load.
-  if (eliasFollower.room !== room) {
-    eliasFollower.x = Math.min(780, player.x + 54);
-    eliasFollower.y = player.y;
-    eliasFollower.room = room;
-    eliasFollower.moving = false;
-  }
-  const offset = 54;
+  const offset = 64;
   let targetX = player.x, targetY = player.y;
   if (playerFacing === "left") targetX += offset;
   else if (playerFacing === "right") targetX -= offset;
@@ -3372,15 +3365,24 @@ function updateEliasFollower(dt) {
   else targetY -= offset;
   targetX = Math.max(24, Math.min(776, targetX));
   targetY = Math.max(getRoomWalkableTop(targetX), Math.min(500, targetY));
+
+  // On entering every new room, place Elias behind the heroine.
+  if (eliasFollower.room !== room) {
+    eliasFollower.x = targetX;
+    eliasFollower.y = targetY;
+    eliasFollower.room = room;
+    eliasFollower.moving = false;
+    return;
+  }
   const dx = targetX - eliasFollower.x, dy = targetY - eliasFollower.y;
   const distance = Math.hypot(dx, dy);
-  eliasFollower.moving = distance > 7;
-  if (distance > 190) {
+  eliasFollower.moving = distance > 9;
+  if (distance > 260) {
     eliasFollower.x = targetX;
     eliasFollower.y = targetY;
     eliasFollower.moving = false;
   } else if (distance > 3) {
-    const step = Math.min(distance, 205 * dt);
+    const step = Math.min(distance, 245 * dt);
     eliasFollower.x += dx / distance * step;
     eliasFollower.y += dy / distance * step;
   }
@@ -3412,7 +3414,6 @@ function worldUpdate(dt) {
   // from her current horizontal position (important in the perspective room).
   player.x = Math.max(20, Math.min(780, player.x));
   player.y = Math.max(getRoomWalkableTop(player.x), Math.min(500, player.y));
-  updateEliasFollower(dt);
   if (pressed("z", "enter")) interact(nearestObject());
 }
 function update(dt) {
@@ -3523,6 +3524,7 @@ function update(dt) {
     else if (pressed("home")&&settingsSelection>0) changeAudioVolume(settingsSelection-1, -100);
     else if (pressed("end")&&settingsSelection>0) changeAudioVolume(settingsSelection-1, 100);
   }
+  if (flags.lantern && (state === "world" || state === "cutscene")) updateEliasFollower(dt);
 }
 
 /* --------------------------- RENDER ------------------------ */
