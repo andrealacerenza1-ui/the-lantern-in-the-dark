@@ -3308,6 +3308,21 @@ function newGame() {
 }
 
 /* --------------------------- UPDATE ------------------------ */
+function getRoomWalkableTop(x) {
+  // The hero's Y coordinate is the point where her feet touch the floor.
+  // Keep her below the painted wall/floor boundary in every room.
+  switch (room) {
+    case 0: return 430; // Abandoned train platform
+    case 1: return 430; // Flooded gallery
+    case 2: return 450; // Archive
+    case 3: return 450; // Theatre
+    case 4: return 450; // Clockwork chapel
+    case 5: return 430; // Last corridor
+    case 6: return 418 + Math.abs(x - 400) * 0.1375; // Perspective floor
+    case 7: return 490; // Face chamber floor
+    default: return 430; // Connecting station corridors
+  }
+}
 function worldUpdate(dt) {
   if (toastTimer > 0) toastTimer = Math.max(0, toastTimer - dt);
   if (pressed("escape")) { openPause(); return; }
@@ -3328,8 +3343,11 @@ function worldUpdate(dt) {
     player.x += dx / length * player.speed * dt;
     player.y += dy / length * player.speed * dt;
   }
+  // Keep the heroine inside the walkable floor instead of allowing her
+  // to move up into the room artwork and walls. Resolve the floor edge
+  // from her current horizontal position (important in the perspective room).
   player.x = Math.max(20, Math.min(780, player.x));
-  player.y = Math.max(380, Math.min(500, player.y));
+  player.y = Math.max(getRoomWalkableTop(player.x), Math.min(500, player.y));
   if (pressed("z", "enter")) interact(nearestObject());
 }
 function update(dt) {
