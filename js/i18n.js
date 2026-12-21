@@ -664,7 +664,28 @@ Object.assign(IT, {
   "UP / DOWN SELECT     LEFT / RIGHT CHANGE": "SU / GIÙ PER SCEGLIERE · SINISTRA / DESTRA PER MODIFICARE",
   "USE WASD OR ARROW KEYS · ESC TO PAUSE": "USA WASD O LE FRECCE PER MUOVERTI · ESC PER METTERE IN PAUSA",
   "The station keeps what travellers leave behind": "La stazione custodisce ciò che i viaggiatori si lasciano alle spalle",
-  "Some lights never disappear.": "Alcune luci non si spengono mai."
+  "Some lights never disappear.": "Alcune luci non si spengono mai.",
+  "UP": "SU",
+  "DOWN": "GIÙ",
+  "LEFT": "SINISTRA",
+  "RIGHT": "DESTRA",
+  "ASH": "CENERE",
+  "KEY": "CHIAVE",
+  "BELL": "CAMPANA",
+  "ECHO": "ECO",
+  "CROWN": "CORONA",
+  "THE TIDE DIAL": "IL QUADRANTE DELLE MAREE",
+  "THE ARCHIVE INDEX": "L’INDICE DELL’ARCHIVIO",
+  "THE HOLLOW PERFORMANCE": "LO SPETTACOLO VUOTO",
+  "THE CLOCKWORK CHAPEL": "LA CAPPELLA DEGLI INGRANAGGI",
+  "CATCH THE GOLD CURRENT": "INTERCETTA LA CORRENTE D’ORO",
+  "PRESS Z / ENTER WHEN THE PEARL IS ON A GOLD MARK": "PREMI Z / INVIO QUANDO LA PERLA È SU UN SEGNO D’ORO",
+  "Z: PICK UP A RECORD · ARROWS: MOVE": "Z: SELEZIONA UN DOCUMENTO · FRECCE: SPOSTATI",
+  "CHOOSE A SECOND RECORD TO SWAP": "SCEGLI UN SECONDO DOCUMENTO DA SCAMBIARE",
+  "SEQUENCE PROGRESS": "AVANZAMENTO DELLA SEQUENZA",
+  "TIME: ": "TEMPO: ",
+  "Wrong sequence! Five seconds lost.": "Sequenza errata! Hai perso cinque secondi.",
+  "The current slipped away. Four seconds lost.": "La corrente è sfuggita! Hai perso quattro secondi."
 });
 
 const PREFIX=[["ROOM: ","STANZA: "],["LEVEL: ","LIVELLO: "],["EXPERIENCE: ","ESPERIENZA: "],["SOULS SPARED: ","ANIME RISPARMIATE: "],["SOULS DEFEATED: ","ANIME SCONFITTE: "],["MEMORIES: ","RICORDI: "],["TIDES CAUGHT: ","MAREE CATTURATE: "],["HP ","PV "],["MERCY ","MISERICORDIA "],["FIGHT deals ","LOTTA infligge "],["PAGE ","PAGINA "],["Memory recovered: ","Ricordo recuperato: "],["Game saved in ","Partita salvata in "],["LEVEL UP! You reached level ","NUOVO LIVELLO! Hai raggiunto il livello "]];
