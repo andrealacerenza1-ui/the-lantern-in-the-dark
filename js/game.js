@@ -1999,7 +1999,7 @@ function makeArrowSequence(length) {
   return sequence;
 }
 function arrowSequenceClue(sequence, intro) {
-  return intro + sequence.map(direction => direction.toUpperCase()).join(", ") + ".";
+  return intro + sequence.map(direction => t(direction.toUpperCase())).join(", ") + ".";
 }
 function startPuzzle(id) {
   const data = puzzleData[id];
@@ -2048,7 +2048,7 @@ function failPuzzle() {
   puzzle.index = 0;
   puzzle.flash = 0.4;
   tone(100, 0.3, "square");
-  notify("Wrong sequence! Five seconds lost.");
+  notify(t("Wrong sequence! Five seconds lost."));
   if (puzzle.time <= 0) {
     puzzle = null; state = "world";
     player.hp = Math.max(1, player.hp - 3);
@@ -2083,7 +2083,7 @@ function puzzleUpdate(dt) {
         puzzle.time = Math.max(0, puzzle.time - 4);
         puzzle.flash = 0.28;
         tone(115, 0.18, "square");
-        notify("The current slipped away. Four seconds lost.");
+        notify(t("The current slipped away. Four seconds lost."));
         if (puzzle.time <= 0) failPuzzle();
       }
     }
@@ -2129,7 +2129,7 @@ function drawPuzzle() {
   ctx.fillStyle = "rgba(0,0,0,.88)"; ctx.fillRect(45, 90, 710, 440);
   ctx.strokeStyle = "#d8c99a"; ctx.lineWidth = 3; ctx.strokeRect(45, 90, 710, 440);
   ctx.textAlign = "center"; ctx.fillStyle = "#f0dfb0"; ctx.font = "27px Georgia";
-  ctx.fillText(puzzle.title, 400, 140);
+  ctx.fillText(t(puzzle.title), 400, 140);
   ctx.fillStyle = "#ddd"; ctx.font = "17px Georgia";
   const clueLines = wrapTextFixed(t(puzzle.clue), 620, "17px Georgia");
   clueLines.forEach((line, index) => ctx.fillText(line, 400, 185 + index * 25));
@@ -2146,10 +2146,10 @@ function drawPuzzle() {
     ctx.fillStyle = "#f6e8c1"; ctx.beginPath();
     ctx.arc(x0 + pearl * width, y + 11, 10, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#fff"; ctx.font = "20px Arial";
-    ctx.fillText("CATCH THE GOLD CURRENT", 400, 295);
+    ctx.fillText(t("CATCH THE GOLD CURRENT"), 400, 295);
     ctx.fillStyle = "#d8c99a"; ctx.font = "17px Arial";
-    ctx.fillText("TIDES CAUGHT: " + puzzle.index + " / " + puzzle.targets.length, 400, 415);
-    ctx.fillText("PRESS Z / ENTER WHEN THE PEARL IS ON A GOLD MARK", 400, 465);
+    ctx.fillText(t("TIDES CAUGHT: ") + puzzle.index + " / " + puzzle.targets.length, 400, 415);
+    ctx.fillText(t("PRESS Z / ENTER WHEN THE PEARL IS ON A GOLD MARK"), 400, 465);
   } else if (puzzle.type === "sorting") {
     const cardW = 112, gap = 12, startX = 400 - (cardW * puzzle.tiles.length + gap * (puzzle.tiles.length - 1)) / 2;
     puzzle.tiles.forEach((tile, index) => {
@@ -2159,21 +2159,21 @@ function drawPuzzle() {
       ctx.strokeStyle = cursor ? "#f5d98d" : "#827b69"; ctx.lineWidth = cursor ? 4 : 2;
       ctx.strokeRect(x, 310, cardW, 92);
       ctx.fillStyle = "#f0dfb0"; ctx.font = "bold 17px Georgia";
-      ctx.fillText(tile, x + cardW / 2, 362);
+      ctx.fillText(t(tile), x + cardW / 2, 362);
       ctx.fillStyle = "#a9a4a0"; ctx.font = "12px Arial";
       ctx.fillText(String(index + 1), x + cardW / 2, 425);
     });
     ctx.fillStyle = "#fff"; ctx.font = "17px Arial";
-    ctx.fillText(puzzle.selected === null ? "Z: PICK UP A RECORD · ARROWS: MOVE" : "CHOOSE A SECOND RECORD TO SWAP", 400, 470);
+    ctx.fillText(t(puzzle.selected === null ? "Z: PICK UP A RECORD · ARROWS: MOVE" : "CHOOSE A SECOND RECORD TO SWAP"), 400, 470);
   } else {
-    ctx.fillStyle = "#fff"; ctx.font = "17px Arial"; ctx.fillText("SEQUENCE PROGRESS", 400, 375);
+    ctx.fillStyle = "#fff"; ctx.font = "17px Arial"; ctx.fillText(t("SEQUENCE PROGRESS"), 400, 375);
     ctx.fillStyle = "#d8c99a"; ctx.font = "26px Arial";
     ctx.fillText(puzzle.sequence.map((step, index) => index < puzzle.index ? "●" : "○").join(" "), 400, 420);
     ctx.fillStyle = "#aaa"; ctx.font = "14px Arial";
-    ctx.fillText("Use WASD or ARROW KEYS · ESC to pause", 400, 480);
+    ctx.fillText(t("Use WASD or ARROW KEYS · ESC to pause"), 400, 480);
   }
   ctx.fillStyle = "#fff"; ctx.font = "18px Arial";
-  ctx.fillText("TIME: " + Math.ceil(puzzle.time) + "s", 400, 250);
+  ctx.fillText(t("TIME: ") + Math.ceil(puzzle.time) + "s", 400, 250);
   ctx.fillStyle = "#282b3c"; ctx.fillRect(130, 265, 540, 12);
   ctx.fillStyle = puzzle.time < 10 ? "#d65b58" : "#d6bd78";
   ctx.fillRect(130, 265, 540 * Math.max(0, puzzle.time / puzzle.maxTime), 12);
