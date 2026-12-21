@@ -172,7 +172,7 @@ export const roomObjects = {
     { id: "whisper", name: "Whisper", x: 155, y: 450 },
     { id: "murmur", name: "Murmur", x: 350, y: 450 },
     { id: "choir", name: "The Choir", x: 535, y: 450 },
-    { id: "mirror", name: "The Mirror", x: 650, y: 335 },
+    { id: "mirror", name: "The Mirror", x: 650, y: 455 },
     { id: "annex_gate", name: "The Chamber Door", x: 650, y: 455 },
     { id: "exit", name: "The Final Door", x: 765, y: 455 }
   ],
