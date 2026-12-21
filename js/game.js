@@ -1497,8 +1497,13 @@ function drawWorld() {
     if (["exit", "secret_exit", "annex_gate", "return_corridor", "corridor_back", "corridor_forward", "return_passage", "drawer", "shelf", "window", "mirror", "tide", "archive", "stage", "clock"].includes(object.id)) drawObject(object);
     else drawCharacter(object.id, object.x, object.y);
   }
-  drawCharacter("hero", player.x, player.y, true);
-  if (flags.lantern) drawCharacter("elias", eliasFollower.x, eliasFollower.y, false, eliasFollower.moving);
+  if (flags.lantern && eliasFollower.y <= player.y) {
+    drawCharacter("elias", eliasFollower.x, eliasFollower.y, false, eliasFollower.moving);
+    drawCharacter("hero", player.x, player.y, true);
+  } else {
+    drawCharacter("hero", player.x, player.y, true);
+    if (flags.lantern) drawCharacter("elias", eliasFollower.x, eliasFollower.y, false, eliasFollower.moving);
+  }
   drawAtmosphereVignette();
 
   ctx.fillStyle = "rgba(0,0,0,.48)"; ctx.fillRect(17, 82, 190, 65);
@@ -3357,12 +3362,17 @@ function getRoomWalkableTop(x) {
 }
 function updateEliasFollower(dt) {
   if (!flags.lantern) return;
-  const offset = 64;
+  const offset = 72;
   let targetX = player.x, targetY = player.y;
   if (playerFacing === "left") targetX += offset;
   else if (playerFacing === "right") targetX -= offset;
   else if (playerFacing === "up") targetY += offset;
-  else targetY -= offset;
+  else {
+    // When the heroine faces the camera, keep Elias diagonally beside her,
+    // rather than directly behind her where their sprites would overlap.
+    targetX += player.x < 400 ? 72 : -72;
+    targetY -= 18;
+  }
   targetX = Math.max(24, Math.min(776, targetX));
   targetY = Math.max(getRoomWalkableTop(targetX), Math.min(500, targetY));
 
