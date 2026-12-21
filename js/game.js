@@ -68,6 +68,7 @@ loadEmbeddedImage(sprites, "mask", "boss-mask.webp");
 // Elias's dialogue portrait is rendered from his lantern-headed pixel sprite.
 
 const player = { x: 100, y: 450, speed: 190, hp: 40, maxHp: 40, level: 1, xp: 0, coins: 0 };
+let eliasFollower = { x: 430, y: 450, moving: false, room: -1 };
 let room = 0;
 let state = "loading";
 let loadingAge = 0;
@@ -1246,8 +1247,8 @@ function characterMotion(id, phase, moving, x = 0) {
   if (id === "mask") return { x: Math.sin(phase * 1.35) * 2.4, y: Math.sin(phase * 1.9) * 3.2 };
   return { x: 0, y: 0 };
 }
-function drawCharacter(id, x, y, isPlayer = false) {
-  const moving = isPlayer && held("arrowleft", "arrowright", "arrowup", "arrowdown", "a", "d", "w", "s");
+function drawCharacter(id, x, y, isPlayer = false, movingOverride = null) {
+  const moving = movingOverride === null ? (isPlayer && held("arrowleft", "arrowright", "arrowup", "arrowdown", "a", "d", "w", "s")) : movingOverride;
   const phase = worldTime + x * .003;
   const motion = characterMotion(id, phase, moving, x);
   const frame = moving ? (Math.floor(worldTime * 10) % 2) : (Math.floor(worldTime * 1.8 + x * 0.01) % 2);
@@ -1487,9 +1488,11 @@ function drawWorld() {
   drawBackground();
   drawLanternAtmosphere();
   for (const object of roomObjects[room] || []) {
+    if (object.id === "elias" && flags.lantern) continue;
     if (["exit", "secret_exit", "annex_gate", "return_corridor", "corridor_back", "corridor_forward", "return_passage", "drawer", "shelf", "window", "mirror", "tide", "archive", "stage", "clock"].includes(object.id)) drawObject(object);
     else drawCharacter(object.id, object.x, object.y);
   }
+  if (flags.lantern) drawCharacter("elias", eliasFollower.x, eliasFollower.y, false, eliasFollower.moving);
   drawCharacter("hero", player.x, player.y, true);
   drawAtmosphereVignette();
 
@@ -1671,9 +1674,12 @@ function interact(object) {
           "HERO: You say that as if you were expecting me.",
           "ELIAS: I was expecting someone. The station is not particular about the details. That is what worries me.",
           "ELIAS: The doors ahead will open when their rooms are ready to let you go. Solve what they ask. Listen to the people you meet. And please—do not mistake silence for safety.",
-          "ELIAS: One final rule. If you hear your own voice calling from somewhere you cannot see... let it finish talking to itself."
+          "ELIAS: One final rule. If you hear your own voice calling from somewhere you cannot see... let it finish talking to itself.",
+          "ELIAS: I'll accompany you for the first part of your journey. You shouldn't have to face the road ahead alone. Besides, someone ought to make sure you don't blame every wall you bump into on the architecture."
         ], "elias", "world", () => {
-          flags.lantern = true; inventory.push("Elias's Lantern"); addMemory(0); notify("You received Elias's Lantern.");
+          flags.lantern = true; inventory.push("Elias's Lantern");
+          eliasFollower.x = Math.min(780, player.x + 54); eliasFollower.y = player.y; eliasFollower.room = room; eliasFollower.moving = false;
+          addMemory(0); notify("You received Elias's Lantern.");
         });
       } else if (flags.done_mask && !flags.elias_asked_melancholy) {
         flags.elias_asked_melancholy = true;
@@ -3344,6 +3350,38 @@ function getRoomWalkableTop(x) {
     default: return 430; // Connecting station corridors
   }
 }
+function updateEliasFollower(dt) {
+  if (!flags.lantern) return;
+  // Reposition Elias beside the heroine after any room transition or save load.
+  if (eliasFollower.room !== room) {
+    eliasFollower.x = Math.min(780, player.x + 54);
+    eliasFollower.y = player.y;
+    eliasFollower.room = room;
+    eliasFollower.moving = false;
+  }
+  const offset = 54;
+  let targetX = player.x, targetY = player.y;
+  if (playerFacing === "left") targetX += offset;
+  else if (playerFacing === "right") targetX -= offset;
+  else if (playerFacing === "up") targetY += offset;
+  else targetY -= offset;
+  targetX = Math.max(24, Math.min(776, targetX));
+  targetY = Math.max(getRoomWalkableTop(targetX), Math.min(500, targetY));
+  const dx = targetX - eliasFollower.x, dy = targetY - eliasFollower.y;
+  const distance = Math.hypot(dx, dy);
+  eliasFollower.moving = distance > 7;
+  if (distance > 190) {
+    eliasFollower.x = targetX;
+    eliasFollower.y = targetY;
+    eliasFollower.moving = false;
+  } else if (distance > 3) {
+    const step = Math.min(distance, 205 * dt);
+    eliasFollower.x += dx / distance * step;
+    eliasFollower.y += dy / distance * step;
+  }
+  eliasFollower.x = Math.max(20, Math.min(780, eliasFollower.x));
+  eliasFollower.y = Math.max(getRoomWalkableTop(eliasFollower.x), Math.min(500, eliasFollower.y));
+}
 function worldUpdate(dt) {
   if (toastTimer > 0) toastTimer = Math.max(0, toastTimer - dt);
   if (pressed("escape")) { openPause(); return; }
@@ -3369,6 +3407,7 @@ function worldUpdate(dt) {
   // from her current horizontal position (important in the perspective room).
   player.x = Math.max(20, Math.min(780, player.x));
   player.y = Math.max(getRoomWalkableTop(player.x), Math.min(500, player.y));
+  updateEliasFollower(dt);
   if (pressed("z", "enter")) interact(nearestObject());
 }
 function update(dt) {
