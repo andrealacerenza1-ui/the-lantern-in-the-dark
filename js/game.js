@@ -897,13 +897,16 @@ function drawFloodedGallery() {
   ctx.fillStyle = "#91a7a5"; ctx.fillRect(0, 382, W, 4);
 }
 
-/* Room 2: archive shelves, ladders, candle flicker and floating books. */
+/* Room 2: a deeper archive floor with shelves kept clear of the doorway. */
 function drawArchive() {
   fillBackground("#211c2c");
-  ctx.fillStyle = "#49364b"; ctx.fillRect(0, 75, W, 390);
+  // Back wall ends higher so the library has a broad, clearly walkable floor.
+  ctx.fillStyle = "#49364b"; ctx.fillRect(0, 75, W, 330);
   for (let row = 0; row < 3; row++) {
-    const y = 118 + row * 112;
+    const y = 105 + row * 100;
     for (let shelf = 0; shelf < 6; shelf++) {
+      // Keep the lower-right wall clear: the archive door must never sit on books.
+      if (row === 2 && shelf === 5) continue;
       const x = shelf * 137 - 8;
       ctx.fillStyle = "#241b26"; ctx.fillRect(x, y, 105, 88);
       ctx.fillStyle = "#795c4c"; ctx.fillRect(x, y + 82, 112, 9);
@@ -921,33 +924,35 @@ function drawArchive() {
   /* A ladder slowly travels between the tall shelves. */
   const ladderX = 120 + (Math.sin(worldTime * 0.25) + 1) * 210;
   ctx.strokeStyle = "#a58a69"; ctx.lineWidth = 7;
-  ctx.beginPath(); ctx.moveTo(ladderX, 145); ctx.lineTo(ladderX - 18, 455); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(ladderX + 36, 145); ctx.lineTo(ladderX + 18, 455); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(ladderX, 132); ctx.lineTo(ladderX - 18, 398); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(ladderX + 36, 132); ctx.lineTo(ladderX + 18, 398); ctx.stroke();
   ctx.lineWidth = 4;
-  for (let y = 180; y < 440; y += 34) { ctx.beginPath(); ctx.moveTo(ladderX - 8, y); ctx.lineTo(ladderX + 27, y + 2); ctx.stroke(); }
-  /* Books float in lazy loops in front of the shelves. */
+  for (let y = 165; y < 390; y += 34) { ctx.beginPath(); ctx.moveTo(ladderX - 8, y); ctx.lineTo(ladderX + 27, y + 2); ctx.stroke(); }
+  /* Books float above the walking area. */
   for (let i = 0; i < 4; i++) {
     const x = 145 + i * 175 + Math.sin(worldTime * 0.55 + i * 2) * 18;
-    const y = 175 + i % 2 * 112 + Math.cos(worldTime * 0.8 + i) * 17;
+    const y = 160 + i % 2 * 92 + Math.cos(worldTime * 0.8 + i) * 14;
     ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(worldTime * 0.7 + i) * 0.12);
     ctx.fillStyle = "#b58e65"; ctx.fillRect(-18, -13, 36, 26);
     ctx.fillStyle = "#423048"; ctx.fillRect(-13, -9, 26, 18);
     ctx.strokeStyle = "#e0c58f"; ctx.lineWidth = 2; ctx.strokeRect(-18, -13, 36, 26);
     ctx.restore();
   }
-  ctx.fillStyle = "#302936"; ctx.fillRect(0, 465, W, 135);
+  // Deep stone-and-wood floor: the player and archive inhabitants stand here.
+  ctx.fillStyle = "#302936"; ctx.fillRect(0, 405, W, 195);
+  ctx.fillStyle = "#49394a"; ctx.fillRect(0, 405, W, 8);
   for (let x = 0; x < W; x += 85) {
-    ctx.fillStyle = "#6b4c42"; ctx.fillRect(x, 478, 78, 8);
-    ctx.strokeStyle = "rgba(211,174,128,.25)"; ctx.beginPath(); ctx.moveTo(x + 15, 490); ctx.lineTo(x + 15, 600); ctx.stroke();
+    ctx.fillStyle = "#6b4c42"; ctx.fillRect(x, 420, 78, 9);
+    ctx.strokeStyle = "rgba(211,174,128,.25)"; ctx.beginPath(); ctx.moveTo(x + 15, 435); ctx.lineTo(x + 15, 600); ctx.stroke();
+    ctx.strokeStyle = "rgba(211,174,128,.13)"; ctx.beginPath(); ctx.moveTo(x + 62, 435); ctx.lineTo(x + 62, 600); ctx.stroke();
   }
   for (let i = 0; i < 5; i++) {
     const x = 70 + i * 165;
     const flicker = 0.16 + 0.07 * Math.sin(worldTime * 11 + i * 4);
-    ctx.fillStyle = `rgba(255,194,111,${flicker})`; ctx.beginPath(); ctx.arc(x, 450, 30, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#efc477"; ctx.fillRect(x - 3, 438, 6, 13);
+    ctx.fillStyle = `rgba(255,194,111,${flicker})`; ctx.beginPath(); ctx.arc(x, 414, 30, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#efc477"; ctx.fillRect(x - 3, 402, 6, 13);
   }
 }
-
 /* Room 3: theatre stage, moving curtains, footlights and spotlights. */
 function drawTheatre() {
   fillBackground("#281827");
@@ -3314,7 +3319,7 @@ function getRoomWalkableTop(x) {
   switch (room) {
     case 0: return 430; // Abandoned train platform
     case 1: return 430; // Flooded gallery
-    case 2: return 450; // Archive
+    case 2: return 405; // Archive: expanded floor
     case 3: return 450; // Theatre
     case 4: return 450; // Clockwork chapel
     case 5: return 430; // Last corridor
